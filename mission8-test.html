@@ -472,6 +472,8 @@ html.touch #joy{display:block}
   function siren(sec) { var a = ac(); if (!a || mute) return; var o = a.createOscillator(), g = a.createGain(); o.type = "triangle"; o.connect(g); g.connect(a.destination); var t = a.currentTime; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.06, t + .3); for (var i = 0; i < sec / .8; i++) { o.frequency.setValueAtTime(620, t + i * .8); o.frequency.linearRampToValueAtTime(900, t + i * .8 + .4); o.frequency.linearRampToValueAtTime(620, t + i * .8 + .8); } g.gain.linearRampToValueAtTime(.0001, t + sec); o.start(t); o.stop(t + sec + .1); }
   function blip(f, d) { var a = ac(); if (!a || mute) return; var o = a.createOscillator(), g = a.createGain(); o.frequency.value = f || 660; o.connect(g); g.connect(a.destination); var t = a.currentTime; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + (d || .12)); o.start(t); o.stop(t + (d || .12) + .02); }
   function thump() { var a = ac(); if (!a || mute) return; [0, .16].forEach(function (d, i) { var o = a.createOscillator(), g = a.createGain(); o.frequency.value = i ? 48 : 58; o.connect(g); g.connect(a.destination); var t = a.currentTime + d; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(i ? .12 : .2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.start(t); o.stop(t + .2); }); }
+  function plopp() { var a = ac(); if (!a || mute) return; var t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(55, t + .18); o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.45, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .24); o.start(t); o.stop(t + .26);
+    var b = a.createBuffer(1, 6000, 44100), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4); var s = a.createBufferSource(), f = a.createBiquadFilter(), g2 = a.createGain(); f.type = "lowpass"; f.frequency.value = 500; g2.gain.value = .3; s.buffer = b; s.connect(f); f.connect(g2); g2.connect(a.destination); s.start(t); }
   function click() { var a = ac(); if (!a || mute) return; var b = a.createBuffer(1, 2205, 44100), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6); var s = a.createBufferSource(), g = a.createGain(); g.gain.value = .25; s.buffer = b; s.connect(g); g.connect(a.destination); s.start(); }
 
   /* ---------- Aktionen ---------- */
@@ -488,8 +490,8 @@ html.touch #joy{display:block}
     if (S.ph === PH.TQ) return "";
     if (S.ph === PH.INTRO || S.ph === PH.EVE) return "";
     if (S.ph === PH.NIGHT) { var c = nightCas(); if (!c || !near(pl, { x: c.position.x, z: c.position.z }, 2.6)) return ""; if ((S.err === 1 || S.err === 3) && c === cas) return S.err === 1 ? "Aktion: Eingreifen" : "Aktion: Tourniquet wieder zuziehen"; return c === cas ? (["Aktion: Lage erfassen", "Aktion: M · Abtasten im Dunkeln", "Aktion: Tourniquet am Oberarm", "Aktion: Mit Knicklicht markieren"][S.n] || "") : (["Aktion: Lage erfassen", "Aktion: M · Abtasten im Dunkeln", "Aktion: A · Atemweg sichern", "Aktion: Mit Knicklicht markieren"][S.n2 === 21 ? 2 : S.n2] || ""); }
-    if (S.ph === PH.TENTS) return !S.carry ? (near(pl, PKR, 2.3) && nextBox() >= 0 ? "Aktion: Zeltbox nehmen" : "") : (near(pl, SPOTS[S.pTent], 3.4) ? "Aktion: Zelt aufbauen" : "");
-    if (S.ph === PH.ARR) return !S.carry ? (near(pl, PKR, 2.3) ? "Aktion: Material ausladen" : "") : (near(pl, TENT, TENT.r + .6) ? "Aktion: Material ins Zelt stellen" : "");
+    if (S.ph === PH.TENTS) return !S.carry ? (near(pl, PKR, 2.3) && nextBox() >= 0 ? "Aktion: Zeltbox nehmen" : "") : "";
+    if (S.ph === PH.ARR) return !S.carry ? (near(pl, PKR, 2.3) ? "Aktion: Material ausladen" : "") : "";
     if (S.ph === PH.GO && near(pl, casPos(), 2.4)) return S.tq ? "Aktion: In Deckung ziehen" : (S.recog === null ? "Aktion: Lage erfassen (von außen)" : "Aktion: Tourniquet High & Tight");
     if (S.ph === PH.DRAG) return "";
     if (S.ph === PH.COVER && near(pl, casPos(), 2.4) && !S.time) return "Aktion: Uhrzeit auf der Karte notieren";
@@ -498,6 +500,8 @@ html.touch #joy{display:block}
     if (S.ph === PH.MARCH && near(pl, casPos(), 2.8)) return ["Aktion: M · Blutungscheck (abtasten)", "Aktion: A · Atemwege prüfen", "Aktion: R · Atmung und Brustkorb prüfen", "Aktion: C · Tourniquet und Blutung kontrollieren", "Aktion: C · Weitere Blutung versorgen", "Aktion: H · Head und Hypothermie", "Aktion: MIST-Übergabe an den Krankenwagen"][S.m] || "";
     return "";
   }
+  function dropMat() { S.carry = false; carryCr.forEach(function (c) { c.visible = false; }); TENT.alu.forEach(function (m) { m.visible = true; }); plopp(); arrived = true; S.pause = true; $("brX").textContent = instr().split(" ·")[0] + ": Danke für das Material! Heute machen wir eine Großübung, damit im Ernstfall jeder Handgriff sitzt. Hört gleich auf den Alarm."; $("ovBrief").hidden = false;  }
+  function dropTent() { S.carry = false; carryCr[0].visible = false; spotRing.visible = false; plopp(); buildTent(S.pTent); S.tb[S.pTent] = true; setTimeout(function () { blip(780, .14); }, 260); tentsCheck();  }
   function act() {
     ac(); if (!S || S.pause) return; var p = prompt(); if (!p) return;
     var ac0 = activeCas(); if (ac0 && near(pl, { x: ac0.position.x, z: ac0.position.z }, 3)) { if (groundCas()) kneelAt(true); else faceCas(ac0); }
@@ -506,9 +510,9 @@ html.touch #joy{display:block}
     if (S.ph === PH.TENTS) {
       if (!S.carry) { var nb = nextBox(); if (nb < 0) return; S.carry = true; S.pTent = nb; S.taken[nb] = true; tentBx[nb].visible = false; carryCr[0].visible = true; click(); obj("Zeltbox tragen", SPOTS[nb].n + ": zum grünen Kreis"); spotRing.position.x = SPOTS[nb].x; spotRing.position.z = SPOTS[nb].z; spotRing.visible = true;
         if (S.mTask < 0 && !S.mDone) { var mb = nextBox(); if (mb >= 0) { S.mTask = mb; S.taken[mb] = true; tentBx[mb].visible = false; carryCr[1].visible = true; talk(AVS[mateId].name, "Ich nehm " + SPOTS[mb].n + "!", 3500); } } }
-      else { S.carry = false; carryCr[0].visible = false; spotRing.visible = false; buildTent(S.pTent); S.tb[S.pTent] = true; blip(520, .12); setTimeout(function () { blip(780, .18); }, 160); tentsCheck(); }
+      else { S.carry = false; carryCr[0].visible = false; spotRing.visible = false; plopp(); buildTent(S.pTent); S.tb[S.pTent] = true; setTimeout(function () { blip(780, .14); }, 260); tentsCheck(); }
       return; }
-    if (S.ph === PH.ARR) { if (!S.carry) { S.carry = true; pkCr.forEach(function (c) { c.visible = false; }); carryCr.forEach(function (c) { c.visible = true; }); click(); talk(AVS[mateId].name, "Ich nehm die zweite Kiste. Ab ins Zelt!", 4000); obj("Material ins Zelt", "Zum Behandlungszelt (gelber Pfeil)"); } else { S.carry = false; carryCr.forEach(function (c) { c.visible = false; }); TENT.alu.forEach(function (m) { m.visible = true; }); click(); blip(880, .2); arrived = true; S.pause = true; $("brX").textContent = instr().split(" ·")[0] + ": Danke für das Material! Heute machen wir eine Großübung, damit im Ernstfall jeder Handgriff sitzt. Hört gleich auf den Alarm."; $("ovBrief").hidden = false; } return; }
+    if (S.ph === PH.ARR) { if (!S.carry) { S.carry = true; pkCr.forEach(function (c) { c.visible = false; }); carryCr.forEach(function (c) { c.visible = true; }); click(); talk(AVS[mateId].name, "Ich nehm die zweite Kiste. Ab ins Zelt!", 4000); obj("Material ins Zelt", "Zum Behandlungszelt (gelber Pfeil)"); } else { S.carry = false; carryCr.forEach(function (c) { c.visible = false; }); TENT.alu.forEach(function (m) { m.visible = true; }); plopp(); arrived = true; S.pause = true; $("brX").textContent = instr().split(" ·")[0] + ": Danke für das Material! Heute machen wir eine Großübung, damit im Ernstfall jeder Handgriff sitzt. Hört gleich auf den Alarm."; $("ovBrief").hidden = false; } return; }
     if (!S.gloves && (p.indexOf("Lage erfassen") >= 0 || p.indexOf("High & Tight") >= 0)) { if (S.night) S.glovesLateN = true; else S.glovesLate = true; blip(220, .3); talk(instr(), "Stopp! Immer zuerst Handschuhe anziehen. Eigenschutz geht vor, auch in der Übung.", 6000); learn("Immer zuerst Handschuhe", "Eigenschutz vor Fremdschutz: Handschuhe an, bevor du einen Verletzten berührst. Auch unter Zeitdruck."); return; }
     if (p.indexOf("Lage erfassen") >= 0) { askRecog(); return; }
     if (p.indexOf("High & Tight") >= 0) { startTwist(); return; }
@@ -836,6 +840,7 @@ html.touch #joy{display:block}
   function step(dt) {
     if (S.pause) return;
     if (S.ph === PH.INTRO) { S.introT += dt; if (S.introT > 6.6) endIntro(); return; }
+    if (S.carry && S.ph === PH.TENTS && S.pTent >= 0 && near(pl, SPOTS[S.pTent], 2.6)) dropTent(); else if (S.carry && S.ph === PH.ARR && near(pl, TENT, TENT.r + .2)) dropMat();
     if (S.night && (S.ph === PH.NIGHT || S.ph === PH.STR || S.ph === PH.CARRY || S.ph === PH.TQ)) { S.tN += dt; S.hb -= dt; var stress = S.ph === PH.NIGHT ? 1 : .6; if (S.hb <= 0) { S.hb = .78; thump(); } $("vig").style.opacity = (.35 + .35 * Math.max(0, Math.cos(S.hb / .78 * Math.PI * 2))) * stress;
       if (S.err === 1 && !S.pause) { S.errT -= dt; if (S.errT <= 0) { talk(AVS[mateId].name, "So, ich hab es etwas gelockert …", 2500); S.err = 2; setTimeout(errLoosen, 2400); } }
       S.yell += dt; if (S.ph === PH.NIGHT && S.yell > 24 && !(S.err > 0 && S.err < 5)) { S.yell = 0; talk(instr(), ["Wer ist noch nicht versorgt? Weiter!", "Schneller! Nicht trödeln!", "Denk an deine Handschuhe und an Licht!"][Math.floor(Math.random() * 3)], 3500); } }
@@ -878,7 +883,7 @@ html.touch #joy{display:block}
       var MS = mate.userData; if (MS.mv === undefined) { MS.mv = false; MS.stuck = 0; MS.cool = 0; }
       var pdx = mate.position.x - pl.x, pdz = mate.position.z - pl.z, pdl = Math.hypot(pdx, pdz) || 1, ac1 = activeCas();
       if (S.ph === PH.STR && S.mateGo) { mt = { x: cas.position.x + 1.6, z: cas.position.z + 1.6 }; ms = 4.2; }
-      else if (S.ph === PH.TENTS && S.mTask >= 0) { mt = { x: SPOTS[S.mTask].x + .9, z: SPOTS[S.mTask].z + .9 }; if (Math.hypot(mt.x - mate.position.x, mt.z - mate.position.z) < 1.8) { buildTent(S.mTask); S.tb[S.mTask] = true; S.mTask = -1; S.mDone = true; carryCr[1].visible = false; blip(600, .12); talk(AVS[mateId].name, "Mein Zelt steht!", 3000); tentsCheck(); } }
+      else if (S.ph === PH.TENTS && S.mTask >= 0) { mt = { x: SPOTS[S.mTask].x + .9, z: SPOTS[S.mTask].z + .9 }; if (Math.hypot(mt.x - mate.position.x, mt.z - mate.position.z) < 1.8) { buildTent(S.mTask); S.tb[S.mTask] = true; S.mTask = -1; S.mDone = true; carryCr[1].visible = false; plopp(); talk(AVS[mateId].name, "Mein Zelt steht!", 3000); tentsCheck(); } }
       else if (S.ph === PH.GO || S.ph === PH.TQ || S.ph === PH.DRAG || S.ph === PH.COVER) mt = { x: COVER.x + 4, z: COVER.z + 1.2 };
       else if (S.ph === PH.NIGHT && S.err >= 1 && S.err <= 3) mt = { x: cas.position.x + 1.4, z: cas.position.z - 1.2 };
       else if (S.ph === PH.MARCH) mt = { x: TENT.cot.x - .2, z: TENT.z - 1.9 };
