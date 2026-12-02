@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musketiere Missionen · Drei Musketiere Reutlingen e.V.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: Magazin-Seite in Musketier-Blau, grosse Typo, Missionen als Kartenstreifen mit Etappenlinie */
+:root{
+  --blue:#0b2a5b; --blue-d:#06183a; --paper:#f6f7fa; --ink:#0f1b33; --green:#2fa56a; --amber:#f2b630;
+  --muted:#5b6785; --line:#d9deea;
+  --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --body:'Barlow',Arial,sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.bar{background:var(--blue-d);color:#fff;font-size:14px}
+.bar .wrap{display:flex;justify-content:space-between;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.bar a{opacity:.85}
+.draft{background:var(--amber);color:#2a1d00;font-size:14px;font-weight:600;text-align:center;padding:6px 12px}
+header.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:520px;height:520px;border-radius:50%;border:2px solid rgba(255,255,255,.12);box-shadow:0 0 0 60px rgba(255,255,255,.04),0 0 0 120px rgba(255,255,255,.03)}
+.hero .wrap{padding-top:64px;padding-bottom:72px;position:relative;z-index:1}
+.kicker{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#9fc0ff;font-size:16px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,104px);line-height:.95;margin:10px 0 18px;text-transform:uppercase;text-wrap:balance}
+h1 em{font-style:normal;color:var(--green)}
+.lead{max-width:34em;font-size:clamp(18px,2.4vw,22px);color:#dbe6ff}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:19px;padding:14px 26px;border-radius:4px;text-decoration:none;border:2px solid transparent}
+.btn.p{background:var(--green);color:#fff}
+.btn.g{border-color:#fff;color:#fff}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.note{font-size:14px;color:#b9c9ee;margin-top:14px}
+section{padding:64px 0}
+h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(32px,5vw,52px);line-height:1;margin:0 0 14px;color:var(--blue);text-wrap:balance}
+.sub{max-width:38em;color:var(--muted);margin:0 0 34px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.step{border-top:4px solid var(--blue);padding-top:12px}
+.step b{font-family:var(--display);font-size:26px;text-transform:uppercase;display:block;color:var(--blue)}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.m{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.m .top{height:120px;position:relative;color:#fff;padding:14px;display:flex;align-items:flex-end}
+.m .top span{font-family:var(--display);font-weight:800;font-size:32px;text-transform:uppercase;line-height:1}
+.m .top i{position:absolute;top:12px;right:12px;font-style:normal;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:20px}
+.m1 .top{background:linear-gradient(160deg,#143a73,#4a6ea8)}
+.m2 .top{background:linear-gradient(160deg,#16336b,#6a7da0)}
+.m3 .top{background:linear-gradient(160deg,#0f4a5c,#3a8a8f)}
+.m4 .top{background:repeating-linear-gradient(135deg,#27406e 0 14px,#2d4a7e 14px 28px)}
+.m5 .top{background:linear-gradient(160deg,#0b2a5b,#2fa56a)}
+.m6 .top{background:linear-gradient(160deg,#1b3f7a,#c9a227)}
+.m7 .top{background:linear-gradient(160deg,#0b2a5b,#b0466b)}
+.lang{display:flex;gap:6px}.lang button{font:600 13px var(--body);padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}.lang button[aria-pressed=true]{background:#fff;color:var(--blue-d)}
+.entip{display:none;font-size:15px;color:var(--muted);margin:-16px 0 24px}html[lang=en] .entip{display:block}
+.m .body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.m p{margin:0;font-size:16px}
+.m small{color:var(--muted);font-size:14px}
+.m .btn{margin-top:auto;font-size:16px;padding:10px 16px;text-align:center}
+.m .btn.p{background:var(--blue)}
+.m .btn.off{background:transparent;border-color:var(--line);color:var(--muted);pointer-events:none}
+.band{background:var(--blue);color:#fff}
+.band h2{color:#fff}
+.band .sub{color:#c9d8f7}
+.pledge{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.pledge div{border-left:4px solid var(--green);padding-left:14px}
+.pledge b{font-family:var(--display);font-size:24px;text-transform:uppercase;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px}
+.card h3{font-family:var(--display);text-transform:uppercase;font-size:28px;margin:0 0 8px;color:var(--blue)}
+.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.share button,.share a{font:600 15px var(--body);padding:10px 14px;border-radius:4px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:600;cursor:pointer}
+details p{margin:8px 0 0;color:var(--muted)}
+footer{background:var(--blue-d);color:#b9c9ee;font-size:14px;padding:34px 0}
+footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><span><a href="https://www.3musketiere.org">← Zurück zur Website</a></span><span style="display:flex;gap:14px;align-items:center"><span class="lang"><button type="button" data-l="de" aria-pressed="true">Deutsch</button><button type="button" data-l="en" aria-pressed="false">English</button></span><a href="https://www.3musketiere.org/unterstuetzen">Spenden</a></span></div></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Das Spiel der Drei Musketiere</div>
+    <h1>Spiel den Einsatz.<br><em>Versteh die Hilfe.</em></h1>
+    <p class="lead">Fahre Hilfsgüter durch Nepal, über die Pontonbrücke in der Ukraine, in ein Erdbebencamp in Hatay und über die Grenze nach Syrien. Bring Wasser nach Kherson, begleite Frauen in Izmir und übernimm den Platz im BackOffice. Die Missionen beruhen auf echten Einsätzen unseres Teams. Das Spiel läuft kostenlos im Browser, auch auf dem Handy.</p>
+    <div class="cta">
+      <a class="btn p" href="#missionen">Jetzt spielen</a>
+      <a class="btn g" href="#hilfe">So hilft dein Spiel</a>
+    </div>
+    <p class="note">Kein Download, keine Anmeldung. Spenden ist freiwillig und bringt dir im Spiel keinen Vorteil.</p>
+  </div>
+</header>
+
+<section id="so">
+  <div class="wrap">
+    <h2>Worum es geht</h2>
+    <p class="sub">Hilfe sieht von außen einfach aus. Im Spiel erlebst du, wie viele Entscheidungen dahinterstecken: Welche Straße ist noch befahrbar? Was kaufen wir mit dem Budget? Wer bekommt zuerst etwas?</p>
+    <div class="steps">
+      <div class="step"><b>1 · Planen</b>Lies den Funkspruch, prüfe dein Budget und entscheide, was gebraucht wird.</div>
+      <div class="step"><b>2 · Fahren</b>Lade Hilfsgüter, fahre durch Gelände und Wetter und halte dein Fahrzeug heil.</div>
+      <div class="step"><b>3 · Verteilen</b>Bring die Güter zur Verteilstelle, ins Camp oder zur Schule und platziere sie selbst.</div>
+      <div class="step"><b>4 · Verstehen</b>Am Ende siehst du, was dieselbe Hilfe in der Wirklichkeit bewirkt hat.</div>
+    </div>
+  </div>
+</section>
+
+<section id="missionen" style="padding-top:0">
+  <div class="wrap">
+    <h2>Die Missionen</h2>
+    <p class="sub">Jede Mission dauert etwa 10 bis 15 Minuten. Du kannst sie in beliebiger Reihenfolge spielen.</p>
+    <p class="entip">All missions are available in English. Each has a language switch (Deutsch / English) on its start screen.</p>
+    <div class="missions">
+      <article class="m m1"><div class="top"><span>Nepal</span><i>Spielbar</i></div><div class="body"><p>Nuwakot und Bidur: Hilfsgüter bei Nacht und Monsun in die Bergdörfer bringen.</p><small>Oktober 2026 · Mission 1</small><a class="btn p" href="nepal.html">Mission starten</a></div></article>
+      <article class="m m2"><div class="top"><span>Ukraine</span><i>Spielbar</i></div><div class="body"><p>Kälte, gesperrte Brücken, Funkwarnungen: Wärme und Decken für Familien nahe der Front.</p><small>Winterhilfe · Mission 2</small><a class="btn p" href="ukraine.html">Mission starten</a></div></article>
+      <article class="m m3"><div class="top"><span>Hatay</span><i>Spielbar</i></div><div class="body"><p>Nach dem Erdbeben 2023: Camp in Kirikhan, Wasser, Toiletten und Abwasser in Ordnung bringen.</p><small>Türkei 2023 · Mission 3</small><a class="btn p" href="hatay.html">Mission starten</a></div></article>
+      <article class="m m4"><div class="top"><span>Afrin</span><i>Spielbar</i></div><div class="body"><p>Über die Grenze bei Kilis, Mehl für eine Bäckerei, Brot für die Menschen. Ohne Funk, mit fester Frist.</p><small>Syrien 2023 · Mission 4</small><a class="btn p" href="afrin.html">Mission starten</a></div></article>
+      <article class="m m5"><div class="top"><span>BackOffice</span><i>Spielbar</i></div><div class="body"><p>Der Platz hinter dem Team: Fundraising, Planung und die Einsatznacht. Ohne BackOffice fährt niemand los.</p><small>Reutlingen · Mission 5 · Deutsch / English</small><a class="btn p" href="backoffice.html">Mission starten</a></div></article>
+      <article class="m m6"><div class="top"><span>Kherson</span><i>Spielbar</i></div><div class="body"><p>Trinkwasser für eine Stadt an der Front: Brunnen, Kanister und Schutzräume an jeder Haltestelle.</p><small>Ukraine · Mission 6</small><a class="btn p" href="kherson.html">Mission starten</a></div></article>
+      <article class="m m7"><div class="top"><span>Izmir</span><i>Spielbar</i></div><div class="body"><p>Im Community-Center unserer Schwesterorganisation: Nähprojekt, Kurse und neue Perspektiven für Frauen.</p><small>Türkei · Mission 7</small><a class="btn p" href="izmir.html">Mission starten</a></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="hilfe">
+  <div class="wrap">
+    <h2>Unser Versprechen</h2>
+    <p class="sub">Das Spiel soll Bewusstsein schaffen, nicht Druck machen. Darum gelten drei feste Regeln.</p>
+    <div class="pledge">
+      <div><b>Spenden ist freiwillig</b>Am Ende jeder Mission kannst du spenden. Du musst nicht. Dein Spielstand und deine Punkte ändern sich dadurch nicht.</div>
+      <div><b>Kein Vorteil für Geld</b>Wer zahlt, fährt nicht schneller und hat keine bessere Ausrüstung. Spielgeld im Spiel ist erfunden.</div>
+      <div><b>Keine Gewalt</b>Es gibt keine Waffen und keine drastischen Bilder. Gefahren sind spürbar, aber nie grausam dargestellt.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div class="card">
+      <h3>Spenden am Ende der Mission</h3>
+      <p>Alle Spenden gehen über unseren Spendenlink an den gemeinnützigen Verein und fließen in reale Einsätze. Für Spenden erhältst du auf Wunsch eine Spendenbescheinigung.</p>
+      <div class="cta"><a class="btn p" href="https://3musketiere.org">Jetzt spenden</a></div>
+      <small style="color:var(--muted)">Platzhalter: Hier kommt der RaiseNow-Link hin.</small>
+    </div>
+    <div class="card" hidden style="display:none">
+      <h3>Unterstützer-Paket</h3>
+      <p><b>Das ist ein Kauf und keine Spende.</b> Es gibt optische Extras wie Fahrzeugfarben, Team-Aufnäher und Musketier-Outfit. Verkauft wird vom Drei Musketiere Reutlingen e.V. über seinen wirtschaftlichen Geschäftsbetrieb. Die Erlöse fließen in die Projekte des Vereins. Eine Spendenbescheinigung gibt es für Käufe nicht.</p>
+      <small style="color:var(--muted)">Platzhalter: Der Kauf läuft über ein eigenes Formular, der Link folgt. Preise und Widerrufsinfos folgen.</small>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0" id="newsletter">
+  <div class="wrap two">
+    <div>
+      <h2>Weitersagen hilft</h2>
+      <p class="sub">Jede geteilte Mission erreicht Menschen, die uns noch nicht kennen. Schick sie an Freunde, Kollegen oder deine Klasse.</p>
+      <div class="share">
+        <button type="button" id="copy">Link kopieren</button>
+        <a href="https://www.instagram.com/3musketiere.reutlingen.ev">Instagram</a>
+        <a href="https://www.facebook.com/3musketiere">Facebook</a>
+      </div>
+      <p id="copied" style="color:var(--green);font-weight:600;min-height:1.5em"></p>
+    </div>
+    <div>
+      <h2>Häufige Fragen</h2>
+      <details><summary>Was kostet das Spiel?</summary><p>Nichts. Du brauchst nur einen aktuellen Browser auf Handy, Tablet oder Computer.</p></details>
+      <details><summary>Sind die Missionen echt?</summary><p>Die Orte, Aufgaben und Abläufe stammen aus unseren Einsätzen. Figuren und Spielgeld sind erfunden, einzelne Teammitglieder erscheinen mit ihrem Einverständnis.</p></details>
+      <details><summary>Für wen ist das Spiel?</summary><p>Für Jugendliche und Erwachsene. Lehrkräfte können es im Unterricht einsetzen. Material dazu bieten wir auf Anfrage an.</p></details>
+      <details><summary>Wo landet meine Spende?</summary><p>Beim Drei Musketiere Reutlingen e.V., der gemeinnützig arbeitet und Mittel offenlegt.</p></details>
+      <details hidden style="display:none"><summary>Ist das Unterstützer-Paket eine Spende?</summary><p>Nein, es ist ein Kauf. Der Verein verbucht ihn in seinem wirtschaftlichen Geschäftsbetrieb und setzt die Erlöse für seine Projekte ein. Dafür gibt es keine Spendenbescheinigung.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Drei Musketiere Reutlingen e.V.<br>Grathwohlstraße 5, 72762 Reutlingen</div>
+    <div><a href="https://www.3musketiere.org">Impressum</a> · <a href="https://www.3musketiere.org">Datenschutz</a> · <a href="https://www.3musketiere.org">Transparenz &amp; Ethik</a></div>
+  </div>
+</footer>
+
+<script>
+var EN={"Trinkwasser für eine Stadt an der Front: Brunnen, Kanister und Schutzräume an jeder Haltestelle.": "Drinking water for a frontline city: wells, jerrycans and shelters at every bus stop.", "Ukraine · Mission 6": "Ukraine · Mission 6", "Im Community-Center unserer Schwesterorganisation: Nähprojekt, Kurse und neue Perspektiven für Frauen.": "At our sister organisation's community centre: sewing project, courses and new prospects for women.", "Türkei · Mission 7": "Türkiye · Mission 7", "← Zurück zur Website": "← Back to website", "Kherson": "Kherson", "Izmir": "Izmir","Entwurf für 3musketiere.org: Links, Bilder und Spielverlinkung sind Platzhalter":"Draft for 3musketiere.org: links, images and game links are placeholders","Drei Musketiere Reutlingen e.V. · Support local, impact global":"Drei Musketiere Reutlingen e.V. · Support local, impact global","Spenden":"Donate","Das Spiel der Drei Musketiere":"The game of the Three Musketeers","Spiel den Einsatz.":"Play the mission.","Versteh die Hilfe.":"Understand the aid.","Fahre Hilfsgüter durch Nepal, über die Pontonbrücke in der Ukraine, in ein Erdbebencamp in Hatay und über die Grenze nach Syrien. Bring Wasser nach Kherson, begleite Frauen in Izmir und übernimm den Platz im BackOffice. Die Missionen beruhen auf echten Einsätzen unseres Teams. Das Spiel läuft kostenlos im Browser, auch auf dem Handy.":"Drive relief supplies through Nepal, over the pontoon bridge in Ukraine, into an earthquake camp in Hatay and across the border into Syria. Bring water to Kherson, support women in Izmir and take the seat in the back office. The missions are based on real operations of our team. The game is free in your browser, also on your phone.","Jetzt spielen":"Play now","So hilft dein Spiel":"How your game helps","Kein Download, keine Anmeldung. Spenden ist freiwillig und bringt dir im Spiel keinen Vorteil.":"No download, no sign-up. Donating is voluntary and gives you no advantage in the game.","Worum es geht":"What it is about","Hilfe sieht von außen einfach aus. Im Spiel erlebst du, wie viele Entscheidungen dahinterstecken: Welche Straße ist noch befahrbar? Was kaufen wir mit dem Budget? Wer bekommt zuerst etwas?":"Aid looks simple from the outside. In the game you experience how many decisions are behind it: Which road is still passable? What do we buy with the budget? Who gets help first?","1 · Planen":"1 · Plan","Lies den Funkspruch, prüfe dein Budget und entscheide, was gebraucht wird.":"Read the radio message, check your budget and decide what is needed.","2 · Fahren":"2 · Drive","Lade Hilfsgüter, fahre durch Gelände und Wetter und halte dein Fahrzeug heil.":"Load relief supplies, drive through terrain and weather and keep your vehicle in one piece.","3 · Verteilen":"3 · Distribute","Bring die Güter zur Verteilstelle, ins Camp oder zur Schule und platziere sie selbst.":"Bring the goods to the distribution point, the camp or the school and place them yourself.","4 · Verstehen":"4 · Understand","Am Ende siehst du, was dieselbe Hilfe in der Wirklichkeit bewirkt hat.":"At the end you see what the same aid achieved in reality.","Die Missionen":"The missions","Jede Mission dauert etwa 10 bis 15 Minuten. Du kannst sie in beliebiger Reihenfolge spielen.":"Each mission takes about 10 to 15 minutes. You can play them in any order.","Spielbar":"Playable","Nuwakot und Bidur: Hilfsgüter bei Nacht und Monsun in die Bergdörfer bringen.":"Nuwakot and Bidur: bringing relief supplies to the mountain villages at night and in the monsoon.","Oktober 2026 · Mission 1":"October 2026 · Mission 1","Mission starten":"Start mission","Kälte, gesperrte Brücken, Funkwarnungen: Wärme und Decken für Familien nahe der Front.":"Cold, closed bridges, radio warnings: warmth and blankets for families near the front.","Winterhilfe · Mission 2":"Winter aid · Mission 2","Nach dem Erdbeben 2023: Camp in Kirikhan, Wasser, Toiletten und Abwasser in Ordnung bringen.":"After the 2023 earthquake: camp in Kirikhan, getting water, toilets and wastewater in order.","Türkei 2023 · Mission 3":"Turkey 2023 · Mission 3","Über die Grenze bei Kilis, Mehl für eine Bäckerei, Brot für die Menschen. Ohne Funk, mit fester Frist.":"Across the border at Kilis, flour for a bakery, bread for the people. No radio, with a fixed deadline.","Syrien 2023 · Mission 4":"Syria 2023 · Mission 4","BackOffice":"BackOffice","Der Platz hinter dem Team: Fundraising, Planung und die Einsatznacht. Ohne BackOffice fährt niemand los.":"The place behind the team: fundraising, planning and the night in the field. Without the BackOffice nobody sets off.","Reutlingen · Mission 5 · Deutsch / English":"Reutlingen · Mission 5 · German / English","Unser Versprechen":"Our promise","Das Spiel soll Bewusstsein schaffen, nicht Druck machen. Darum gelten drei feste Regeln.":"The game should raise awareness, not apply pressure. That is why three fixed rules apply.","Spenden ist freiwillig":"Donating is voluntary","Am Ende jeder Mission kannst du spenden. Du musst nicht. Dein Spielstand und deine Punkte ändern sich dadurch nicht.":"At the end of each mission you can donate. You do not have to. Your progress and your points do not change because of it.","Kein Vorteil für Geld":"No advantage for money","Wer zahlt, fährt nicht schneller und hat keine bessere Ausrüstung. Spielgeld im Spiel ist erfunden.":"Whoever pays does not drive faster or have better equipment. Play money in the game is invented.","Keine Gewalt":"No violence","Es gibt keine Waffen und keine drastischen Bilder. Gefahren sind spürbar, aber nie grausam dargestellt.":"There are no weapons and no drastic images. Dangers are tangible, but never shown cruelly.","Spenden am Ende der Mission":"Donating at the end of a mission","Alle Spenden gehen über unseren Spendenlink an den gemeinnützigen Verein und fließen in reale Einsätze. Für Spenden erhältst du auf Wunsch eine Spendenbescheinigung.":"All donations go through our donation link to the non-profit association and flow into real missions. For donations you receive a donation receipt on request.","Jetzt spenden":"Donate now","Platzhalter: Hier kommt der RaiseNow-Link hin.":"Placeholder: the RaiseNow link goes here.","Unterstützer-Paket":"Supporter pack","Das ist ein Kauf und keine Spende.":"This is a purchase, not a donation.","Es gibt optische Extras wie Fahrzeugfarben, Team-Aufnäher und Musketier-Outfit. Verkauft wird vom Drei Musketiere Reutlingen e.V. über seinen wirtschaftlichen Geschäftsbetrieb. Die Erlöse fließen in die Projekte des Vereins. Eine Spendenbescheinigung gibt es für Käufe nicht.":"There are cosmetic extras such as vehicle colours, team patches and a Musketeer outfit. It is sold by Drei Musketiere Reutlingen e.V. through its commercial operation. The proceeds flow into the association's projects. There is no donation receipt for purchases.","Platzhalter: Der Kauf läuft über ein eigenes Formular, der Link folgt. Preise und Widerrufsinfos folgen.":"Placeholder: the purchase runs through a separate form, the link will follow. Prices and withdrawal information will follow.","Weitersagen hilft":"Spreading the word helps","Jede geteilte Mission erreicht Menschen, die uns noch nicht kennen. Schick sie an Freunde, Kollegen oder deine Klasse.":"Every shared mission reaches people who do not know us yet. Send it to friends, colleagues or your class.","Link kopieren":"Copy link","Häufige Fragen":"Frequently asked questions","Was kostet das Spiel?":"What does the game cost?","Nichts. Du brauchst nur einen aktuellen Browser auf Handy, Tablet oder Computer.":"Nothing. You only need a current browser on a phone, tablet or computer.","Sind die Missionen echt?":"Are the missions real?","Die Orte, Aufgaben und Abläufe stammen aus unseren Einsätzen. Figuren und Spielgeld sind erfunden, einzelne Teammitglieder erscheinen mit ihrem Einverständnis.":"The places, tasks and procedures come from our missions. Characters and play money are invented; individual team members appear with their consent.","Für wen ist das Spiel?":"Who is the game for?","Für Jugendliche und Erwachsene. Lehrkräfte können es im Unterricht einsetzen. Material dazu bieten wir auf Anfrage an.":"For young people and adults. Teachers can use it in class. We offer material on request.","Wo landet meine Spende?":"Where does my donation go?","Beim Drei Musketiere Reutlingen e.V., der gemeinnützig arbeitet und Mittel offenlegt.":"To Drei Musketiere Reutlingen e.V., which is non-profit and discloses its funds.","Ist das Unterstützer-Paket eine Spende?":"Is the supporter pack a donation?","Nein, es ist ein Kauf. Der Verein verbucht ihn in seinem wirtschaftlichen Geschäftsbetrieb und setzt die Erlöse für seine Projekte ein. Dafür gibt es keine Spendenbescheinigung.":"No, it is a purchase. The association books it in its commercial operation and uses the proceeds for its projects. There is no donation receipt for it.","Impressum":"Legal notice","Datenschutz":"Privacy","Transparenz & Ethik":"Transparency & ethics","Entwurf":"Draft"};
+var nodes=[],attrs=[];
+(function(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var t=n.nodeValue.replace(/\s+/g,' ').trim();if(t&&EN[t]!==undefined)nodes.push([n,n.nodeValue,t]);}})();
+function setLang(l){document.documentElement.lang=l;nodes.forEach(function(x){x[0].nodeValue=l==='en'?x[1].replace(x[1].trim(),EN[x[2]]):x[1]});document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false')});document.getElementById('copy').textContent=l==='en'?'Copy link':'Link kopieren';try{localStorage.setItem('lang',l)}catch(e){}}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.l)})});
+try{if(localStorage.getItem('lang')==='en'||(!localStorage.getItem('lang')&&/^en/i.test(navigator.language||'')))setLang('en')}catch(e){}
+document.getElementById('copy').addEventListener('click',function(){
+  var m=document.getElementById('copied');
+  try{navigator.clipboard.writeText('https://www.3musketiere.org/spiel').then(function(){m.textContent='Link kopiert.'},function(){m.textContent='Link: www.3musketiere.org/spiel'})}
+  catch(e){m.textContent='Link: www.3musketiere.org/spiel'}
+});
+</script>
+</body>
+</html>
