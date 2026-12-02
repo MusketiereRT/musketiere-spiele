@@ -1442,6 +1442,7 @@ html:not(.touch) .touchonly{display:none!important}
     var p = g.attributes.position; for (var i = 0; i < p.count; i++) p.setY(i, hAt(p.getX(i), p.getZ(i)) + .22); p.needsUpdate = true;
     var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: cleanTex(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); scene.add(m); return m;
   }
+  var FEN = [];
   var WH = (function () {
     function free(R, f, pts, mg) { var l = { x: -f.z, z: f.x }; for (var k = 0; k < pts.length; k++) { var px = R.x + l.x * pts[k][0] + f.x * pts[k][1], pz = R.z + l.z * pts[k][0] + f.z * pts[k][1]; if (riverD(px, pz) < 12) return false; for (var i = 0; i < obst.length; i++) { var o = obst[i], orr = o.t === "b" ? Math.hypot(o.hw, o.hd) : o.r; if (Math.hypot(px - o.x, pz - o.z) < orr + mg) return false; } } return true; }
     var whPts = [[-6.5, -9.5], [0, -9.5], [6.5, -9.5], [-6.5, -6.2], [0, -6.2], [6.5, -6.2], [-6.5, -3], [0, -3], [6.5, -3], [8, -1], [-8, -1]], yardPts = [[-8, 2], [0, 2], [8, 2], [-8, 8], [0, 8], [8, 8], [-8, 13], [0, 13], [8, 13]], bayPts = [[-2, 16], [0, 16], [2, 16], [-2, 19.5], [0, 19.5], [2, 19.5], [-2, 23], [0, 23], [2, 23], [-6, 17], [6, 17], [-9, 17], [9, 17], [-6, 21], [6, 21], [-9, 21], [9, 21], [-12, 17], [12, 17], [-12, 12], [12, 12], [-12, 5], [12, 5], [-12, -4], [12, -4]], best = null, bd = 1e9;
@@ -1467,7 +1468,7 @@ html:not(.touch) .touchonly{display:none!important}
     var rot = Math.atan2(-f2.x, -f2.z), wc2 = wp(0, -6.2); addB(wc2.x, wc2.z, 7.2, 4.9, rot); addB(R2.x, R2.z, 6.1, 1.55, rot); obst[obst.length - 1].h = 1.1;
     var GZ = 14.5, fcT = (function () { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"); x.strokeStyle = "rgba(60,60,60,.9)"; x.lineWidth = 3; for (var k = -64; k < 128; k += 16) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + 64, 64); x.stroke(); x.beginPath(); x.moveTo(k + 64, 0); x.lineTo(k, 64); x.stroke(); } return cleanTex(c, true); })();
     function fence(x0, x1, z0, z1) { var L = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ang = Math.atan2(x1 - x0, z1 - z0), t2 = fcT.clone(); t2.needsUpdate = true; t2.repeat.set(L / 1.6, 1.1);
-      var pl = new T.Mesh(new T.PlaneGeometry(L, 1.8), new T.MeshBasicMaterial({ map: t2, transparent: true, alphaTest: .25, side: T.DoubleSide })); pl.position.set(cx, .9, cz); pl.rotation.y = ang - Math.PI / 2; g.add(pl);
+      var pl = new T.Mesh(new T.PlaneGeometry(L, 1.8), new T.MeshBasicMaterial({ map: t2, transparent: true, alphaTest: .08, depthWrite: false, side: T.DoubleSide })); pl.position.set(cx, .9, cz); pl.rotation.y = ang - Math.PI / 2; g.add(pl); FEN.push({ ax: R2.x + l2.x * x0 + f2.x * z0, az: R2.z + l2.z * x0 + f2.z * z0, bx: R2.x + l2.x * x1 + f2.x * z1, bz: R2.z + l2.z * x1 + f2.z * z1, m: pl.material, o: 1 });
       var n = Math.max(1, Math.round(L / 2.4)); for (var i = 0; i <= n; i++) bx(.14, 1.95, .14, x0 + (x1 - x0) * i / n, .97, z0 + (z1 - z0) * i / n, 0x4a4f57);
       bx(L, .09, .09, cx, 1.85, cz, 0x4a4f57).rotation.y = ang - Math.PI / 2;
       var wcx = R2.x + l2.x * cx + f2.x * cz, wcz = R2.z + l2.z * cx + f2.z * cz, o; var a2 = Math.atan2(x1 - x0, z1 - z0); /* Box entlang der Strecke */
@@ -2210,6 +2211,9 @@ html:not(.touch) .touchonly{display:none!important}
     if (on2 && !S.whEv && S.inVeh && parkEval(WH.bay, "Tor")) S.whEv = true;
   }
   var CAMK = 1, CAMX = 0, CAMZ = 0;
+  function fenX(p, q, r, t) { function o(a, b, c) { return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x); } var d1 = o(r, t, p), d2 = o(r, t, q), d3 = o(p, q, r), d4 = o(p, q, t); return d1 * d2 < 0 && d3 * d4 < 0; }
+  function fenDist(px, pz, f) { var vx = f.bx - f.ax, vz = f.bz - f.az, l2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((px - f.ax) * vx + (pz - f.az) * vz) / l2)); return Math.hypot(px - f.ax - vx * t, pz - f.az - vz * t); }
+  function fenceFade(px, pz, cx, cz, dt) { for (var i = 0; i < FEN.length; i++) { var f = FEN[i], hit = fenX({ x: px, z: pz }, { x: cx, z: cz }, { x: f.ax, z: f.az }, { x: f.bx, z: f.bz }) || fenDist(cx, cz, f) < .8, tg = hit ? .28 : 1; f.o += (tg - f.o) * Math.min(1, dt * 7); if (Math.abs(f.m.opacity - f.o) > .005) f.m.opacity = f.o; } }
   function camHit(px, pz, py) {
     for (var i = 0; i < obst.length; i++) { var o = obst[i]; if (o.t !== "b" || o.nc || py > (o.h || 9)) continue; var cs = Math.cos(o.rot), sn = Math.sin(o.rot), ex = px - o.x, ez = pz - o.z, lx = ex * cs - ez * sn, lz = ex * sn + ez * cs; if (Math.abs(lx) < o.hw + .3 && Math.abs(lz) < o.hd + .3) {
       var fx = CAMX - o.x, fz = CAMZ - o.z, ax2 = Math.abs(fx * cs - fz * sn), az2 = Math.abs(fx * sn + fz * cs); if (ax2 < o.hw + 1.8 && az2 < o.hd + 1.8) continue; return true; } }
@@ -2219,7 +2223,8 @@ html:not(.touch) .touchonly{display:none!important}
     CAMX = ax; CAMZ = az;
     var k = 1; for (var t = .12; t <= 1.001; t += .04) { if (camHit(ax + (cx - ax) * t, az + (cz - az) * t, ty + (cy - ty) * t)) { k = Math.max(.3, t - .12); break; } }
     if (k < CAMK) CAMK = Math.max(k, CAMK - dt * 2.2); else CAMK = Math.min(k, CAMK + dt * 1.2);
-    return { x: ax + (cx - ax) * CAMK, z: az + (cz - az) * CAMK, y: ty + (cy - ty) * CAMK + (1 - CAMK) * 1.4 };
+    var rx = ax + (cx - ax) * CAMK, rz = az + (cz - az) * CAMK; try { fenceFade(ax, az, rx, rz, dt || .016); } catch (e) {}
+    return { x: rx, z: rz, y: ty + (cy - ty) * CAMK + (1 - CAMK) * 1.4 };
   }
   var GS1 = { x: RV.cx + RV.ux * 8.3, z: RV.cz + RV.uz * 8.3 }, GS2 = { x: RV.cx - RV.ux * 8.5, z: RV.cz - RV.uz * 8.5 };
   var GROUP = (function () {
