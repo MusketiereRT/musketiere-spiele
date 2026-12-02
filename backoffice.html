@@ -799,7 +799,7 @@ svg.map{width:100%;height:auto;background:#0d2756;border:1px solid var(--line);b
     b.appendChild(h("div", { cls: "row" },
       h("a", { cls: "btn g", href: DONATE_URL, target: "_blank", rel: "noopener", text: "Freiwillig spenden" }),
       btn("Nochmal spielen, anderer Weg", function () { plays++; fresh(); run(0); }, "ghost")));
-    b.appendChild(h("div", { cls: "thx" }, h("b", { text: "Danke, dass du mitgespielt hast! 💙" }), h("p", { text: "Was du gerade erlebt hast, macht unser Team auf echten Einsätzen, mit echten Menschen, die unsere Unterstützung brauchen. Erzähl gern anderen von den Musketiere Missionen und unserem Spiel." }), h("p", { cls: "sig", text: "– Markus und das Team der Drei Musketiere" }), h("div", { cls: "row" }, h("button", { cls: "btn g", type: "button", on: function () { doShare(this); }, text: "Mit Freunden teilen" }), h("a", { cls: "btn ghost", href: "index.html", text: "Alle Missionen" }))));
+    b.appendChild(h("div", { cls: "thx" }, h("b", { text: "Danke, dass du mitgespielt hast! 💙" }), h("p", { text: "Was du gerade erlebt hast, macht unser Team auf echten Einsätzen, mit echten Menschen, die unsere Unterstützung brauchen. Erzähl gern anderen von den Musketiere Missionen und unserem Spiel." }), h("p", { cls: "sig", text: "– Markus und das Team der Drei Musketiere" }), h("div", { cls: "row" }, h("button", { cls: "btn g", type: "button", on: function () { doShare(this); }, text: "Mit Freunden teilen" }), h("a", { cls: "btn ghost", href: "https://www.3musketiere.org/unterstuetzen/game", text: "Alle Missionen" }))));
     b.appendChild(h("h2", { text: "Weitere Missionen" }));
     b.appendChild(h("div", { cls: "row" }, MISSIONS.map(function (m) { return h("a", { cls: "btn ghost", href: m[1], text: m[0] }); })));
   }
