@@ -262,13 +262,16 @@ html.touch #joy{display:block}
   // Zelte: Spitzzelte, großes Gruppenzelt, Kuppelzelt
   var CANV = mat(0xcdb994), CANV2 = mat(0xbfa983);
   function bell(x, z, ry) { var g = new T.Group(), c = new T.Mesh(new T.ConeGeometry(2.1, 2.6, 4), CANV); c.position.y = 1.3; c.rotation.y = Math.PI / 4; c.castShadow = true; g.add(c); box(.9, 1.2, .05, 0x6a5a40, 0, .6, 1.49, g, false); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); addB(x, z, 1.5, 1.5, 2.6); return { g: g, o: OBST[OBST.length - 1] }; }
-  function gable(x, z, ry, w, l, h, big) { var g = new T.Group(), r = h / 1.5, pr = new T.Mesh(new T.CylinderGeometry(r, r, l, 3), big ? CANV2 : CANV); pr.rotation.x = -Math.PI / 2; pr.scale.x = w / (1.732 * r); pr.position.y = r * .5; pr.castShadow = true; g.add(pr);
-    var dr = new T.Mesh(new T.PlaneGeometry(w * .34, h * .62), mat(0x5a4a34)); dr.position.set(0, h * .31, l / 2 + .01); g.add(dr);
+  var warmT = canvasTex(64, 64, function (x) { var gg = x.createRadialGradient(32, 32, 2, 32, 32, 30); gg.addColorStop(0, "rgba(255,190,110,.9)"); gg.addColorStop(1, "rgba(255,140,40,0)"); x.fillStyle = gg; x.fillRect(0, 0, 64, 64); });
+  var GLOWS = [];
+  function gable(x, z, ry, w, l, h, big) { var g = new T.Group(), r = h / 1.5, cm = new T.MeshLambertMaterial({ color: big ? 0xbfa983 : 0xcdb994 }), pr = new T.Mesh(new T.CylinderGeometry(r, r, l, 3), cm); pr.rotation.x = -Math.PI / 2; pr.scale.x = w / (1.732 * r); pr.position.y = r * .5; pr.castShadow = true; g.add(pr);
+    var dm = new T.MeshLambertMaterial({ color: 0x5a4a34 }), dr = new T.Mesh(new T.PlaneGeometry(w * .34, h * .62), dm); dr.position.set(0, h * .31, l / 2 + .01); g.add(dr);
+    var gs = new T.Sprite(new T.SpriteMaterial({ map: warmT, color: 0xffb060, transparent: true, depthWrite: false, opacity: .55 })); gs.position.set(0, h * .35, l / 2 + .25); gs.scale.set(w * .9, h * .8, 1); gs.visible = false; g.add(gs); GLOWS.push({ c: cm, d: dm, s: gs });
     [-1, 1].forEach(function (e) { rope(g, 0, h, e * l / 2, 0, 0, e * (l / 2 + 1.4)); box(.05, .25, .05, 0x6a5a40, 0, .1, e * (l / 2 + 1.4), g, false); [-1, 1].forEach(function (sd) { [-.3, .3].forEach(function (f) { var ez = f * l; rope(g, sd * w / 2 * .82, h * .18, ez, sd * (w / 2 + 1.1), 0, ez); box(.05, .22, .05, 0x6a5a40, sd * (w / 2 + 1.1), .1, ez, g, false); }); }); });
     g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); addB(x, z, Math.max(w, l) / 2 + .2, Math.max(w, l) / 2 + .2, h); return { g: g, o: OBST[OBST.length - 1] }; }
   var SZT = [gable(-24, 15, 1.2, 2.3, 3.2, 1.8), gable(-27, 21.5, 1.0, 2.3, 3.2, 1.8)];
   gable(31, 2, -.4 + Math.PI / 2, 5.6, 7.5, 3.2, true);
-  (function () { var d = new T.Mesh(new T.SphereGeometry(2.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xd6dad6)); d.scale.y = .75; d.position.set(-21, 0, 8); d.castShadow = true; scene.add(d); var w2 = new T.Mesh(new T.PlaneGeometry(1.6, 1.2), new T.MeshLambertMaterial({ color: 0x3a4446 })); w2.position.set(-19.4, .8, 9.3); w2.rotation.y = .9; scene.add(w2); addB(-21, 8, 1.9, 1.9, 1.7); })();
+  gable(-21, 8, .9, 2.3, 3.2, 1.8);
   // Lagerfeuer mit Steinring
   var FIRE = { x: -12, z: 4 }, flames = [];
   (function () { for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2; var st = box(.45, .3, .35, i % 2 ? 0x8a8a86 : 0x9a9a94, FIRE.x + Math.sin(a) * .95, .15, FIRE.z + Math.cos(a) * .95); st.rotation.y = a; }
@@ -386,7 +389,7 @@ html.touch #joy{display:block}
     if (a.mous) x(.2, .045, .05, a.mous, 0, 1.85, -.2);
     if (a.glasses) { x(.2, .02, .02, 0x3a3a40, 0, 1.93, -.205); }
     if (a.braids) { [-1, 1].forEach(function (s) { for (var i = 0; i < 4; i++) x(.08, .1, .08, a.hair, s * .17, 1.78 - i * .1, .1 + i * .015); }); x(.36, .12, .06, a.hair, 0, 1.98, -.17); }
-    if (logoTex) { var lp = logoPlane(.42); lp.position.set(0, 1.46, .455); body.add(lp); }
+    if (logoTex) { var lp = logoPlane(.36); lp.position.set(0, 1.46, .212); body.add(lp); }
     return f;
   }
   function walkAnim(f, sp, dt) { var u = f.userData; if (!u.lg) return; if (sp > .05) { u.ph += dt * (4 + sp * 2.2); var s = Math.sin(u.ph) * Math.min(.7, .25 + sp * .12); u.lg[0].rotation.x = s; u.lg[1].rotation.x = -s; u.ar[0].rotation.x = -s * .8; u.ar[1].rotation.x = s * .8; } else { u.lg[0].rotation.x *= .8; u.lg[1].rotation.x *= .8; u.ar[0].rotation.x *= .8; u.ar[1].rotation.x *= .8; } }
@@ -446,7 +449,7 @@ html.touch #joy{display:block}
     S = { ph: PH.GO, gloves: false, glovesLate: false, recog: null, m: 0, marchOk: 0, learned: [], pause: false, t: 0, danger: 0, tqFirst: null, tq: false, cover: false, time: false, blanket: false, tilt: 0, tiltCd: 0, twist: 0, mist: 0, inDZ: false, warned: {}, q: 0, p2ok: 0, mist2: 0 };
     cas.position.set(CAS0.x, 0, CAS0.z); cas.rotation.y = .6; pool.position.set(CAS0.x - Math.sin(.6) * .35 - .2, .025, CAS0.z - Math.cos(.6) * .35); tqMesh.visible = blanket.visible = tagSpr.visible = seal.visible = tq2.visible = bandage.visible = false; cas.visible = true; cas2.visible = false; c2Tq.visible = c2Pack.visible = c2Bl.visible = false; c2Arm.visible = c2Groin.visible = true; TENT.ring.visible = false; $("bGlv").hidden = false; gloveOn(player, false); gloveOn(mate, false); str.visible = false; cas.userData.card.visible = true;
     mate.position.set(-3, 0, 24); COVER.ring.visible = false;
-    carryCr.forEach(function (c, i) { c.visible = false; (i ? mate : player).children[0].add(c); c.position.set(0, 1.12, -.62); }); S.carry = false; setNight(false); nArm.visible = nTq.visible = mk1.visible = mk2.visible = false; cas2.rotation.z = 0; soak.visible = true; sheet.visible = false;
+    carryCr.forEach(function (c, i) { c.visible = false; (i ? mate : player).children[0].add(c); c.position.set(0, 1.12, -.62); }); S.carry = false; setNight(false); nArm.visible = nTq.visible = mk1.visible = mk2.visible = false; cas2.rotation.z = 0; soak.visible = true; sheet.visible = false; CINE = null; DEB.forEach(function (f) { scene.remove(f); }); DEB = []; [player, mate].forEach(standUp);
     if (arrived) { campBuilt(true); VAN.g.position.set(PK.x, 0, PK.z); TENT.alu.forEach(function (m) { m.visible = true; }); startDrill(); return; }
     campBuilt(false); S.ph = PH.INTRO; S.introT = 0; player.visible = mate.visible = false; VAN.g.position.set(PK.x, 0, 84); pkCr.forEach(function (c) { c.visible = true; }); TENT.alu.forEach(function (m) { m.visible = false; }); cas.visible = false; pool.visible = false; $("bGlv").hidden = true; obj("Anfahrt zum Übungsgelände", "Großübung der Drei Musketiere im Wald"); return;
     S.ph = PH.ARR; cas.visible = false; pool.visible = false; $("bGlv").hidden = true; pkCr.forEach(function (c) { c.visible = true; }); TENT.alu.forEach(function (m) { m.visible = false; });
@@ -559,22 +562,42 @@ html.touch #joy{display:block}
   }
   /* ---------- Nachtübung ---------- */
   var DAY = { bg: 0xb3bcb8, fogN: 38, fogF: 125 }, basics = null;
-  function setNight(on) {
+  function tentGlow(on) { GLOWS.forEach(function (q) { if (q.c.emissive) q.c.emissive.setHex(on ? 0x2a1a08 : 0); if (q.d.emissive) q.d.emissive.setHex(on ? 0x8a4a14 : 0); q.s.visible = on; }); }
+  function setNight(on) { tentGlow(on);
     if (!basics) { basics = []; scene.traverse(function (o) { if (o.isMesh && o.material && o.material.type === "MeshBasicMaterial" && o.material.color && flames.indexOf(o) < 0 && o !== beamM && o !== beacon && o.material.map !== glowT && o.material.color.getHex() !== 0x7dff8a && o.material.color.getHex() !== 0x3ddc84) basics.push([o.material, o.material.color.getHex()]); }); }
     var c = on ? 0x05080f : DAY.bg; scene.background.setHex(c); scene.fog.color.setHex(c); scene.fog.near = on ? 4 : DAY.fogN; scene.fog.far = on ? 34 : DAY.fogF;
     HEMI.intensity = on ? .07 : .85; sun.intensity = on ? .07 : .55; sun.color.setHex(on ? 0x8090c0 : 0xf4f2ea); fireL.intensity = on ? 1.5 : 0;
     basics.forEach(function (b) { b[0].color.setHex(on ? 0x2a2e36 : b[1]); }); puffs.forEach(function (u) { u.m.material.color.setHex(on ? 0x5a6068 : 0xd8d8d4); });
     chems.forEach(function (c2) { c2.visible = on; }); if (!on) { lampL.intensity = 0; beamM.visible = false; $("bLamp").hidden = true; $("vig").style.opacity = 0; }
   }
+  var CINE = null;
+  function cine(dur, f, end) { CINE = { t: 0, dur: dur, f: f, end: end }; }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function orbit(cx, cz, a0, a1, r0, r1, h0, h1, ly) { return function (t) { var e = ease(t), a = a0 + (a1 - a0) * e, r = r0 + (r1 - r0) * e, h = h0 + (h1 - h0) * e; return [cx + Math.sin(a) * r, h, cz + Math.cos(a) * r, cx, ly, cz]; }; }
+  function fogWide(on) { scene.fog.near = on ? 10 : 4; scene.fog.far = on ? 58 : 34; }
+  // Sitzstämme ums Lagerfeuer und Runde fürs Debriefing
+  var SEATS = [], DEB = [];
+  (function () { for (var i = 0; i < 4; i++) { var am = i / 4 * Math.PI * 2 + Math.PI / 4, g = new T.Group(), lg = new T.Mesh(new T.CylinderGeometry(.22, .24, 2.5, 8), mat(0x6a5238)); lg.rotation.z = Math.PI / 2; lg.position.y = .24; lg.castShadow = true; g.add(lg);
+      g.position.set(FIRE.x + Math.sin(am) * 2.42, 0, FIRE.z + Math.cos(am) * 2.42); g.rotation.y = am; scene.add(g); addB(g.position.x, g.position.z, .55, .55, .5);
+      [-.4, .4].forEach(function (d) { var a = am + d; SEATS.push({ x: FIRE.x + Math.sin(a) * 2.6, z: FIRE.z + Math.cos(a) * 2.6 }); }); } })();
+  function sitDown(f, sp) { var u = f.userData; f.position.set(sp.x, 0, sp.z); f.rotation.set(0, Math.atan2(-(FIRE.x - sp.x), -(FIRE.z - sp.z)), 0); if (!u.lg) return; f.children[0].position.y = -.44;
+    u.lg.forEach(function (l, i) { l.position.y = .51; l.rotation.x = 1.45; l.rotation.z = (i ? -1 : 1) * .08; l.userData.kOv = -1.4; }); u.ar.forEach(function (a) { a.position.y = 1.24; a.rotation.x = .7; }); f.visible = true; }
+  function standUp(f) { var u = f.userData; if (!u.lg) return; f.children[0].position.y = 0; u.lg.forEach(function (l) { l.position.y = .95; l.rotation.x = 0; l.rotation.z = 0; l.userData.kOv = undefined; }); u.ar.forEach(function (a) { a.position.y = 1.68; a.rotation.x = 0; }); }
+  function debriefCircle() { DEB.forEach(function (f) { scene.remove(f); }); DEB = [];
+    var others = ["andy", "markus", "tim", "nina"].filter(function (id) { return id !== avId && id !== mateId; }).map(teamFigure);
+    others.push(figure(0xf07a1a, 0xd8a982, 1, null, null, false), figure(0x2a5aa6, 0xc89a72, 1, null, null, true), figure(0xf07a1a, 0xc89a72, 1, null, null, false), figure(0x2a5aa6, 0xe6bc98, .95, null, null, true));
+    DEB = others; cas.visible = cas2.visible = false; kneel(player, false);
+    var who = [player, others[0], others[2], mate, others[1], others[3], others[4], others[5]]; who.forEach(function (f, i) { sitDown(f, SEATS[i]); }); pl.x = SEATS[0].x; pl.z = SEATS[0].z; pl.yaw = player.rotation.y; }
   function fade(on, b, p) { $("fadeB").textContent = b || ""; $("fadeP").textContent = p || ""; $("fade").style.opacity = on ? 1 : 0; }
   function startEvening() {
     S.ph = PH.EVE; $("prompt").hidden = true; talk(instr(), "Beide sauber übergeben. Feierabend! Essen am Lagerfeuer, dann ab in die Schlafzelte.", 6000);
     setTimeout(function () { fade(true, "Feierabend", "Essen am Lagerfeuer, dann ab in die Schlafzelte."); }, 2200);
     setTimeout(function () { fade(true, "02:30 Uhr", "Alle schlafen …"); }, 5200);
-    setTimeout(startNight, 8200);
+    setTimeout(function () { S.pause = true; setNight(true); fogWide(true); player.visible = mate.visible = cas.visible = cas2.visible = false; $("prompt").hidden = true; obj("02:30 Uhr", "Alle schlafen …"); fade(false);
+      cine(11, orbit(-18, 13, -.4, 1.9, 21, 12, 13, 6.5, .5), function () { fade(true); setTimeout(startNight, 1200); }); }, 7400);
   }
   function startNight() {
-    S.night = true; S.ph = PH.NIGHT; S.n = 0; S.n2 = 0; S.nOk = 0; S.tN = 0; S.lamp = false; S.lampT = -1; S.hb = 0; S.yell = 0;
+    CINE = null; S.pause = false; player.visible = mate.visible = true; S.night = true; S.ph = PH.NIGHT; S.n = 0; S.n2 = 0; S.nOk = 0; S.tN = 0; S.lamp = false; S.lampT = -1; S.hb = 0; S.yell = 0;
     setNight(true); S.gloves = false; gloveOn(player, false); gloveOn(mate, false); $("bGlv").hidden = false; $("bLamp").hidden = false; $("bLamp").classList.remove("go");
     player.children[0].add(lampL); lampL.position.set(0, 1.98, -.15); scene.add(lampT);
     cas.visible = true; cas.position.set(12.5, 0, 10.5); cas.rotation.set(0, -.8, 0); pool.visible = true; pool.position.set(12.5 + .35, .025, 10.5 + .2); soak.visible = false; tqMesh.visible = tq2.visible = bandage.visible = blanket.visible = seal.visible = tagSpr.visible = false; nArm.visible = true; nTq.visible = false; mk1.visible = false; str.visible = false;
@@ -631,7 +654,8 @@ html.touch #joy{display:block}
     S.ph = PH.EVE; str.visible = false; cas.position.set(TENT.cot.x, .2, TENT.cot.z + .1); cas.rotation.set(0, Math.PI, 0); cas2.position.set(TENT.x + 1.4, .2, TENT.z + .1); cas2.rotation.set(0, Math.PI, 0); cas2.visible = true; click();
     talk(instr(), "Übung beendet! Alle ans Lagerfeuer zum Debriefing.", 5000); $("vig").style.opacity = 0;
     setTimeout(function () { fade(true, "Debriefing", "Alle am Lagerfeuer"); }, 1800);
-    setTimeout(function () { pl.x = FIRE.x + 2.4; pl.z = FIRE.z + 1.2; pl.yaw = Math.atan2(-(FIRE.x - pl.x), -(FIRE.z - pl.z)); look.yaw = pl.yaw + Math.PI; mate.position.set(FIRE.x - 2.2, 0, FIRE.z + 1.4); mate.rotation.y = Math.atan2(-(FIRE.x - mate.position.x), -(FIRE.z - mate.position.z)); player.position.set(pl.x, 0, pl.z); player.rotation.y = pl.yaw; camP.x = pl.x + 3; camP.z = pl.z + 4; fade(false); finish(); }, 4200);
+    setTimeout(function () { S.pause = true; $("bLamp").hidden = true; lampL.intensity = 0; beamM.visible = false; debriefCircle(); fogWide(true); $("prompt").hidden = true; obj("Debriefing", "Alle am Lagerfeuer"); fade(false);
+      cine(13, orbit(FIRE.x, FIRE.z, .3, 2.6, 4.2, 13, 1.9, 8.5, .9), function () { finish(); }); }, 4200);
   }
   /* ---------- Darsteller 2: keine Bedrohungslage ---------- */
   var HOLD = { on: false, t: 0, cb: null, dur: 9 };
@@ -789,7 +813,8 @@ html.touch #joy{display:block}
       if (T.Quaternion && T.Vector3) beamM.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(-dx / L, -dy / L, -dz / L)); }
     if (S && S.night) fireL.intensity = 1.3 + Math.random() * .4;
     if (growing) { growing.t = Math.min(1, growing.t + dt / .7); var ge = 1 + 1.7 * Math.pow(growing.t - 1, 3) + .7 * Math.pow(growing.t - 1, 2); growing.g.scale.set(.6 + .4 * growing.t, Math.max(.05, ge), .6 + .4 * growing.t); if (growing.t >= 1) { growing.g.scale.set(1, 1, 1); growing = null; } }
-    if (S && S.ph === PH.INTRO) { var it = Math.min(1, S.introT / 6), ez = 1 - Math.pow(1 - it, 3), vz = 84 - (84 - PK.z) * ez; VAN.g.position.z = vz; camP.x = -8 + Math.sin(S.introT * .15) * 2; camP.y = 3.4; camP.z = 20; camL.x = PK.x; camL.z = vz; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(PK.x, 1.3, vz); }
+    if (CINE) { CINE.t += dt; var cq = CINE.f(Math.min(1, CINE.t / CINE.dur)); cam.position.set(cq[0], cq[1], cq[2]); cam.lookAt(cq[3], cq[4], cq[5]); if (CINE.t >= CINE.dur) { var ce = CINE.end; CINE = null; if (ce) ce(); } }
+    else if (S && S.ph === PH.INTRO) { var it = Math.min(1, S.introT / 6), ez = 1 - Math.pow(1 - it, 3), vz = 84 - (84 - PK.z) * ez; VAN.g.position.z = vz; camP.x = -8 + Math.sin(S.introT * .15) * 2; camP.y = 3.4; camP.z = 20; camL.x = PK.x; camL.z = vz; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(PK.x, 1.3, vz); }
     else { cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, 1.2, camL.z); } sun.position.set(pl.x - 30, 50, pl.z + 20); sun.target.position.set(pl.x, 0, pl.z);
     R.render(scene, cam);
   }
@@ -871,7 +896,7 @@ html.touch #joy{display:block}
   $("bBrief").onclick = function () { $("ovBrief").hidden = true; S.pause = false; startDrill(); };
   $("bAgain").onclick = function () { $("ovEnd").hidden = true; cas.visible = true; reset(); };
   reset(); S.ph = PH.END; obj("Großübung", "Mission 8 · Ausschnitt"); $("talk").hidden = true;
-  window.__m8 = { cam: cam, look: look, gloves: function () { gloves(); }, TENT: TENT, answer: function (ok) { var b = Array.prototype.slice.call(document.getElementById('qO').querySelectorAll ? [] : []); }, S: function () { return S; }, pl: pl, act: act, addTwist: addTwist, step: step, prompt: prompt, cas: cas, AVS: AVS, setAv: function (k) { avId = k; }, start: function () { $("ovStart").hidden = true; reset(); }, ambRear: ambRear, COVER: COVER, mate: function () { return mate; }, cas2: cas2, PKR: PKR, SPOTS: SPOTS, holdDone: function () { HOLD.on = true; HOLD.t = HOLD.dur; stepHold(.001); }, mateObj: function () { return mate; }, startNight: function () { startNight(); }, finish: function () { finish(); }, lampOn: function () { lampOn(); }, mistAll: function () { mistSel = mistCur.map(function (r) { return r.c; }); $("bMist").onclick(); } };
+  window.__m8 = { cam: cam, look: look, gloves: function () { gloves(); }, TENT: TENT, answer: function (ok) { var b = Array.prototype.slice.call(document.getElementById('qO').querySelectorAll ? [] : []); }, S: function () { return S; }, pl: pl, act: act, addTwist: addTwist, step: step, prompt: prompt, cas: cas, AVS: AVS, setAv: function (k) { avId = k; }, start: function () { $("ovStart").hidden = true; reset(); }, ambRear: ambRear, COVER: COVER, mate: function () { return mate; }, cas2: cas2, PKR: PKR, SPOTS: SPOTS, startEvening: function () { startEvening(); }, nightArrive: function () { nightArrive(); }, cineOn: function () { return !!CINE; }, holdDone: function () { HOLD.on = true; HOLD.t = HOLD.dur; stepHold(.001); }, mateObj: function () { return mate; }, startNight: function () { startNight(); }, finish: function () { finish(); }, lampOn: function () { lampOn(); }, mistAll: function () { mistSel = mistCur.map(function (r) { return r.c; }); $("bMist").onclick(); } };
   requestAnimationFrame(frame);
 })();
 </script>
