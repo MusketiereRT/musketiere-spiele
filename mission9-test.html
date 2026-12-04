@@ -387,13 +387,22 @@ html.touch #joy{display:block}
       x.fillStyle = "#fff"; x.beginPath(); x.arc(o, o, 500 * k, 0, 6.2832); x.fill(); x.fillStyle = "#26262a";
       poly([[-345, -6], [-170, -26], [-170, 42], [-342, 50]]); poly([[-170, -36], [3, -36], [3, 47], [-170, 42]]); poly([[-158, -73], [-75, -73], [-70, -36], [-158, -36]]); poly([[-168, 42], [-110, 42], [-135, 122], [-192, 118]]); poly([[-70, 45], [-5, 45], [10, 117], [-52, 117]]); poly([[3, -30], [192, -26], [192, 20], [3, 24]]); poly([[192, -16], [396, -13], [396, 4], [192, 2]]); poly([[180, -43], [202, -43], [202, 20], [180, 20]]);
       x.strokeStyle = "#d62020"; x.lineWidth = 62 * k; x.beginPath(); x.arc(o, o, (500 - 31) * k, 0, 6.2832); x.stroke(); x.save(); x.translate(o, o); x.rotate(Math.PI / 4); x.fillStyle = "#d62020"; x.fillRect(-476 * k, -31 * k, 952 * k, 62 * k); x.restore();
-      var st = new T.Mesh(new T.PlaneGeometry(1.8, 1.8), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); st.rotation.x = -Math.PI / 2; st.position.set(0, 2.43, -.5); g.add(st); })();
+      var st = new T.Mesh(new T.PlaneGeometry(1.25, 1.25), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); st.rotation.x = -Math.PI / 2; st.position.set(0, 1.7, -2.05); g.add(st); })();
+    // Blauer Star of Life auf dem Dach
+    (function () { var S0 = 512, c = document.createElement("canvas"); c.width = c.height = S0; var x = c.getContext("2d"), o = S0 / 2, L = 236, W = 74;
+      function arms(pad, col) { x.fillStyle = col; for (var i = 0; i < 3; i++) { x.save(); x.translate(o, o); x.rotate(i * Math.PI / 3); x.fillRect(-W / 2 - pad, -L - pad, W + pad * 2, (L + pad) * 2); x.restore(); } }
+      arms(12, "#ffffff"); arms(5, "#16306a"); arms(0, "#1f5fbf");
+      x.fillStyle = "#ffffff"; x.fillRect(o - 7, o - 150, 14, 300); x.beginPath(); x.ellipse(o, o - 150, 13, 8, 0, 0, 6.2832); x.fill();
+      x.strokeStyle = "#ffffff"; x.lineWidth = 11; x.lineCap = "round"; x.beginPath(); x.moveTo(o - 4, o + 120);
+      for (var t = 0; t <= 1.0001; t += .02) { var yy = o + 120 - t * 230, xx = o + Math.sin(t * Math.PI * 3.2) * 30; x.lineTo(xx, yy); } x.stroke();
+      x.fillStyle = "#ffffff"; x.beginPath(); x.ellipse(o + Math.sin(3.2 * Math.PI) * 30 + 8, o - 114, 15, 10, -.4, 0, 6.2832); x.fill();
+      var sl = new T.Mesh(new T.PlaneGeometry(1.95, 1.95), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); sl.rotation.x = -Math.PI / 2; sl.position.set(0, 2.43, -.5); g.add(sl); })();
     var ant = new T.Mesh(new T.CylinderGeometry(.02, .02, 1.4, 5), dark); ant.position.set(.9, 3.0, .6); g.add(ant);
     var spare = new T.Mesh(new T.CylinderGeometry(.5, .5, .3, 12), dark); spare.rotation.x = Math.PI / 2; spare.position.set(0, 1.35, 3.05); g.add(spare);
     var wgeo = new T.CylinderGeometry(.55, .55, .42, 14); wgeo.rotateZ(Math.PI / 2); var hub = new T.CylinderGeometry(.25, .25, .46, 8); hub.rotateZ(Math.PI / 2); var hubMat = new T.MeshLambertMaterial({ color: 0xb9c3d3 });
     [[-1.18, -1.7], [1.18, -1.7], [-1.18, 1.7], [1.18, 1.7]].forEach(function (p2, i) { var piv = new T.Group(); piv.position.set(p2[0], .55, p2[1]); var wm = new T.Group(); var w = new T.Mesh(wgeo, dark); w.castShadow = true; wm.add(w); wm.add(new T.Mesh(hub, hubMat)); piv.add(wm); g.add(piv); wh.push(wm); if (i < 2) fr.push(piv); });
     var bed = new T.Group(); bed.position.set(0, 1.46, 1.65); g.add(bed);
-    var hlite = new T.SpotLight(0xfff0cc, 0, 70, .6, .5, 1), ht = new T.Object3D(); hlite.position.set(0, 1.2, -2.9); ht.position.set(0, .2, -26); g.add(hlite); g.add(ht); hlite.target = ht;
+    var hlite = new T.SpotLight(0xfff0cc, 0, 110, .5, .45, 1), ht = new T.Object3D(); hlite.position.set(0, 1.2, -2.9); ht.position.set(0, .2, -34); g.add(hlite); g.add(ht); hlite.target = ht;
     g.rotation.order = "YXZ"; g.userData = { wh: wh, fr: fr, bed: bed, light: hlite }; g.position.set(PK.x, 0, PK.z); scene.add(g); return g; })();
   var pickObs = { x: PK.x, z: PK.z, hw: 1.15, hd: 2.95, h: 2.4 }; OBST.push(pickObs); CAMOB.push(pickObs);
   var BEDC = [[-.45, -.55], [.45, -.55], [-.45, .5], [.45, .5]].map(function (q) { var c = yCrate(true); c.position.set(q[0], 0, q[1]); c.rotation.y = Math.PI / 2; c.visible = false; pick.userData.bed.add(c); return c; });
@@ -437,13 +446,14 @@ html.touch #joy{display:block}
   function thump() { var a = ac(); if (!a || mute) return; [0, .16].forEach(function (d, i) { var o = a.createOscillator(), g = a.createGain(); o.frequency.value = i ? 48 : 58; o.connect(g); g.connect(a.destination); var t = a.currentTime + d; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(i ? .12 : .2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.start(t); o.stop(t + .2); }); }
   function click() { var a = ac(); if (!a || mute) return; var bf = a.createBuffer(1, 2205, 44100), d = bf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6); var s = a.createBufferSource(), g = a.createGain(); g.gain.value = .25; s.buffer = bf; s.connect(g); g.connect(a.destination); s.start(); }
   var STEPB = null; function stepSnd(out, vol) { var a = ac(); if (!a || mute || vol < .03) return;
-    if (!STEPB) { STEPB = []; for (var b = 0; b < 6; b++) { var n = Math.floor(44100 * .11), bf = a.createBuffer(1, n, 44100), dd = bf.getChannelData(0); for (var i = 0; i < n; i++) { var e = Math.pow(1 - i / n, b < 3 ? 2.2 : 5); dd[i] = (Math.random() * 2 - 1) * e * (b < 3 ? (Math.random() < .35 ? 1 : .35) : 1); } STEPB.push(bf); } }
-    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = STEPB[(out ? 0 : 3) + ((Math.random() * 3) | 0)]; s.playbackRate.value = .85 + Math.random() * .3;
-    if (out) { f.type = "bandpass"; f.frequency.value = 1500 + Math.random() * 500; f.Q.value = .8; g.gain.value = .5 * vol; } else { f.type = "lowpass"; f.frequency.value = 700; g.gain.value = .55 * vol; }
+    if (!STEPB) { STEPB = []; for (var b = 0; b < 4; b++) { var n = 6600, bf = a.createBuffer(1, n, 44100), dd = bf.getChannelData(0), lp = 0; for (var i = 0; i < n; i++) { var u = i / n; lp += ((Math.random() * 2 - 1) - lp) * (b < 2 ? .35 : .12); dd[i] = lp * Math.sin(Math.PI * Math.pow(u, .6)) * Math.pow(1 - u, 1.5) * (b < 2 ? 2.2 : 4); } STEPB.push(bf); } }
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = STEPB[(out ? 0 : 2) + ((Math.random() * 2) | 0)]; s.playbackRate.value = .9 + Math.random() * .2;
+    if (out) { f.type = "lowpass"; f.frequency.value = 900 + Math.random() * 300; g.gain.value = .09 * vol; } else { f.type = "lowpass"; f.frequency.value = 180 + Math.random() * 60; g.gain.value = .2 * vol; }
     s.connect(f); f.connect(g); g.connect(a.destination); s.start(); }
   function footsteps(f, key, vol, out) { var k = Math.floor(f.userData.ph / Math.PI); if (S[key] !== k) { S[key] = k; stepSnd(out, vol); } }
-  var engine = null; function engineOn(on) { var a = ac(); if (!a) return; if (on && !engine && !mute) { var o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(); o.type = "sawtooth"; o.frequency.value = 42; f.type = "lowpass"; f.frequency.value = 180; o.connect(f); f.connect(g); g.connect(a.destination); g.gain.value = 0; g.gain.linearRampToValueAtTime(.05, a.currentTime + .8); o.start(); engine = { o: o, g: g }; }
-    if (!on && engine) { var e = engine; engine = null; e.g.gain.linearRampToValueAtTime(0, a.currentTime + .6); setTimeout(function () { try { e.o.stop(); } catch (er) { } }, 800); } }
+  var engine = null; function engineOn(on) { var a = ac(); if (!a) return;
+    if (on && !engine && !mute) { var o = a.createOscillator(), o2 = a.createOscillator(), g2 = a.createGain(), f = a.createBiquadFilter(), g = a.createGain(); o.type = "triangle"; o2.type = "sawtooth"; o.frequency.value = 27; o2.frequency.value = 13.5; g2.gain.value = .5; f.type = "lowpass"; f.frequency.value = 230; o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(a.destination); g.gain.value = 0; g.gain.setTargetAtTime(.09, a.currentTime, .25); o.start(); o2.start(); engine = { o: o, o2: o2, f: f, g: g }; }
+    if (!on && engine) { var e = engine, t = a.currentTime; engine = null; e.g.gain.cancelScheduledValues(t); e.g.gain.setTargetAtTime(0, t, .05); try { e.o.stop(t + .3); e.o2.stop(t + .3); } catch (er) { } } }
   function wind() { var a = ac(); if (!a || mute || wind.on) return; wind.on = true; var bf = a.createBuffer(1, 44100 * 3, 44100), d = bf.getChannelData(0), l = 0; for (var i = 0; i < d.length; i++) { l = l * .985 + (Math.random() * 2 - 1) * .015; d[i] = l * 3; } var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = bf; s.loop = true; f.type = "bandpass"; f.frequency.value = 420; g.gain.value = .07; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); wind.g = g; }
 
   /* ---------- Zustand ---------- */
@@ -764,18 +774,25 @@ html.touch #joy{display:block}
   var MOODS = {
     day: { bg: 0xc9d6e2, fn: 45, ff: 175, hc: 0xeef3f8, hg: 0x9aa4ae, hi: .78, sc: 0xffe2bc, si: .72, snow: 0xffffff },
     dusk: { bg: 0x46526c, fn: 25, ff: 120, hc: 0x9aa8c8, hg: 0x3a3a48, hi: .42, sc: 0xff9a5a, si: .3, snow: 0xc8ccd8 },
-    night: { bg: 0x0a0f1c, fn: 8, ff: 80, hc: 0x7080b0, hg: 0x1a2030, hi: .34, sc: 0x9aaad8, si: .2, snow: 0x8a94a8 } };
+    night: { bg: 0x0a0f1c, fn: 10, ff: 105, hc: 0x7080b0, hg: 0x1a2030, hi: .34, sc: 0x9aaad8, si: .2, snow: 0x8a94a8 } };
   var MOOD = "day";
   function setMood(k) { var m = MOODS[k]; MOOD = k; scene.background.setHex(m.bg); scene.fog.color.setHex(m.bg); scene.fog.near = m.fn; scene.fog.far = m.ff; HEMI.color.setHex(m.hc); HEMI.groundColor.setHex(m.hg); HEMI.intensity = m.hi; sun.color.setHex(m.sc); sun.intensity = m.si; SNOW.p.material.color.setHex(m.snow);
-    var nt = k !== "day"; NIGHTV.forEach(function (o) { o.visible = nt; }); pick.userData.light.intensity = k === "night" ? 1.7 : (k === "dusk" ? 1.1 : 0); }
+    var nt = k !== "day"; NIGHTV.forEach(function (o) { o.visible = nt; }); pick.userData.light.intensity = k === "night" ? 3.6 : (k === "dusk" ? 1.8 : 0); }
   var NIGHTV = []; // Dinge, die nur abends sichtbar sind (Lichtkegel, Fensterlicht)
   function glowTex(r, g, b) { return canvasTex(128, 128, function (x) { var gr = x.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, "rgba(" + r + "," + g + "," + b + ",1)"); gr.addColorStop(.5, "rgba(" + r + "," + g + "," + b + ",.45)"); gr.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }); }
   var GLW = glowTex(255, 236, 190), GLO = glowTex(255, 170, 80), GLB = glowTex(60, 120, 255), GLR = glowTex(255, 40, 30);
   function pool(tex, w, d, x, z, op, par) { var m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: op || .8, blending: T.AdditiveBlending, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .07, z); m.renderOrder = 5; (par || scene).add(m); return m; }
   // Licht des Pick-ups
-  var HEADP = new T.Group(); pick.add(HEADP); pool(GLW, 8, 20, 0, -13, .75, HEADP); pool(GLW, 14, 14, 0, -8, .3, HEADP); HEADP.visible = false;
+  var HEADP = new T.Group(); pick.add(HEADP); pool(GLW, 11, 56, 0, -32, .55, HEADP); pool(GLW, 8, 26, 0, -16, .5, HEADP); pool(GLW, 14, 14, 0, -8, .3, HEADP); HEADP.visible = false;
   // Stirnlampe
-  var LAMPP = pool(GLW, 3.2, 4.6, 0, 0, .7); LAMPP.visible = false;
+  var LAMPP = pool(GLW, 3.2, 4.6, 0, 0, .45); LAMPP.visible = false;
+  var lampL = new T.SpotLight(0xfff2d8, 0, 30, .55, .45, 1), lampT = new T.Object3D(); scene.add(lampL); scene.add(lampT); lampL.target = lampT;
+  var beamM = new T.Mesh(new T.ConeGeometry(1.6, 7, 16, 1, true), new T.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: .1, depthWrite: false, side: T.DoubleSide })); beamM.visible = false; scene.add(beamM);
+  var UPV3 = new T.Vector3(0, 1, 0), BDIR = new T.Vector3();
+  function stepLamp() { var on = !!(S && S.e3 && S.e3.lamp && S.e3.mode === "foot"); lampL.intensity = on ? 4.2 : 0; beamM.visible = on; if (!on) return;
+    var hx = Math.sin(pl.yaw), hz = Math.cos(pl.yaw), hy = 1.95, bx = pl.x - hx * .15, bz = pl.z - hz * .15, tx = pl.x - hx * 7, ty = .5, tz = pl.z - hz * 7;
+    lampL.position.set(bx, hy, bz); lampT.position.set(tx, ty, tz); var dx = tx - bx, dy = ty - hy, dz = tz - bz, Lb = Math.hypot(dx, dy, dz) || 1, bl = Math.min(7, Lb);
+    beamM.position.set(bx + dx / Lb * bl / 2, hy + dy / Lb * bl / 2, bz + dz / Lb * bl / 2); beamM.scale.set(bl / 7 * 1.1, bl / 7, bl / 7 * 1.1); BDIR.set(-dx / Lb, -dy / Lb, -dz / Lb); beamM.quaternion.setFromUnitVectors(UPV3, BDIR); }
 
   // Gelände der Abendfahrt (eigener Bereich westlich)
   var RX = -960;
@@ -818,18 +835,18 @@ html.touch #joy{display:block}
   var ICE = [[-952, -46, 5, 9], [-902, -124, 3.6, 8], [-924, -238, 4, 9]].map(function (q) { var m = new T.Mesh(new T.CircleGeometry(1, 20), new T.MeshLambertMaterial({ color: 0xbcd6ea, transparent: true, opacity: .75, emissive: 0x1a2a3a })); m.rotation.x = -Math.PI / 2; m.scale.set(q[2], q[3], 1); m.position.set(q[0], .04, q[1]); m.rotation.z = q[0] === -902 ? 0 : .6; scene.add(m); return { x: q[0], z: q[1], r: Math.min(q[2], q[3]) + 1.2 }; });
   // Wildschweinfamilie
   var BOAR = { x: -918.5, z: -84, run: -1, g: new T.Group(), pigs: [] };
-  (function () { function boar(s, striped) { var g = new T.Group(), body = new T.Group(); g.add(body); var C = striped ? 0x8a6844 : 0x3b2f28, D = striped ? 0x6a4e32 : 0x261d18, L = function (c) { return new T.MeshLambertMaterial({ color: c, flatShading: true }); };
+  (function () { function boar(s, striped) { var g = new T.Group(), body = new T.Group(); g.add(body); var C = striped ? 0x9a7650 : 0x5e4a3a, D = striped ? 0x7a5a3a : 0x3e3026, L = function (c) { return new T.MeshLambertMaterial({ color: c, flatShading: true }); };
       function m(geo, c, x, y, z, sx, sy, sz, par) { var o = new T.Mesh(geo, L(c)); o.position.set(x, y, z); if (sx) o.scale.set(sx, sy, sz); o.castShadow = true; (par || body).add(o); return o; }
       m(new T.SphereGeometry(.5, 14, 10), C, -.05, .66, 0, 1.55, .82, .72); m(new T.SphereGeometry(.45, 12, 9), D, .38, .74, 0, 1, .98, .78); m(new T.SphereGeometry(.36, 10, 8), C, -.55, .62, 0, 1, .9, .85);
       for (var r = 0; r < 7; r++) { var br = m(new T.ConeGeometry(.06, .2, 4), D, -.5 + r * .17, 1.06 - Math.abs(r - 3) * .025, 0); br.rotation.z = -.35; }
       var head = new T.Group(); head.position.set(.72, .62, 0); head.rotation.z = -.32; body.add(head); m(new T.SphereGeometry(.3, 10, 8), D, .05, .02, 0, 1, .95, .85, head); var hc = m(new T.ConeGeometry(.27, .56, 9), D, .38, -.02, 0, 1, 1, .85, head); hc.rotation.z = -Math.PI / 2;
       m(new T.CylinderGeometry(.13, .14, .08, 10), 0x5a4038, .67, -.02, 0, 0, 0, 0, head).rotation.z = Math.PI / 2;
-      [-1, 1].forEach(function (sd) { var ear = m(new T.ConeGeometry(.09, .22, 4), D, -.02, .3, sd * .15, 0, 0, 0, head); ear.rotation.x = sd * .3; var eye = new T.Mesh(new T.SphereGeometry(.03, 6, 4), new T.MeshBasicMaterial({ color: 0x0a0a0a })); eye.position.set(.24, .12, sd * .16); head.add(eye); });
+      [-1, 1].forEach(function (sd) { var ear = m(new T.ConeGeometry(.09, .22, 4), D, -.02, .3, sd * .15, 0, 0, 0, head); ear.rotation.x = sd * .3; var eye = new T.Mesh(new T.SphereGeometry(.045, 6, 4), new T.MeshBasicMaterial({ color: 0xd8ffd0, fog: false })); eye.position.set(.24, .12, sd * .16); head.add(eye); });
       var tail = m(new T.CylinderGeometry(.02, .03, .3, 5), D, -.82, .7, 0); tail.rotation.z = -.7;
       if (striped) for (var k = 0; k < 4; k++) [-1, 1].forEach(function (sd) { m(new T.BoxGeometry(.95, .045, .02), 0xd8c49a, -.05, .5 + k * .12, sd * (.34 - Math.abs(k - 1.5) * .04)); });
       var legs = []; [[.42, .17], [.42, -.17], [-.48, .17], [-.48, -.17]].forEach(function (q) { var hip = new T.Group(); hip.position.set(q[0], .48, q[1]); g.add(hip); var lg = new T.Mesh(new T.CylinderGeometry(.065, .05, .44, 6), L(D)); lg.position.y = -.22; hip.add(lg); var hf = new T.Mesh(new T.BoxGeometry(.1, .06, .1), L(0x141010)); hf.position.y = -.45; hip.add(hf); legs.push(hip); });
       g.userData.legs = legs; g.userData.body = body; g.scale.setScalar(s); return g; }
-    var mom = boar(1, false); BOAR.g.add(mom); BOAR.pigs.push({ m: mom, off: 0 }); for (var i = 0; i < 4; i++) { var p = boar(.44, true); BOAR.g.add(p); BOAR.pigs.push({ m: p, off: (i + 1) * 1.5 + Math.random() * .4, z: (Math.random() - .5) * .9 }); }
+    var mom = boar(1.2, false); BOAR.g.add(mom); BOAR.pigs.push({ m: mom, off: 0 }); for (var i = 0; i < 4; i++) { var p = boar(.55, true); BOAR.g.add(p); BOAR.pigs.push({ m: p, off: (i + 1) * 1.5 + Math.random() * .4, z: (Math.random() - .5) * .9 }); }
     BOAR.g.visible = false; scene.add(BOAR.g); })();
   // umgestürzter Baum
   var TREE = { x: -902, z: -140, cuts: [-904.6, -899.4], done: [false, false], prog: [0, 0], parts: [] };
@@ -887,17 +904,18 @@ html.touch #joy{display:block}
   function onIce() { for (var i = 0; i < ICE.length; i++) if (near(CAR, ICE[i], ICE[i].r)) return ICE[i]; return null; }
   function driveStep(dt) { var iy = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y, ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x; iy = clamp(iy, -1, 1); ix = clamp(ix, -1, 1);
     if (S.e3.lockDrive) { iy = 0; ix = 0; }
-    var brake = runHold || keys.Space || keys.ShiftLeft, ice = onIce(), off = roadDist(CAR.x, CAR.z) > 3.6, capV = off ? 7 : 17;
-    if (brake) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (ice ? 6 : 26) * dt);
-    else if (iy > .05) CAR.v += iy * 14 * dt * (off ? .5 : 1); else if (iy < -.05) CAR.v += iy * 22 * dt; else CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), 6 * dt);
-    CAR.v = clamp(CAR.v, -7, 19); if (Math.abs(CAR.v) > capV) CAR.v += (Math.sign(CAR.v) * capV - CAR.v) * Math.min(1, dt * 3);
+    if (!engine && !mute) engineOn(true);
+    var brake = runHold || keys.Space || keys.ShiftLeft, ice = onIce(), off = roadDist(CAR.x, CAR.z) > 4.5, capV = off ? 11 : 26;
+    if (brake) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (ice ? 8 : 26) * dt);
+    else if (iy > .05) CAR.v += iy * 20 * dt; else if (iy < -.05) CAR.v += iy * 26 * dt; else CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), 9 * dt);
+    CAR.v = clamp(CAR.v, -9, 26); if (Math.abs(CAR.v) > capV) CAR.v += (Math.sign(CAR.v) * capV - CAR.v) * Math.min(1, dt * 3);
     // Glatteis: wie Aquaplaning, das Heck bricht aus, Lenken greift kaum
-    if (ice && Math.abs(CAR.v) > 4 && !S.e3.aq) { S.e3.aq = { t: 1.4, dir: Math.random() < .5 ? -1 : 1 }; crunch(Math.min(1.2, Math.abs(CAR.v) / 12)); if (!S.e3.iceSaid) { S.e3.iceSaid = true; talk(instr(), "Glatteis! Gas weg, nicht bremsen, nicht gegenlenken.", 4500); later(2600, function () { learn("Glatteis", "Auf Eis greifen Reifen kaum. Gas weg, nicht hart bremsen und nicht ruckartig lenken. Lieber von Anfang an langsam fahren."); }); } }
+    if (ice && Math.abs(CAR.v) > 6 && !S.e3.aq) { S.e3.aq = { t: .8, dir: Math.random() < .5 ? -1 : 1 }; crunch(Math.min(1.2, Math.abs(CAR.v) / 12)); if (!S.e3.iceSaid) { S.e3.iceSaid = true; talk(instr(), "Glatteis! Gas weg, nicht bremsen, nicht gegenlenken.", 4500); later(2600, function () { learn("Glatteis", "Auf Eis greifen Reifen kaum. Gas weg, nicht hart bremsen und nicht ruckartig lenken. Lieber von Anfang an langsam fahren."); }); } }
     if (!ice && S.e3.aq && S.e3.aq.t <= 0) S.e3.aq = null;
-    var aq = S.e3.aq; if (aq && aq.t > 0) { aq.t -= dt; ix *= .25; CAR.h += aq.dir * .42 * dt * clamp(Math.abs(CAR.v) / 10, 0, 1.3); if (brake && Math.abs(CAR.v) > 3) CAR.h += aq.dir * .5 * dt; }
-    CAR.h += -ix * 1.6 * clamp(CAR.v / 6, -1, 1) * dt;
+    var aq = S.e3.aq; if (aq && aq.t > 0) { aq.t -= dt; ix *= .65; CAR.h += aq.dir * .18 * dt * clamp(Math.abs(CAR.v) / 12, 0, 1); CAR.v *= 1 - .14 * dt; if (brake && Math.abs(CAR.v) > 3) CAR.h += aq.dir * .3 * dt; }
+    CAR.h += -ix * 1.7 * clamp(CAR.v / 7, -1, 1) * dt;
     var f = carFwd(), np = { x: CAR.x + f.x * CAR.v * dt, z: CAR.z + f.z * CAR.v * dt }, hit = false;
-    if (aq && aq.t > 0) { var sl = aq.dir * 1.5 * dt * Math.min(1, aq.t / .8) * clamp(Math.abs(CAR.v) / 10, 0, 1.2); np.x += -f.z * sl; np.z += f.x * sl; }
+    if (aq && aq.t > 0) { var sl = aq.dir * 1.1 * dt * (aq.t / .8); np.x += -f.z * sl; np.z += f.x * sl; }
     [0, 1.8, -1.8].forEach(function (o) { var q = { x: np.x + f.x * o, z: np.z + f.z * o }, ox = q.x, oz = q.z; collide(q, 1.15); if (Math.abs(q.x - ox) + Math.abs(q.z - oz) > .001) { hit = true; np.x += q.x - ox; np.z += q.z - oz; } });
     if (hit) { if (Math.abs(CAR.v) > 4) { thump(); talk(instr(), "Vorsicht! Langsamer!", 2200); S.e3.bumps++; } CAR.v *= .25; }
     CAR.vx = (np.x - CAR.x) / dt; CAR.vz = (np.z - CAR.z) / dt; CAR.x = np.x; CAR.z = np.z;
@@ -911,7 +929,7 @@ html.touch #joy{display:block}
       var s = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain(); s.buffer = bf; hp.type = "highpass"; hp.frequency.value = 1800 + Math.random() * 2500; g.gain.value = (.12 + Math.random() * .16) * v; s.connect(hp); hp.connect(g); g.connect(a.destination); s.start(t0 + i * .045 + Math.random() * .03); }
     var n = Math.floor(44100 * 1.1), b2 = a.createBuffer(1, n, 44100), d2 = b2.getChannelData(0); for (var k = 0; k < n; k++) d2[k] = (Math.random() * 2 - 1) * Math.sin(Math.PI * k / n);
     var s2 = a.createBufferSource(), bp = a.createBiquadFilter(), g2 = a.createGain(); s2.buffer = b2; bp.type = "bandpass"; bp.Q.value = 1.2; bp.frequency.setValueAtTime(3200, t0); bp.frequency.exponentialRampToValueAtTime(900, t0 + 1.1); g2.gain.value = .1 * v; s2.connect(bp); bp.connect(g2); g2.connect(a.destination); s2.start(t0); }
-  function engineRev(v) { if (!engine) return; try { engine.o.frequency.value = 38 + v * 3.2; } catch (e) { } }
+  function engineRev(v) { if (!engine || !AC) return; try { var t = AC.currentTime; engine.g.gain.setTargetAtTime(.09 + Math.min(v / 22, 1) * .08, t, .12); engine.o.frequency.setTargetAtTime(27 + v * 2.1, t, .08); engine.o2.frequency.setTargetAtTime((27 + v * 2.1) * .5, t, .08); engine.f.frequency.setTargetAtTime(230 + v * 11, t, .1); } catch (e) { } }
 
   /* ---------- Ablauf ---------- */
   var SMSQ = null;
@@ -1000,7 +1018,7 @@ html.touch #joy{display:block}
       if (st === "toBus" && !S.e3.busHint && near(CAR, BUS, 40)) { S.e3.busHint = true; talk(instr(), "Da vorne rechts, unter dem Betondach. Neben dem Busbahnhof halten.", 4500); }
       if (st === "toHosp" && stopZone(HOSP, 9)) { S.e3.step = "hosp"; engineOn(false); fade(true, "Notaufnahme Subotica", "Die Ärztin versorgt die Bisswunde und prüft den Tetanus- und Tollwutschutz. Dan bleibt bei den beiden und übersetzt.");
         later(3400, function () { setMood("night"); placeCar(-997, 18, -.26); fade(false); engineOn(true); S.e3.step = "forest"; obj("Durch den Wald zur Ziegelei", "Es ist jetzt stockdunkel"); talk(instr(), "Jetzt aber zur Ziegelei. Durch den Wald ist es kürzer, aber nachts ist da nichts los.", 6000); }); }
-      if (!S.e3.boarStarted && (st === "forest" || st === "tree") && near(CAR, BOAR, 34) && CAR.z < -60) { S.e3.boarStarted = true; BOAR.run = 0; BOAR.g.visible = true; }
+      if (!S.e3.boarStarted && (st === "forest" || st === "tree") && near(CAR, BOAR, Math.max(40, Math.abs(CAR.v) * 3.4)) && CAR.z < -60) { S.e3.boarStarted = true; BOAR.run = 0; BOAR.g.visible = true; }
       if (st === "forest" && near(CAR, TREE, 26) && CAR.z > TREE.z) { S.e3.step = "tree"; talk(instr(), "Achtung, da liegt was quer!", 3000); obj("Umgestürzter Baum", "Anhalten und aussteigen"); }
       if (st === "police" && near(CAR, POL, 60) && !S.e3.polSeen) { S.e3.polSeen = true; talk(instr(), "Blaulicht! Die Polizei winkt uns mit der Kelle raus. Rechts ranfahren und anhalten.", 5000); obj("Polizeikontrolle", "Rechts ranfahren und anhalten"); }
       if (st === "police" && S.e3.polSeen && stopZone(POL.stop, 8)) policeStop(false); else if (st === "police" && S.e3.polSeen && CAR.z < POL.z - 7) policeStop(true);
@@ -1012,7 +1030,7 @@ html.touch #joy{display:block}
           later(2500, function () { learn("Wildwechsel", "Nachts im Wald langsam fahren. Taucht ein Wildschwein auf, folgen oft noch mehr. Bremsen, hupen, abblenden. Riskante Ausweichmanöver vermeiden: Ein Baum ist gefährlicher als ein Wildschwein."); }); } }
       if (inRoad && near(CAR, { x: BOAR.x, z: BOAR.z }, 7.5) && CAR.v > 0) CAR.v = CAR.vx = CAR.vz = 0;
       if (cross > 30) { BOAR.run = -2; BOAR.g.visible = false; } }
-    LAMPP.visible = S.e3.lamp && m === "foot"; if (LAMPP.visible) { LAMPP.position.set(pl.x - Math.sin(pl.yaw) * 2.6, .08, pl.z - Math.cos(pl.yaw) * 2.6); LAMPP.rotation.z = pl.yaw; }
+    stepLamp(); LAMPP.visible = S.e3.lamp && m === "foot"; if (LAMPP.visible) { LAMPP.position.set(pl.x - Math.sin(pl.yaw) * 2.6, .08, pl.z - Math.cos(pl.yaw) * 2.6); LAMPP.rotation.z = pl.yaw; }
     var pr = e3Prompt(); $("prompt").hidden = !pr; $("prompt").textContent = pr; $("bAct").classList.toggle("go", !!pr && pr.indexOf("Aktion") === 0);
     var tg = null; if (m === "drive") { tg = st === "toBus" ? BUS : st === "toHosp" ? HOSP : st === "forester" ? FOR.stop : st === "police" ? POL.stop : null; }
     else if (m === "foot") { var rr = carRear(); if (st === "bus") tg = !S.e3.kit ? rr : S.e3.fa === 0 ? E3P.girl.position : S.e3.fa === 1 ? E3P.man.position : S.e3.fa === 2 ? E3P.girl.position : carDoor();
@@ -1058,7 +1076,7 @@ html.touch #joy{display:block}
   $("bGlv").addEventListener("pointerdown", function (e) { e.stopPropagation(); if (!S || !S.e3) return; S.e3.gloves = true; gloveOn(player, true); gloveOn(mate, true); $("bGlv").hidden = true; click(); talk(AVS[avId].name, "Handschuhe an.", 2000); });
   $("bLamp").addEventListener("pointerdown", function (e) { e.stopPropagation(); if (!S || !S.e3) return; lampOn(!S.e3.lamp); });
   var actHold = false; $("bAct").addEventListener("pointerdown", function () { actHold = true; }); ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { $("bAct").addEventListener(ev, function () { actHold = false; }); });
-  function resetE3() { setMood("day"); pick.rotation.set(0, 0, 0); pickObs.off = false; pickObs.hw = 1.15; pickObs.hd = 2.95; HEADP.visible = false; LAMPP.visible = false; ["dan", "man", "girl", "zoltan", "sam"].forEach(function (k) { if (E3P[k]) scene.remove(E3P[k]); }); E3P = {};
+  function resetE3() { setMood("day"); pick.rotation.set(0, 0, 0); pickObs.off = false; pickObs.hw = 1.15; pickObs.hd = 2.95; HEADP.visible = false; LAMPP.visible = false; lampL.intensity = 0; beamM.visible = false; ["dan", "man", "girl", "zoltan", "sam"].forEach(function (k) { if (E3P[k]) scene.remove(E3P[k]); }); E3P = {};
     BOAR.run = -1; BOAR.score = undefined; BOAR.g.visible = false; TREE.parts.forEach(function (m) { m.visible = true; }); TREE.done = [false, false]; TREE.prog = [0, 0]; TREE.cutDone = 0; TREE.obs.off = false; TREE.oL.off = TREE.oR.off = true; TREE.rings.forEach(function (r) { r.visible = false; }); logM.visible = false;
     FOR.bundles.forEach(function (b) { b.visible = true; }); BEDW.forEach(function (b) { b.visible = false; }); ZPILE.forEach(function (b) { scene.remove(b); }); ZPILE = []; sawSound(false); [kitM, sawM, helm, carryWood, mateWood].forEach(function (m) { m.visible = false; });
     $("bLamp").hidden = true; $("bGlv").hidden = true; $("bRun").textContent = "Rennen"; $("ovSms").hidden = true; $("ovDlg").hidden = true; gloveOn(player, false); gloveOn(mate, false); S.e3 = null; }
@@ -1119,7 +1137,7 @@ html.touch #joy{display:block}
     camSlope += (slope - camSlope) * (1 - Math.exp(-dt * 4)); camD += (dd - camD) * (1 - Math.exp(-dt * (dd < camD ? 10 : 2.5))); var hh = 1.4 + camSlope * camD;
     var kp = 1 - Math.exp(-dt * 9); camP.x += (pl.x + fx * camD - camP.x) * kp; camP.y += (hh - camP.y) * kp; camP.z += (pl.z + fz * camD - camP.z) * kp; camL.x += (pl.x - camL.x) * kp; camL.z += (pl.z - camL.z) * kp;
     if (CINE) { CINE.t += dt; var cq = CINE.f(Math.min(1, CINE.t / CINE.dur)); cam.position.set(cq[0], cq[1], cq[2]); cam.lookAt(cq[3], cq[4], cq[5]); if (CINE.t >= CINE.dur) { var ce = CINE.end; CINE = null; if (ce) ce(); } }
-    else if (S && S.ph === PH.E3 && S.e3 && S.e3.mode === "drive") { if (performance.now() - (S.e3.lastDrag || 0) > 1200) S.e3.lookOff = (S.e3.lookOff || 0) * (1 - Math.min(1, dt * 3)); var yawC = CAR.h + (S.e3.lookOff || 0), cdx = -Math.sin(yawC), cdz = -Math.cos(yawC), dist = 11, tx = CAR.x - cdx * dist, tz = CAR.z - cdz * dist, ty = 2 + 1.2 + Math.sin(.25) * dist * .7, k2 = 1 - Math.exp(-dt * 6); if (!S.e3.camInit) { S.e3.camInit = true; camP.x = tx; camP.z = tz; camP.y = ty; } camP.x += (tx - camP.x) * k2; camP.z += (tz - camP.z) * k2; camP.y += (ty - camP.y) * k2; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(CAR.x, 2, CAR.z); camL.x = pl.x; camL.z = pl.z; var fov = 72 + Math.abs(CAR.v) * .25; if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 6); cam.updateProjectionMatrix(); } }
+    else if (S && S.ph === PH.E3 && S.e3 && S.e3.mode === "drive") { if (performance.now() - (S.e3.lastDrag || 0) > 1200) S.e3.lookOff = (S.e3.lookOff || 0) * (1 - Math.min(1, dt * 3)); var yawC = CAR.h + (S.e3.lookOff || 0), cdx = -Math.sin(yawC), cdz = -Math.cos(yawC), dist = 11, tx = CAR.x - cdx * dist, tz = CAR.z - cdz * dist, ty = 2 + 1.2 + Math.sin(.25) * dist * .7, k2 = 1; if (!S.e3.camInit) { S.e3.camInit = true; camP.x = tx; camP.z = tz; camP.y = ty; } camP.x += (tx - camP.x) * k2; camP.z += (tz - camP.z) * k2; camP.y += (ty - camP.y) * k2; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(CAR.x, 2, CAR.z); camL.x = pl.x; camL.z = pl.z; var fov = 72 + Math.abs(CAR.v) * .25; if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 6); cam.updateProjectionMatrix(); } }
     else if (cam.fov !== 60) { cam.fov = 60; cam.updateProjectionMatrix(); if (S && S.e3) S.e3.camInit = false; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, 1.2, camL.z); }
     else { if (S && S.e3) S.e3.camInit = false; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, 1.2, camL.z); }
     var fxs = CINE ? cam.position.x : pl.x, fzs = CINE ? cam.position.z - 20 : pl.z; sun.position.set(fxs - 40, 28, fzs + 30); sun.target.position.set(fxs, 0, fzs);
