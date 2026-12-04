@@ -286,10 +286,10 @@ html.touch #joy{display:block}
   var tor = new T.Group(); scene.add(tor); box(2.7, 2.5, .06, 0x5e3f28, 4.1, 1.25, 3.53, tor, false); box(2.9, .14, .08, 0x4a3020, 4.1, 2.55, 3.54, tor, false);
   for (var tp = 0; tp < 6; tp++) box(.04, 2.45, .07, 0x4a3020, 2.9 + tp * .48, 1.25, 3.55, tor, false);
   // Tür (zwei Flügel, öffnen nach innen)
-  var doorL = new T.Group(), doorR = new T.Group(); doorL.position.set(-2.75, 0, 3.4); doorR.position.set(-1.25, 0, 3.4); scene.add(doorL); scene.add(doorR);
-  box(.74, 2.4, .08, 0x5a3d28, .37, 1.2, 0, doorL); box(.74, 2.4, .08, 0x5a3d28, -.37, 1.2, 0, doorR); box(.06, .3, .1, 0x2a2a2a, .64, 1.1, 0, doorL); box(.06, .3, .1, 0x2a2a2a, -.64, 1.1, 0, doorR);
+  var doorL = new T.Group(), doorR = new T.Group(); doorL.position.set(-2.68, 0, 3.62); doorR.position.set(-1.32, 0, 3.62); scene.add(doorL); scene.add(doorR);
+  box(.68, 2.36, .07, 0x5a3d28, .34, 1.18, 0, doorL); box(.68, 2.36, .07, 0x5a3d28, -.34, 1.18, 0, doorR); box(.06, .3, .1, 0x2a2a2a, .64, 1.1, 0, doorL); box(.06, .3, .1, 0x2a2a2a, -.64, 1.1, 0, doorR);
   var doorOpen = 0, doorWant = 0;
-  [-2.82, -1.18].forEach(function (x) { box(.14, 2.5, .44, 0x4a3020, x, 1.25, 3.35); }); box(1.78, .18, .44, 0x4a3020, -2, 2.52, 3.35);
+  [-2.8, -1.2].forEach(function (x) { box(.22, 2.54, .46, 0x4a3020, x, 1.27, 3.35); }); box(1.82, .2, .46, 0x4a3020, -2, 2.6, 3.35);
   box(1.3, .02, .8, 0x6a4a2a, -2, .035, 2.6, null, false); box(1.3, .02, .7, 0x5a5048, -2, .035, 4.1, null, false);
   var dLamp = new T.Mesh(new T.BoxGeometry(.22, .16, .14), new T.MeshBasicMaterial({ color: 0xffe2a0 })); dLamp.position.set(-2, 2.85, 3.6); scene.add(dLamp);
   var exitSign = sign("AUSGANG", .9, -2, 2.82, 3.12, Math.PI); exitSign.visible = false;
@@ -541,18 +541,23 @@ html.touch #joy{display:block}
       else { var st = Math.min(d, 2.6 * dt), ux = dx / d, uz = dz / d, rx = pl.x - mate.position.x, rz = pl.z - mate.position.z, rd = Math.hypot(rx, rz), ahead = rx * ux + rz * uz;
         if (rd < 1.6 && ahead > 0) { var lat = rx * -uz + rz * ux, sd = lat > 0 ? -1 : 1, k = (1.6 - rd) / 1.6 * 1.3; var ux0 = ux; ux += -uz * sd * k; uz += ux0 * sd * k; var ul = Math.hypot(ux, uz); ux /= ul; uz /= ul; }
         var np = { x: mate.position.x + ux * st, z: mate.position.z + uz * st }; collide(np, .33);
-        if (Math.hypot(np.x - pl.x, np.z - pl.z) < .72) { np.x = mate.position.x; np.z = mate.position.z; }
+        if (Math.hypot(np.x - pl.x, np.z - pl.z) < sepD()) { np.x = mate.position.x; np.z = mate.position.z; }
         var mv = Math.hypot(np.x - mate.position.x, np.z - mate.position.z); if (mv < st * .3) { S.mStuck = (S.mStuck || 0) + dt; if (S.mStuck > 2.5 && !S.mAsked && near(pl, mate.position, 1.4)) { S.mAsked = true; talk(instr(), "Lässt du mich kurz vorbei?", 2500); } if (S.mStuck > 1.2 && !near(pl, mate.position, 1.4)) { S.mq.shift(); S.mStuck = 0; if (!S.mq.length && S.mcb) { var cb2 = S.mcb; S.mcb = null; cb2(); } } } else { S.mStuck = 0; S.mAsked = false; }
         mate.position.set(np.x, 0, np.z); msp = mv / dt; dx = ux; dz = uz; mate.rotation.y += angDiff(mate.rotation.y, Math.atan2(-dx, -dz)) * Math.min(1, dt * 8); } }
-    else { S.mWait -= dt; var lk = pl; mate.rotation.y += angDiff(mate.rotation.y, Math.atan2(-(lk.x - mate.position.x), -(lk.z - mate.position.z))) * Math.min(1, dt * 2);
+    else { var ax = mate.position.x - pl.x, az = mate.position.z - pl.z, al = Math.hypot(ax, az); if (al < 1.15 && al > .01 && !S.mPack) { var bp = { x: mate.position.x + ax / al * 1.6 * dt, z: mate.position.z + az / al * 1.6 * dt }; collide(bp, .33); msp = Math.hypot(bp.x - mate.position.x, bp.z - mate.position.z) / dt; mate.position.set(bp.x, 0, bp.z); }
+      S.mWait -= dt; var lk = pl; mate.rotation.y += angDiff(mate.rotation.y, Math.atan2(-(lk.x - mate.position.x), -(lk.z - mate.position.z))) * Math.min(1, dt * 2);
       if (S.mWait <= 0) {
-        if (S.ph === PH.SORT) { if (!mateBundle.visible) { mateTo([{ x: PILE.x + rnd(-.6, .6), z: PILE.z - 1.1 }], function () { mateBundle.material.color.setHex([0x6a7a8a, 0x8a3a2a, 0x2a4a3a, 0xd8d0c0][(Math.random() * 4) | 0]); mateBundle.visible = true; S.mWait = .8; }); }
-          else { var s = SEC[(Math.random() * 6) | 0]; mateTo([{ x: s.x + rnd(-.4, .4), z: s.z + .25 }], function () { mateBundle.visible = false; S.mWait = 1.2; }); } S.mWait = 99; }
+        if (S.ph === PH.SORT) { if (!mateBundle.visible) { var PS = [{ x: PILE.x - .6, z: PILE.z - 1.15 }, { x: PILE.x + .6, z: PILE.z - 1.15 }, { x: PILE.x + 1.5, z: PILE.z + .1 }].sort(function (a, b) { return Math.hypot(b.x - pl.x, b.z - pl.z) - Math.hypot(a.x - pl.x, a.z - pl.z); }); mateTo([PS[0]], function () { mateBundle.material.color.setHex([0x6a7a8a, 0x8a3a2a, 0x2a4a3a, 0xd8d0c0][(Math.random() * 4) | 0]); mateBundle.visible = true; S.mWait = .8; }); }
+          else { var cand = SEC.slice(0, 6).filter(function (q) { return Math.abs(q.x - pl.x) > 1.6 || pl.z > 0; }), s = cand[(Math.random() * cand.length) | 0] || SEC[0]; mateTo([{ x: s.x + rnd(-.4, .4), z: s.z + .25 }], function () { mateBundle.visible = false; S.mWait = 1.2; }); } S.mWait = 99; }
         else if (S.ph === PH.LOAD && !mateCrate.visible && S.crLeft > 0) { S.mWait = 99; mateTo(pathTo(mate.position, { x: 5.6, z: .9 }), function () { if (S.ph !== PH.LOAD || !takeCrate(mate)) { S.mWait = .5; return; } mateTo(pathTo({ x: 5.6, z: .9 }, { x: PKR.x - .3, z: PKR.z + .2 }), function () { if (S.ph === PH.LOAD) loadCrate(mate); S.mWait = .6; }); }); }
         else if (S.ph === PH.LOAD && S.crLeft <= 0 && isIn(mate.position) === false) { S.mWait = 99; }
         else S.mWait = .5; } }
     if (S.mPack && mate.userData.ar && !(S.mq && S.mq.length)) { var a = Math.sin(S.t * 5) * .25; mate.userData.ar[0].rotation.x = 1.0 + a; mate.userData.ar[1].rotation.x = 1.0 - a; mate.rotation.y += angDiff(mate.rotation.y, Math.atan2(-(TABLE.x + .6 - mate.position.x), -(TABLE.z - mate.position.z))) * Math.min(1, dt * 4); }
     else { walkAnim(mate, msp, dt); if (mateCrate.visible || mateBundle.visible) holdArms(mate, true); } }
+  function sepD() { return (S.carry || mateCrate.visible || mateBundle.visible) ? .95 : .78; }
+  function separate() { var D = sepD(), dx = mate.position.x - pl.x, dz = mate.position.z - pl.z, d = Math.hypot(dx, dz); if (d >= D) return; if (d < .001) { dx = 1; dz = 0; d = 1; }
+    var mp = { x: pl.x + dx / d * D, z: pl.z + dz / d * D }; collide(mp, .33); mate.position.set(mp.x, 0, mp.z);
+    dx = pl.x - mate.position.x; dz = pl.z - mate.position.z; d = Math.hypot(dx, dz) || 1; if (d < D - .02) { pl.x = mate.position.x + dx / d * D; pl.z = mate.position.z + dz / d * D; collide(pl, .4); } }
   function isIn(p) { return p.x > HOUSE.x0 + .2 && p.x < HOUSE.x1 - .2 && p.z > HOUSE.z0 + .2 && p.z < HOUSE.z1 - .15; }
 
   /* ---------- Aktionen ---------- */
@@ -636,7 +641,7 @@ html.touch #joy{display:block}
     if (S.ph === PH.END) L = 0;
     var speed = S.carry === "crate" ? 3.0 : ((runHold || keys.ShiftLeft) ? 5.6 : 3.4), sp = 0;
     if (L > .05) { var cy = Math.cos(look.yaw), sy = Math.sin(look.yaw), wx = mx * cy + mz * sy, wz = -mx * sy + mz * cy, ox = pl.x, oz = pl.z;
-      pl.x += wx * speed * dt; pl.z += wz * speed * dt; var mdx = pl.x - mate.position.x, mdz = pl.z - mate.position.z, mdl = Math.hypot(mdx, mdz); if (mdl < .72 && mdl > .001) { pl.x = mate.position.x + mdx / mdl * .72; pl.z = mate.position.z + mdz / mdl * .72; } collide(pl, .4); sp = Math.hypot(pl.x - ox, pl.z - oz) / dt;
+      pl.x += wx * speed * dt; pl.z += wz * speed * dt; collide(pl, .4); separate(); sp = Math.hypot(pl.x - ox, pl.z - oz) / dt;
       var want = Math.atan2(-wx, -wz); pl.yaw += clamp(angDiff(pl.yaw, want), -10 * dt, 10 * dt); }
     player.position.set(pl.x, 0, pl.z); player.rotation.y = pl.yaw; walkAnim(player, sp, dt); if (S.carry) holdArms(player, true);
     var ins = isIn(pl) || (Math.abs(pl.x - DOOR.x) < .9 && pl.z > 2.9 && pl.z < 3.7 && S.inside); if (ins !== S.inside) { S.inside = ins; if (!ins && !S.warned.out) { S.warned.out = true; if (S.ph === PH.LOAD) talk(instr(), "Brrr, minus zwölf Grad. Schnell zum Pick-up.", 3500); } }
