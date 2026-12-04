@@ -51,7 +51,11 @@ html.touch #joy{display:block}
 .stars{font-size:36px;color:#f2c15e;letter-spacing:4px}.stars s{color:#3a4f6e;text-decoration:none}
 #ovEnd .card{max-width:780px}.ebx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.eb{border:1px solid rgba(140,192,255,.35);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.eb.thk{background:rgba(11,42,91,.6);border-color:rgba(255,255,255,.22)}.eb p{margin:0;font-size:14px;line-height:1.35}.eb .sig{font-style:italic;opacity:.85}.ebt{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}.ebt .btn{flex:1 1 auto;font-size:15px;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}.btn.gh{background:transparent;border:2px solid #4a6a9a;color:#eaf1ff}@media (max-width:560px){.ebx{grid-template-columns:1fr}}
 .res{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 10px}.res div{background:#0d2756;border-radius:10px;padding:8px;text-align:center}.res b{display:block;font-size:18px}.res span{font-size:12px;color:#9fb3cc}
-#learn{right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:min(300px,36vw);background:rgba(16,47,99,.92);border:2px solid #f2c15e;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.3}
+#nav{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px}#nav[hidden]{display:none}
+#nav .c{width:54px;height:54px;border-radius:50%;background:rgba(16,32,60,.85);border:1px solid #2a4b86;display:grid;place-items:center}
+#nav i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:22px solid #3ddc84}
+#nav span{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#learn{right:max(12px,env(safe-area-inset-right));top:max(74px,env(safe-area-inset-top));width:min(300px,36vw);background:rgba(16,47,99,.92);border:2px solid #f2c15e;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.3}
 #learn b{display:block;color:#f2c15e;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}#learn[hidden]{display:none}
 .q button.opt{display:block;width:100%;text-align:left;font:600 16px Barlow,Arial,sans-serif;color:#eaf1ff;background:#0d2756;border:2px solid #2a4b86;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
 .q button.opt.ok{border-color:#3ddc84;background:#14503c}.q button.opt.bad{border-color:#e0675b;background:#5a2430}
@@ -68,6 +72,7 @@ html.touch #joy{display:block}
 <div class="hud" id="obj"><b id="objT">Großübung</b><span id="objS">Mission 8 · Stabilisierungspunkt</span></div>
 <div class="hud" id="talk" hidden><b id="talkW"></b><span id="talkT"></span></div>
 <div class="hud" id="prompt" hidden></div>
+<div class="hud" id="nav" hidden><span id="navD">0 m</span><div class="c"><i id="navA"></i></div></div>
 <div class="hud" id="learn" hidden><b id="learnT"></b><span id="learnX"></span></div>
 <div id="joy"><i id="joyK"></i></div>
 <div class="ov" id="ovHold" hidden><div class="card" style="text-align:center;max-width:420px"><div class="ey">Wunde tamponiert</div><h2>3 Minuten fest drücken</h2><p id="holdX">Halte den Knopf gedrückt. Nicht loslassen, sonst blutet es weiter.</p><button id="holdB" style="width:170px;height:170px;border-radius:50%;border:6px solid #3ddc84;background:rgba(30,110,64,.35);color:#fff;font:800 40px Barlow,Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none"><span id="holdT">3:00</span><br><small style="font-size:15px;font-weight:600">gedrückt halten</small></button></div></div>
@@ -578,6 +583,10 @@ html.touch #joy{display:block}
     chems.forEach(function (c2) { c2.visible = on; }); if (!on) { lampL.intensity = 0; beamM.visible = false; $("bLamp").hidden = true; $("vig").style.opacity = 0; }
   }
   var CINE = null;
+  // Kompass: zeigt zum nächsten Ziel, relativ zur Blickrichtung
+  var TNAV = null, _nv = new T.Vector3();
+  function navDraw() { var n = $("nav"); if (!TNAV || !S || S.ph === PH.END || S.ph === PH.INTRO || CINE || !$("ovStart").hidden) { n.hidden = true; return; } cam.getWorldDirection(_nv);
+    var dx = TNAV.x - pl.x, dz = TNAV.z - pl.z, rel = angDiff(Math.atan2(-_nv.x, -_nv.z), Math.atan2(-dx, -dz)); $("navA").style.transform = "rotate(" + (-rel).toFixed(3) + "rad)"; $("navD").textContent = Math.round(Math.hypot(dx, dz)) + " m"; n.hidden = false; }
   function cine(dur, f, end) { CINE = { t: 0, dur: dur, f: f, end: end }; }
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function orbit(cx, cz, a0, a1, r0, r1, h0, h1, ly) { return function (t) { var e = ease(t), a = a0 + (a1 - a0) * e, r = r0 + (r1 - r0) * e, h = h0 + (h1 - h0) * e; return [cx + Math.sin(a) * r, h, cz + Math.cos(a) * r, cx, ly, cz]; }; }
@@ -835,6 +844,7 @@ html.touch #joy{display:block}
     if (CINE) { CINE.t += dt; var cq = CINE.f(Math.min(1, CINE.t / CINE.dur)); cam.position.set(cq[0], cq[1], cq[2]); cam.lookAt(cq[3], cq[4], cq[5]); if (CINE.t >= CINE.dur) { var ce = CINE.end; CINE = null; if (ce) ce(); } }
     else if (S && S.ph === PH.INTRO) { var it = Math.min(1, S.introT / 6), ez = 1 - Math.pow(1 - it, 3), vz = 84 - (84 - PK.z) * ez; VAN.g.position.z = vz; camP.x = -8 + Math.sin(S.introT * .15) * 2; camP.y = 3.4; camP.z = 20; camL.x = PK.x; camL.z = vz; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(PK.x, 1.3, vz); }
     else { cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, 1.2, camL.z); } sun.position.set(pl.x - 30, 50, pl.z + 20); sun.target.position.set(pl.x, 0, pl.z);
+    navDraw();
     R.render(scene, cam);
   }
   function step(dt) {
@@ -908,6 +918,7 @@ html.touch #joy{display:block}
     // Ziel-Markierung
     var tg = S.ph === PH.TENTS ? (S.carry ? SPOTS[S.pTent] : (nextBox() >= 0 ? PKR : null)) : S.ph === PH.NIGHT && (S.err === 1 || S.err === 3) ? casPos() : S.ph === PH.NIGHT ? (S.n < 4 && (S.n2 >= 4 || Math.hypot(pl.x - cas.position.x, pl.z - cas.position.z) < Math.hypot(pl.x - cas2.position.x, pl.z - cas2.position.z)) ? casPos() : (S.n2 < 4 ? { x: cas2.position.x, z: cas2.position.z } : null)) : S.ph === PH.TENTS ? (S.carry ? SPOTS[S.tentI] : PKR) : S.ph === PH.INTRO ? null : S.ph === PH.ARR ? (S.carry ? TENT : PKR) : S.ph === PH.GO ? casPos() : (S.ph === PH.DRAG ? COVER : (S.ph === PH.CARRY ? TENT : (S.ph === PH.MARCH ? casPos() : null)));
     beacon.visible = !!tg; if (tg) { beacon.position.set(tg.x, 3 + Math.sin(S.t * 3) * .3, tg.z); }
+    TNAV = tg ? { x: tg.x, z: tg.z } : null;
   }
   var beacon = new T.Mesh(new T.ConeGeometry(.55, 1.1, 4), new T.MeshBasicMaterial({ color: 0xffd23a, fog: false, depthTest: false, transparent: true })); beacon.renderOrder = 999; beacon.rotation.x = Math.PI; scene.add(beacon); beacon.visible = false;
 
