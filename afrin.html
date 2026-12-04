@@ -1994,4 +1994,23 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
 
 <script>(function(){var e=document.getElementById("end"),t=document.getElementById("thx"),n=document.getElementById("next");if(!e||!t)return;function u(){t.hidden=!!(n&&!n.hidden)}u();new MutationObserver(u).observe(e,{attributes:true,subtree:true,attributeFilter:["hidden"]});})();</script>
 <script>var SH={"de": ["Mit Freunden teilen", "Link kopiert ✓", "Ich habe gerade eine Musketiere Mission gespielt: echte Hilfseinsätze der Drei Musketiere als kostenloses Browserspiel. Spiel mit!"], "en": ["Share with friends", "Link copied ✓", "I just played a Musketeer Mission: real relief missions by Drei Musketiere as a free browser game. Play along!"], "tr": ["Arkadaşlarınla paylaş", "Bağlantı kopyalandı ✓", "Az önce bir Musketiere görevi oynadım: Drei Musketiere'nin gerçek yardım görevleri, ücretsiz tarayıcı oyunu olarak. Sen de oyna!"]};function shL(){var l=(document.documentElement.lang||"de").slice(0,2);return SH[l]?l:"de"}function doShare(btn){var l=shL(),u="https://www.3musketiere.org/unterstuetzen/game",t=SH[l][2];if(navigator.share){navigator.share({title:document.title,text:t,url:u}).catch(function(){});return}var done=function(){btn.textContent=SH[l][1];setTimeout(function(){btn.textContent=SH[l][0]},2500)};try{navigator.clipboard.writeText(t+" "+u).then(done,function(){prompt("Link:",u)})}catch(e){prompt("Link:",u)}};(function(){var b=document.getElementById("share");if(b)b.onclick=function(){doShare(b)}})();</script>
+<script id="mm-fix">/* mm-fix: keine Textauswahl/Firefox-Menü bei langem Tippen, Bildformat nach Drehen/Leistenwechsel nachführen */
+(function () {
+  try { var st = document.createElement("style"); st.textContent = "*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}"; document.head.appendChild(st); } catch (e) { }
+  function editable(t) { if (t && t.nodeType === 3) t = t.parentNode; return !!(t && t.closest && t.closest("input,textarea,[contenteditable=true]")); }
+  document.addEventListener("selectstart", function (e) { if (!editable(e.target)) e.preventDefault(); });
+  document.addEventListener("contextmenu", function (e) { if (!editable(e.target)) e.preventDefault(); });
+  document.addEventListener("selectionchange", function () { try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; var s = window.getSelection && getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); } catch (e) { } });
+  function big() { var cs = document.getElementsByTagName("canvas"), b = null, ba = 0; for (var i = 0; i < cs.length; i++) { var c = cs[i], a = (c.hidden || !c.offsetParent && getComputedStyle(c).position !== "fixed") ? 0 : c.clientWidth * c.clientHeight * (c.clientWidth > innerWidth * .8 && c.clientHeight > innerHeight * .6 ? 10 : 1); if (a > ba) { ba = a; b = c; } } return b; }
+  var hooked = [];
+  function hook() { var cs = document.getElementsByTagName("canvas"); for (var i = 0; i < cs.length; i++) { var c = cs[i]; if (hooked.indexOf(c) >= 0 || c.clientWidth * c.clientHeight < 90000) continue; hooked.push(c); c.addEventListener("touchstart", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false }); } }
+  var lw = 0, lh = 0;
+  function check() { hook(); var c = big(), w = innerWidth, h = innerHeight, bad = false;
+    if (c && c.clientWidth > 50 && c.clientHeight > 50 && c.width > 0 && c.height > 0) bad = Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) > .02 * (c.clientWidth / c.clientHeight);
+    if (bad || w !== lw || h !== lh) { lw = w; lh = h; try { window.dispatchEvent(new Event("resize")); } catch (e) { } } }
+  function soon() { [80, 250, 600, 1200].forEach(function (t) { setTimeout(check, t); }); }
+  addEventListener("orientationchange", soon); addEventListener("pageshow", soon); if (window.visualViewport) visualViewport.addEventListener("resize", soon);
+  setInterval(check, 500); setTimeout(check, 300);
+})();
+</script>
 </body></html>
