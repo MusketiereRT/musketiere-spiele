@@ -282,9 +282,11 @@ html.touch #joy{display:block}
   var STICKS = [], DUM = new T.Object3D();
   function stick(par, x0, y0, z0, x1, y1, z1, r) { lineTo(DUM, x0, y0, z0, x1, y1, z1); DUM.position.add(par.position); DUM.scale.x = DUM.scale.z = r; DUM.updateMatrix(); STICKS.push(DUM.matrix.clone()); }
   var CONN = [[154, -52], [146, -60], [124, -64], [80, -66], [48, -72], [22, -86], [-6, -104], [-40, -116], [-82, -118], [-124, -108], [-160, -94], [-200, -86], [-250, -86], [-300, -94], [-345, -110], [-392, -126], [-440, -130], [-488, -122], [-540, -112], [-606, -112]];
+  var XROAD = [[-1240, -212], [-1000, -216], [-900, -226], [-836, -258], [-808, -322], [-801, -400], [-801, -660]];
+  function xroadD(x, z) { var d = 1e9; for (var i = 0; i < XROAD.length - 1; i++) { var a = XROAD[i], b = XROAD[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); d = Math.min(d, Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)); } return d; }
   function segDJ(x, z) { var d = 1e9; if (typeof JR === "undefined") return d; for (var i = 0; i < JR.length - 1; i++) { var a = JR[i], b = JR[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); d = Math.min(d, Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)); } return d; }
   function connDist(x, z) { var d = 1e9; for (var i = 0; i < CONN.length - 1; i++) { var a = CONN[i], b = CONN[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); d = Math.min(d, Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)); } return d; }
-  function bareTree(x, z, s, poplar) { var g = new T.Group(); if (connDist(x, z) < 7.5) return g; g.position.set(x, 0, z); var H = (poplar ? 9 : 5.2) * s;
+  function bareTree(x, z, s, poplar) { var g = new T.Group(); if (connDist(x, z) < 7.5 || xroadD(x, z) < 8) return g; g.position.set(x, 0, z); var H = (poplar ? 9 : 5.2) * s;
     stick(g, 0, 0, 0, 0, H, 0, .2 * s);
     var n = poplar ? 9 : 6; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2 + Math.random(), y0 = H * (poplar ? .25 + i / n * .6 : .45 + Math.random() * .3), L = (poplar ? 1.6 : 2.2 + Math.random() * 1.4) * s, ex = Math.sin(a) * L * (poplar ? .45 : .8), ez = Math.cos(a) * L * (poplar ? .45 : .8), ey = y0 + L * (poplar ? 1.2 : .7);
       stick(g, 0, y0, 0, ex, ey, ez, .07 * s);
@@ -1409,7 +1411,7 @@ html.touch #joy{display:block}
     OBST.push({ x: BRX - 1.85, z: bz, hw: .12, hd: 5.5, h: 1 }, { x: BRX + 1.85, z: bz, hw: .12, hd: 5.5, h: 1 });
     // Wald entlang des Wegs
     var wc = [], wt = 0; while (wc.length < 260 && wt < 6000) { wt++; var si = Math.floor(rnd(0, JR.length - 1)), sa = JR[si], sb = JR[si + 1], u = Math.random(), off = rnd(5, 38) * (Math.random() < .5 ? -1 : 1), sdx = sb[0] - sa[0], sdz = sb[1] - sa[1], sL = Math.hypot(sdx, sdz), wx = sa[0] + sdx * u + (-sdz / sL) * off, wz = sa[1] + sdz * u + (sdx / sL) * off;
-      var dmin = 1e9; for (var sj = 0; sj < JR.length - 1; sj++) dmin = Math.min(dmin, segD(wx, wz, JR[sj], JR[sj + 1])); if (dmin < 5.5 || connDist(wx, wz) < 6 || riverD(wx, wz) < 5.5 || Math.hypot(wx - X, wz - Z) < 30) continue; wc.push([wx, wz, rnd(.8, 1.4)]); if (dmin < 10) OBST.push({ x: wx, z: wz, hw: .4, hd: .4, h: 6 }); }
+      var dmin = 1e9; for (var sj = 0; sj < JR.length - 1; sj++) dmin = Math.min(dmin, segD(wx, wz, JR[sj], JR[sj + 1])); if (dmin < 5.5 || connDist(wx, wz) < 6 || xroadD(wx, wz) < 8 || riverD(wx, wz) < 5.5 || Math.hypot(wx - X, wz - Z) < 30) continue; wc.push([wx, wz, rnd(.8, 1.4)]); if (dmin < 10) OBST.push({ x: wx, z: wz, hw: .4, hd: .4, h: 6 }); }
     var cg2 = new T.ConeGeometry(1.9, 5.5, 7), cm2 = new T.InstancedMesh(cg2, mat(0x223226), wc.length * 2), tm3 = new T.InstancedMesh(new T.CylinderGeometry(.18, .22, 2, 5), BARK, wc.length), M5 = new T.Matrix4(), Q5 = new T.Quaternion(), P5 = new T.Vector3(), S5 = new T.Vector3();
     wc.forEach(function (c, i) { S5.set(c[2], c[2], c[2]); P5.set(c[0], c[2], c[1]); M5.compose(P5, Q5, S5); tm3.setMatrixAt(i, M5); P5.set(c[0], 3.6 * c[2], c[1]); M5.compose(P5, Q5, S5); cm2.setMatrixAt(i * 2, M5); S5.multiplyScalar(.7); P5.set(c[0], 5.9 * c[2], c[1]); M5.compose(P5, Q5, S5); cm2.setMatrixAt(i * 2 + 1, M5); }); scene.add(cm2); scene.add(tm3);
     // Wald ringsum, ein paar kahle Bäume im Lager
@@ -1563,8 +1565,8 @@ html.touch #joy{display:block}
     for (var bx2 = -1010; bx2 < -390; bx2 += 9) if (Math.random() < .6 && Math.abs(bx2 - CX) > 10) hf.bush.push([bx2 + Math.random() * 6, -549 - Math.random() * 3, .6 + Math.random() * .5]);
     Object.keys(hf).forEach(function (k) { forestAt(hf[k], k); });
     // Offizieller Grenzübergang: Straße, Kontrollstelle mit Dach, Schranken, Kabinen, wartende Autos
-    var cr = new T.Mesh(new T.PlaneGeometry(9, 300), new T.MeshLambertMaterial({ color: 0x6e7078 })); cr.rotation.x = -Math.PI / 2; cr.position.set(CX, .03, -500); scene.add(cr);
-    for (var lz = -360; lz > -650; lz -= 6) box(.18, .01, 2.8, 0xe8e8e0, CX, .05, lz, scene, false);
+    var crm = new T.MeshLambertMaterial({ color: 0x6e7078 }), xsm = smoothPath(XROAD, 3); scene.add(ribbon(xsm, 4.5, 0, .03, crm)); [-1, 1].forEach(function (sd) { scene.add(ribbon(xsm, .5, sd * 4.9, .025, new T.MeshLambertMaterial({ color: 0xd8dae0 }))); });
+    for (var lz = -410; lz > -650; lz -= 6) box(.18, .01, 2.8, 0xe8e8e0, CX, .05, lz, scene, false);
     box(11, .45, 14, 0xe6e8ec, CX, 6.1, -498.5); box(11.1, .5, .3, 0x2a5aa6, CX, 6.1, -491.4, scene, false); box(11.1, .5, .3, 0x2a5aa6, CX, 6.1, -505.6, scene, false);
     [[-5, -492], [5, -492], [-5, -505], [5, -505]].forEach(function (q) { box(.35, 5.9, .35, 0xb8bcc4, CX + q[0], 2.95, q[1]); });
     [-1, 1].forEach(function (sd) { box(1.6, .25, 9, 0xb0b0b0, CX + sd * .2, .12, -498.5, scene, false); });
@@ -1768,7 +1770,7 @@ html.touch #joy{display:block}
     forestAt(pts.filter(function (p, k) { return k % 3 === 0; }), "cone"); forestAt(pts.filter(function (p, k) { return k % 3 === 1; }), "birch"); pts.filter(function (p, k) { return k % 3 === 2 && k % 2; }).forEach(function (p) { bareTree(p[0], p[1], p[2], false); });
     var im = new T.InstancedMesh(TRG, BARK, STICKS.length); STICKS.forEach(function (m4, i2) { im.setMatrixAt(i2, m4); }); scene.add(im); STICKS.length = 0; }
   // Wald: Tannen, Birken, Buchen, Büsche als Instanzen
-  function forestAt(pts, kind) { if (!pts.length) return; var M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), Sc = new T.Vector3(), n = pts.length;
+  function forestAt(pts, kind) { pts = pts.filter(function (p) { return xroadD(p[0], p[1]) > 8; }); if (!pts.length) return; var M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), Sc = new T.Vector3(), n = pts.length;
     if (kind === "cone") { var c1 = new T.InstancedMesh(new T.ConeGeometry(1.9, 5.5, 7), mat(0x24382a), n * 3), tr = new T.InstancedMesh(new T.CylinderGeometry(.18, .24, 2, 5), BARK, n); pts.forEach(function (p, i) { var s2 = p[2]; Sc.set(s2, s2, s2); P.set(p[0], s2, p[1]); M.compose(P, Q, Sc); tr.setMatrixAt(i, M); [[3.4, 1], [5.4, .75], [7.1, .5]].forEach(function (lv, k) { Sc.set(s2 * lv[1], s2 * lv[1] * .8, s2 * lv[1]); P.set(p[0], lv[0] * s2, p[1]); M.compose(P, Q, Sc); c1.setMatrixAt(i * 3 + k, M); }); }); scene.add(c1); scene.add(tr); }
     else if (kind === "birch") { var bt = new T.InstancedMesh(new T.CylinderGeometry(.09, .13, 1, 6), mat(0xe8e6de), n), bm = new T.InstancedMesh(new T.CylinderGeometry(.095, .095, .08, 6), mat(0x2a2622), n * 4), bc = new T.InstancedMesh(new T.SphereGeometry(1, 7, 5), new T.MeshLambertMaterial({ color: 0x8a7a5a, transparent: true, opacity: .55 }), n);
       pts.forEach(function (p, i) { var h = 7 * p[2]; Sc.set(p[2], h, p[2]); P.set(p[0], h / 2, p[1]); M.compose(P, Q, Sc); bt.setMatrixAt(i, M); for (var k = 0; k < 4; k++) { Sc.set(p[2], 1, p[2]); P.set(p[0], h * (.2 + k * .18), p[1]); M.compose(P, Q, Sc); bm.setMatrixAt(i * 4 + k, M); } Sc.set(1.4 * p[2], 2.4 * p[2], 1.4 * p[2]); P.set(p[0], h * .82, p[1]); M.compose(P, Q, Sc); bc.setMatrixAt(i, M); }); scene.add(bt); scene.add(bm); scene.add(bc); }
