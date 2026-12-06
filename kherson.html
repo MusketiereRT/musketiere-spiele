@@ -3924,4 +3924,29 @@ html:not(.touch) .touchonly{display:none!important}
   setInterval(check, 500); setTimeout(check, 300);
 })();
 </script>
+<script id="gc-3mrt">
+(function () {
+  /* Zählung ohne Cookies (GoatCounter): Aufruf, Start, Geschafft, Spenden-Klick. Mit ?dev=1 wird nicht gezählt. */
+  if (/[?&]dev=1/.test(location.search) || /^file:/.test(location.protocol)) return;
+  var M = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+  var s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.setAttribute("data-goatcounter", "https://3mrt.goatcounter.com/count"); document.body.appendChild(s);
+  var sent = {}, queue = [];
+  function ev(n, rep) { if (!rep && sent[n]) return; sent[n] = 1; var o = { path: M + "/" + n, title: M + " · " + n, event: true }; if (window.goatcounter && window.goatcounter.count) { try { window.goatcounter.count(o); } catch (e) { } } else queue.push(o); }
+  var fl = setInterval(function () { if (window.goatcounter && window.goatcounter.count) { while (queue.length) { try { window.goatcounter.count(queue.shift()); } catch (e) { } } clearInterval(fl); } }, 1000);
+  var don = /raisenow|spenden\.live/;
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a,button") : null; if (!a) return;
+    if (don.test(a.getAttribute("href") || "")) ev("spende-klick", true);
+    else if (a.id === "go" || a.id === "bGo" || (M === "backoffice" && a.closest("#app") && a.tagName === "BUTTON")) ev("start");
+    else if (M === "index" && /\.html$/.test(a.getAttribute("href") || "")) ev("kachel-" + a.getAttribute("href").replace(".html", ""), true);
+  }, true);
+  var wo = window.open; window.open = function (u) { if (don.test(String(u))) ev("spende-klick", true); return wo.apply(window, arguments); };
+  if (M !== "index") setInterval(function () {
+    if (sent.geschafft) return;
+    var done = ["end", "ovEnd"].some(function (id) { var el = document.getElementById(id); return el && !el.hidden && getComputedStyle(el).display !== "none" && el.getClientRects().length > 0; });
+    if (!done && M === "backoffice") done = [].some.call(document.querySelectorAll("#app button"), function (b) { return /Nochmal spielen, anderer Weg|Play again, different path/.test(b.textContent); });
+    if (done) ev("geschafft");
+  }, 1500);
+})();
+</script>
 </body></html>
