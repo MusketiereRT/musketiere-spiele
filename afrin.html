@@ -508,7 +508,39 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function dbox(w, h, d, c, x, y, z, parent, shadow) { var m = box(w, h, d, c, x, y, z, parent, shadow); m.material.side = T.DoubleSide; return m; }
   function hexs(c) { return "#" + ("000000" + c.toString(16)).slice(-6); }
   function mixC(a, b, t2) { var ar = a >> 16 & 255, ag = a >> 8 & 255, ab = a & 255, br = b >> 16 & 255, bg = b >> 8 & 255, bb = b & 255; return (Math.round(ar + (br - ar) * t2) << 16) | (Math.round(ag + (bg - ag) * t2) << 8) | Math.round(ab + (bb - ab) * t2); }
+  /* Einheitlicher 3MRT-Pick-up (wie Nepal/Donbas/Subotica); nur der Dach-Sticker ist je Mission verschieden */
+  function makePickupN() {
+    var g = new T.Group(), wh = [];
+    var CT = (function () { var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d"); x.fillStyle = "#f3f6fb"; x.fillRect(0, 0, 128, 128); for (var i = 0; i < 260; i++) { var v = 200 + Math.floor(Math.random() * 40); x.fillStyle = "rgba(" + v + "," + v + "," + (v + 6) + ",.55)"; x.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 3, 1 + Math.random() * 3); } return new T.CanvasTexture(c); })();
+    var white = new T.MeshLambertMaterial({ color: 0xf3f6fb, flatShading: true, map: CT }), blue = new T.MeshLambertMaterial({ color: 0x2f6fdb, flatShading: true }), dark = new T.MeshLambertMaterial({ color: 0x1c2433, flatShading: true }), glass = new T.MeshLambertMaterial({ color: 0x2a3d5c, flatShading: true }), mudM = new T.MeshLambertMaterial({ color: 0x5a4632, flatShading: true });
+    function bx(w, h, d, x, y, z, m) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; }
+    bx(2.2, .35, 5.6, 0, .62, 0, dark); bx(2.2, .85, 1.7, 0, 1.2, -2.0, white); bx(2.24, .22, 5.62, 0, .95, 0, blue); bx(2.2, 1.3, 1.8, 0, 1.55, -.5, white); bx(2.24, .55, 1.5, 0, 1.95, -.5, glass); bx(2.0, .1, 2.0, 0, 2.28, -.5, white);
+    bx(2.2, .15, 2.3, 0, 1.38, 1.65, dark); bx(.1, .6, 2.3, -1.05, 1.7, 1.65, white); bx(.1, .6, 2.3, 1.05, 1.7, 1.65, white); bx(2.2, .85, .1, 0, 1.78, .55, blue);
+    [[1.108, Math.PI / 2], [-1.108, -Math.PI / 2]].forEach(function (d) { var lp = logoPlane(1.7); lp.position.set(d[0], 1.7, 1.65); lp.rotation.y = d[1]; g.add(lp); });
+    bx(2.2, .5, .1, 0, 1.62, 2.8, white); bx(2.34, .28, .3, 0, .62, -2.95, dark); bx(2.34, .22, .3, 0, .62, 2.95, dark);
+    [-.8, .8].forEach(function (x) { var hl = new T.Mesh(new T.BoxGeometry(.45, .2, .1), new T.MeshBasicMaterial({ color: 0xfff4c8 })); hl.position.set(x, 1.1, -2.88); g.add(hl); var tl = new T.Mesh(new T.BoxGeometry(.35, .18, .1), new T.MeshBasicMaterial({ color: 0xff3b2e })); tl.position.set(x, 1.1, 2.83); g.add(tl); });
+    [-1.13, 1.13].forEach(function (x) { bx(.06, .32, 4.8, x, .78, 0, mudM); });
+    bx(2.0, .14, .14, 0, .9, -3.02, dark); [-.8, .8].forEach(function (x) { bx(.1, .6, .1, x, 1.15, -2.98, dark); });
+    bx(2.1, .06, .06, 0, 2.38, -1.4, dark); bx(2.1, .06, .06, 0, 2.38, .4, dark); bx(.06, .06, 1.9, -1.0, 2.38, -.5, dark); bx(.06, .06, 1.9, 1.0, 2.38, -.5, dark);
+    var ant = new T.Mesh(new T.CylinderGeometry(.02, .02, 1.4, 5), dark); ant.position.set(.9, 3.0, .6); g.add(ant);
+    (function () {
+      var S0 = 512, c = document.createElement("canvas"); c.width = c.height = S0; var x = c.getContext("2d"), o = S0 / 2, R = 244, w = 104;
+      x.translate(o, o); x.fillStyle = "#1f62c4";
+      for (var i = 0; i < 3; i++) { x.save(); x.rotate(i * Math.PI / 3); x.beginPath(); x.moveTo(-R, -w / 2 + 6); x.lineTo(-R + 14, -w / 2); x.lineTo(R - 14, -w / 2); x.lineTo(R, -w / 2 + 6); x.lineTo(R, w / 2 - 6); x.lineTo(R - 14, w / 2); x.lineTo(-R + 14, w / 2); x.lineTo(-R, w / 2 - 6); x.closePath(); x.fill(); x.restore(); }
+      x.beginPath(); x.arc(0, 0, 102, 0, 6.2832); x.fill();
+      var tx = new T.CanvasTexture(c);
+      function lab() { x.fillStyle = "#1f62c4"; x.beginPath(); x.arc(0, 0, 101, 0, 6.2832); x.fill(); x.fillStyle = "#fff"; x.font = "800 66px Barlow, 'Arial Black', Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("3MRT", 0, 3); tx.needsUpdate = true; }
+      lab(); try { document.fonts.load("800 66px Barlow").then(lab); } catch (e) {}
+      var st = new T.Mesh(new T.PlaneGeometry(1.7, 1.7), new T.MeshBasicMaterial({ map: tx, transparent: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      st.rotation.x = -Math.PI / 2; st.position.set(0, 2.345, -.5); g.add(st);
+    })();
+    var spare = new T.Mesh(new T.CylinderGeometry(.5, .5, .3, 12), dark); spare.rotation.x = Math.PI / 2; spare.position.set(0, 1.35, 3.05); g.add(spare);
+    var hubMat = new T.MeshLambertMaterial({ color: 0xb9c3d3 });
+    [[-1.18, -1.7], [1.18, -1.7], [-1.18, 1.7], [1.18, 1.7]].forEach(function (p) { var m = new T.Mesh(new T.CylinderGeometry(.55, .55, .42, 14), dark); m.rotation.z = Math.PI / 2; m.position.set(p[0], .55, p[1]); m.castShadow = true; m.add(new T.Mesh(new T.CylinderGeometry(.25, .25, .46, 8), hubMat)); g.add(m); wh.push(m); });
+    var bed = new T.Group(); bed.position.set(0, 1.46, 1.65); g.add(bed); g.userData = { wheels: wh, bed: bed }; scene.add(g); return g;
+  }
   function makePickup(body, withLogo) {
+    if (withLogo) return makePickupN();
     body = mixC(body, 0x8f7e62, .28); var g = new T.Group(), wh = [];
     box(2.2, .5, 5.4, 0x2a2f38, 0, .8, .1, g); box(2.2, 1.35, 2.1, body, 0, 1.65, -.9, g); box(2.1, .6, 1.4, body, 0, 1.25, -2.8, g); box(2.0, .55, 1.0, 0x2a3a4a, 0, 1.95, -1.9, g, false);
     box(2.2, .15, 2.6, 0x3a3a3a, 0, 1.0, 1.75, g); box(.12, .6, 2.6, body, 1.09, 1.35, 1.75, g, false); box(.12, .6, 2.6, body, -1.09, 1.35, 1.75, g, false); box(2.2, .6, .12, body, 0, 1.35, 3.0, g, false); box(2.2, .6, .12, body, 0, 1.35, .45, g, false);
@@ -1041,7 +1073,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     setStage(0); chLast = 0; updateChap(); applyTime(.0); player.visible = true; mate.visible = true; if (mate && mate.parent !== scene) scene.add(mate);
   }
   function clearBed() { var bed = pickG.userData.bed; while (bed.children.length) bed.remove(bed.children[0]); }
-  function bedAdd(n) { var bed = pickG.userData.bed, big = pickG === truckG; for (var i = bed.children.length; i < n; i++) { var c = crateMesh(i), col = i % 3, row = Math.floor(i / 3); if (big) { c.position.set((col - 1) * .85, .45 + (Math.floor(i / 3) % 2) * .52, 2.2 - Math.floor(i / 6) * 1.1); bed.add(c); continue; } c.position.set((col - 1) * 1.1 * .62, .55 + Math.floor(row / 1) * .5 * 0 + (row % 3) * .5, -.7 + Math.floor(row / 3) * 1.0); bed.add(c); } }
+  function bedAdd(n) { var bed = pickG.userData.bed, big = pickG === truckG; for (var i = bed.children.length; i < n; i++) { var c = crateMesh(i), col = i % 3, row = Math.floor(i / 3); if (big) { c.position.set((col - 1) * .85, .45 + (Math.floor(i / 3) % 2) * .52, 2.2 - Math.floor(i / 6) * 1.1); bed.add(c); continue; } c.rotation.y = Math.PI / 2; c.position.set((i % 2 - .5) * .88, .25 + Math.floor(i / 4) * .52, (Math.floor(i / 2) % 2 - .5) * 1.12); bed.add(c); } }
   function applyTime(f) {
     // f 0..1 über den Tag (11:50 bis 17:00): Sonne wird tiefer und wärmer
     var u = clamp(f, 0, 1); sun.color.setRGB(1, .94 - u * .22, .82 - u * .34); sun.intensity = 1.6 - u * .45; hemi.intensity = .95 - u * .15;
