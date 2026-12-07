@@ -180,7 +180,7 @@ html.touch #joy{display:block}
   /* ---------- Renderer, Szene ---------- */
   var cv = $("cv"), R = new T.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   var scene = new T.Scene(); scene.background = new T.Color(0xb3bcb8); scene.fog = new T.Fog(0xb3bcb8, 38, 125);
-  var cam = new T.PerspectiveCamera(60, 1, .1, 400);
+  var cam = new T.PerspectiveCamera(68, 1, .1, 400);
   var HEMI = new T.HemisphereLight(0xe4ebec, 0x4f5f3c, .85); scene.add(HEMI);
   var sun = new T.DirectionalLight(0xf4f2ea, .55); sun.position.set(-30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); var sc = sun.shadow.camera; sc.left = -50; sc.right = 50; sc.top = 50; sc.bottom = -50; sc.far = 140; scene.add(sun); scene.add(sun.target);
   function resize() { var w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -388,18 +388,40 @@ html.touch #joy{display:block}
     tim: { name: "Tim", role: "Logistiker", vest: 0x2a5aa6, skin: 0xefc3a2, helm: 0xf0c33c, mous: 0x8a5a32, hair: 0xc9a46a },
     nina: { name: "Nina", role: "Team Member", vest: 0x2a5aa6, skin: 0xf0c8a8, helm: 0xf4f4ee, hair: 0x8a6440, braids: true, small: true }
   };
+  /* Kopf wie in Nepal, Donbas, Kherson, Hatay und Afrin (gleiches Gesicht, gleiche Proportionen in allen Missionen) */
+  function nepalHead(f, o) {
+    var body = f.children[0], H = new T.Group(); body.add(H);
+    body.children.slice().forEach(function (c) { if (c === H || !c.geometry) return; if (c.position.y >= 1.75 && c.position.z <= .05) { H.add(c); var gp = c.geometry.parameters || {}; if (FACE && [FACE.gE, FACE.gP, FACE.gB, FACE.gN, FACE.gM].indexOf(c.geometry) >= 0) c.visible = false; if ((gp.radius === .2 && gp.widthSegments === 10) || gp.height === .03) c.visible = false; if (gp.radius === .215) c.visible = false; } });
+    function mk(geo, col, x, y, z) { var m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, flatShading: true })); m.position.set(x, y, z); m.castShadow = true; H.add(m); return m; }
+    function xh(w, h, d, col, x, y, z) { return mk(new T.BoxGeometry(w, h, d), col, x, y, z); }
+    var sk = o.skin, dk = ((sk >> 16 & 255) * .86 << 16) | ((sk >> 8 & 255) * .86 << 8) | (sk & 255) * .86, hair = o.hair;
+    var hb = mk(new T.SphereGeometry(1, 22, 16), sk, 0, 1.79, 0); hb.scale.set(.185, .215, .175); xh(.04, .1, .07, sk, -.2, 1.78, 0); xh(.04, .1, .07, sk, .2, 1.78, 0); xh(.05, .08, .05, dk, 0, 1.78, -.175);
+    [-1, 1].forEach(function (s) { xh(.075, .05, .02, 0xf4f4f0, s * .085, 1.845, -.166); xh(.04, .045, .02, 0x1c140e, s * .085, 1.845, -.173); xh(.09, .022, .02, hair, s * .085, 1.884, -.168); });
+    if (!o.bald && !o.hat) { var hc = mk(new T.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI * .3), hair, 0, 1.79, .006); hc.scale.set(.197, .224, .19); }
+    if (o.bald) { hb.scale.y = .155; hb.position.y = 1.73; mk(new T.SphereGeometry(.5, 16, 12), sk, 0, 1.88, 0).scale.set(.385, .42, .35); }
+    if (o.beard) { var bc = o.beard[0], mc = o.beard[1]; xh(.38, .2, .12, bc, 0, 1.675, -.145); xh(.3, .07, .1, bc, 0, 1.585, -.15); xh(.04, .24, .26, bc, -.19, 1.7, -.03); xh(.04, .24, .26, bc, .19, 1.7, -.03); xh(.26, .05, .07, mc, 0, 1.755, -.19); xh(.1, .02, .02, 0x5a2a28, 0, 1.722, -.208); }
+    else if (o.mous) { xh(.25, .05, .06, o.mous, 0, 1.752, -.19); xh(.06, .07, .05, o.mous, -.115, 1.72, -.18); xh(.06, .07, .05, o.mous, .115, 1.72, -.18); xh(.1, .02, .02, 0x8a3a34, 0, 1.718, -.205); }
+    else if (o.female) xh(.09, .022, .02, 0xb4524f, 0, 1.7, -.168);
+    else xh(.1, .02, .02, 0x8a3a34, 0, 1.718, -.168);
+    if (o.female) { xh(.36, .26, .06, hair, 0, 1.76, .17); xh(.05, .3, .18, hair, -.19, 1.74, -.02); xh(.05, .3, .18, hair, .19, 1.74, -.02); }
+    else if (o.longHair) { xh(.38, .4, .07, hair, 0, 1.79, .17); xh(.04, .24, .3, hair, -.19, 1.87, 0); xh(.04, .24, .3, hair, .19, 1.87, 0); }
+    else if (!o.bald) xh(.34, .14, .05, hair, 0, 1.8, .17);
+    var gc = 0x3a3a40;
+    if (o.glasses === "round") { xh(.02, .02, .19, gc, -.19, 1.845, -.08); xh(.02, .02, .19, gc, .19, 1.845, -.08); [-1, 1].forEach(function (s) { mk(new T.TorusGeometry(.07, .012, 6, 14), gc, s * .085, 1.845, -.178); }); xh(.05, .014, .014, gc, 0, 1.86, -.178); }
+    H.position.y = .14; f.userData.head = H; return H;
+  }
   function teamFigure(id) {
     var a = AVS[id], f = figure(a.vest, a.skin, a.small ? .93 : 1, null, null, true), body = f.children[0];
     var JK = [0x8a8f96, 0x2a2e36, 0x6a7058, 0x4a5262][["andy", "markus", "tim", "nina"].indexOf(id)] || 0x8a8f96;
     f.traverse(function (o) { if (!o.isMesh || !o.material || !o.material.color) return; var h = o.material.color.getHex ? o.material.color.getHex() : -1; if (h === 0xf1f3f6) o.material = mat(JK); else if (h === 0x2a5aa6) o.material = mat(0x1d2638); else if (h === 0x2a211b) o.material = mat(a.hair || 0x2a211b); });
-    function x(w, h, d, c, px, py, pz) { var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)); m.position.set(px, py, pz); body.add(m); return m; }
-    if (a.beard) { x(.36, .18, .1, a.beard, 0, 1.79, -.15); x(.26, .05, .07, a.beard, 0, 1.86, -.19); }
-    if (a.mous) x(.2, .045, .05, a.mous, 0, 1.85, -.2);
-    if (a.glasses) { x(.2, .02, .02, 0x3a3a40, 0, 1.93, -.205); }
-    if (a.braids) { [-1, 1].forEach(function (s) { for (var i = 0; i < 4; i++) x(.08, .1, .08, a.hair, s * .17, 1.78 - i * .1, .1 + i * .015); }); x(.36, .12, .06, a.hair, 0, 1.98, -.17); }
+    function x(w, h, d, c, px, py, pz) { var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)); m.position.set(px, py, pz); H.add(m); return m; }
+    var H = nepalHead(f, { skin: a.skin, hair: a.hair || 0x2a211b, bald: id === "markus", beard: id === "markus" ? [0xa8a8a8, 0xc8c8c8] : id === "andy" ? [0x1c1815, 0x0e0b09] : null, mous: a.mous, female: !!a.braids, longHair: id === "andy", glasses: a.glasses ? "round" : null });
+    if (id === "tim") { body.scale.x = 1.1; H.scale.x = 1 / 1.1; }
+    if (a.braids) { [-1, 1].forEach(function (s) { for (var i = 0; i < 4; i++) x(.08, .1, .08, a.hair, s * .19, 1.66 - i * .1, .1 + i * .015); }); }
     if (logoTex) { var lp = logoPlane(.36); lp.position.set(0, 1.46, .212); body.add(lp); }
     return f;
   }
+  function walkAnimP(f, sp, dt) { var u = f.userData; if (!u.lg) return; var mv = sp / 5.6; u.ph += dt * 10 * mv; var s = Math.sin(u.ph) * .85 * Math.min(1, mv); u.lg[0].rotation.x = s; u.lg[1].rotation.x = -s; u.ar[0].rotation.x = -s * .9; u.ar[1].rotation.x = s * .9; f.children[0].position.y = Math.abs(Math.sin(u.ph)) * .05 * Math.min(1, mv); }
   function walkAnim(f, sp, dt) { var u = f.userData; if (!u.lg) return; if (sp > .05) { u.ph += dt * (4 + sp * 2.2); var s = Math.sin(u.ph) * Math.min(.7, .25 + sp * .12); u.lg[0].rotation.x = s; u.lg[1].rotation.x = -s; u.ar[0].rotation.x = -s * .8; u.ar[1].rotation.x = s * .8; } else { u.lg[0].rotation.x *= .8; u.lg[1].rotation.x *= .8; u.ar[0].rotation.x *= .8; u.ar[1].rotation.x *= .8; } }
   function kneel(f, on) { var u = f.userData; if (!u.lg) return; f.children[0].position.y = on ? -.42 : 0; u.lg[0].position.y = on ? .53 : .95; u.lg[1].position.y = on ? .53 : .95; u.lg[0].rotation.x = on ? 1.35 : 0; u.lg[1].rotation.x = on ? -.06 : 0; u.lg[1].userData.kOv = on ? -1.5 : undefined; u.lg[0].userData.kOv = on ? -1.35 : undefined; u.ar[0].rotation.x = u.ar[1].rotation.x = on ? .95 : 0; u.ar[0].position.y = u.ar[1].position.y = on ? 1.26 : 1.68; }
   // Darsteller mit Übungsweste und Verletztenkarte
@@ -436,7 +458,7 @@ html.touch #joy{display:block}
   var str = new T.Group(); box(.08, .08, 2.6, 0x3a3a3a, -.32, 0, 0, str); box(.08, .08, 2.6, 0x3a3a3a, .32, 0, 0, str); box(.62, .03, 2.0, 0x2a6a4a, 0, .02, 0, str, false); scene.add(str); str.visible = false;
 
   /* ---------- Zustand ---------- */
-  var S = null, player = null, mate = null, pl = { x: 0, z: 18, yaw: Math.PI }, look = { yaw: Math.PI, pitch: .3 }, keys = {}, joy = { x: 0, y: 0 }, mute = false, avId = "nina", mateId = "tim";
+  var S = null, player = null, mate = null, pl = { x: 0, z: 18, yaw: Math.PI }, look = { yaw: Math.PI, pitch: .25 }, lastDragT = 0, keys = {}, joy = { x: 0, y: 0 }, mute = false, avId = "nina", mateId = "tim";
   var PH = { GO: 0, TQ: 1, DRAG: 2, COVER: 3, STR: 4, CARRY: 5, MARCH: 6, END: 7, P2: 8, ARR: 9, INTRO: 10, TENTS: 11, EVE: 12, NIGHT: 13 }, arrived = false;
   var SPOTS = [{ x: TENT.x, z: TENT.z, n: "Behandlungszelt" }, { x: -24, z: 15, n: "Schlafzelt 1" }, { x: -27, z: 21.5, n: "Schlafzelt 2" }], growing = null;
   var spotRing = new T.Mesh(new T.RingGeometry(2.3, 2.6, 40), new T.MeshBasicMaterial({ color: 0x3ddc84, transparent: true, opacity: .7, side: T.DoubleSide })); spotRing.rotation.x = -Math.PI / 2; spotRing.position.y = .04; scene.add(spotRing); spotRing.visible = false;
@@ -453,7 +475,7 @@ html.touch #joy{display:block}
   function reset() {
     if (player) scene.remove(player); if (mate) scene.remove(mate);
     player = teamFigure(avId); mateId = avId === "tim" ? "nina" : "tim"; mate = teamFigure(mateId);
-    pl.x = -1; pl.z = 23; pl.yaw = 0; look.yaw = 0; look.pitch = .3; camP.x = -1; camP.y = 2.8; camP.z = 28.5; camL.x = -1; camL.z = 23; camD = 5.5;
+    pl.x = -1; pl.z = 23; pl.yaw = 0; look.yaw = 0; look.pitch = .25; camP.x = -1; camP.y = 2.8; camP.z = 28.5; camL.x = -1; camL.z = 23; camD = 5.5;
     S = { ph: PH.GO, gloves: false, glovesLate: false, recog: null, m: 0, marchOk: 0, learned: [], pause: false, t: 0, danger: 0, tqFirst: null, tq: false, cover: false, time: false, blanket: false, tilt: 0, tiltCd: 0, twist: 0, mist: 0, inDZ: false, warned: {}, q: 0, p2ok: 0, mist2: 0 };
     cas.position.set(CAS0.x, 0, CAS0.z); cas.rotation.y = .6; pool.position.set(CAS0.x - Math.sin(.6) * .35 - .2, .025, CAS0.z - Math.cos(.6) * .35); tqMesh.visible = blanket.visible = tagSpr.visible = seal.visible = tq2.visible = bandage.visible = false; cas.visible = true; cas2.visible = false; c2Tq.visible = c2Pack.visible = c2Bl.visible = false; c2Arm.visible = c2Groin.visible = true; TENT.ring.visible = false; $("bGlv").hidden = false; gloveOn(player, false); gloveOn(mate, false); str.visible = false; cas.userData.card.visible = true;
     mate.position.set(-3, 0, 24); COVER.ring.visible = false;
@@ -809,30 +831,30 @@ html.touch #joy{display:block}
   cv.addEventListener("pointermove", function (e) {
     var p = ptrs[e.pointerId]; if (!p) return;
     if (p.k === "tw") { var a = Math.atan2(e.clientY - innerHeight / 2, e.clientX - innerWidth / 2); addTwist(angDiff(p.a, a) * 180 / Math.PI); p.a = a; }
-    else if (p.k === "joy") { var dx = e.clientX - p.x0, dy = e.clientY - p.y0, L = Math.hypot(dx, dy), m = L < 6 ? 0 : Math.min(1, (L - 6) / 38); joy.x = L ? dx / L * m : 0; joy.y = L ? dy / L * m : 0; $("joyK").style.transform = "translate(" + (joy.x * 35) + "px," + (joy.y * 35) + "px)"; }
-    else { look.yaw -= (e.clientX - p.x) * .006; look.pitch = clamp(look.pitch + (e.clientY - p.y) * .004, .05, .9); p.x = e.clientX; p.y = e.clientY; }
+    else if (p.k === "joy") { var dx = e.clientX - p.x0, dy = e.clientY - p.y0, L = Math.hypot(dx, dy), m = Math.min(1, L / 50); joy.x = L ? dx / L * m : 0; joy.y = L ? dy / L * m : 0; $("joyK").style.transform = "translate(" + (joy.x * 35) + "px," + (joy.y * 35) + "px)"; }
+    else { look.yaw -= (e.clientX - p.x) * .005; lastDragT = performance.now(); look.pitch = clamp(look.pitch + (e.clientY - p.y) * .004, -.5, 1); p.x = e.clientX; p.y = e.clientY; }
   });
   function pup(e) { var p = ptrs[e.pointerId]; if (p && p.k === "joy") { joy.x = joy.y = 0; $("joyK").style.transform = ""; var jj = $("joy").style; jj.left = ""; jj.top = ""; jj.bottom = ""; } delete ptrs[e.pointerId]; }
   cv.addEventListener("pointerup", pup); cv.addEventListener("pointercancel", pup);
 
   /* ---------- Bewegung ---------- */
   function collide(p, r) { OBST.forEach(function (o) { if (o.off) return; var dx = p.x - o.x, dz = p.z - o.z, ox = o.hw + r - Math.abs(dx), oz = o.hd + r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += ox * Math.sign(dx || 1); else p.z += oz * Math.sign(dz || 1); } }); p.x = clamp(p.x, -58, 58); p.z = clamp(p.z, -68, 58); }
-  var last = performance.now(), dbgFrame = 0, camSlope = .04, camD = 5.5, camP = { x: -1, y: 2.8, z: 28 }, camL = { x: -1, z: 23 };
+  var last = performance.now(), dbgFrame = 0, camSlope = .04, camD = 6.5, camP = { x: -1, y: 2.8, z: 28 }, camL = { x: -1, z: 23 };
   function frame(now) {
     requestAnimationFrame(frame); var dt = Math.min(.05, (now - last) / 1000); last = now; dbgFrame++;
     if (S && S.ph !== PH.END && $("ovStart").hidden) step(dt);
     stepSmoke(dt); if (S) stepHold(dt);
     var on = Math.sin(now / 120) > 0; A1.bl.material.color.setHex(on ? 0x3a6aff : 0x0a1a4a); A2.bl.material.color.setHex(on ? 0x0a1a4a : 0x3a6aff);
     // Kamera
-    var cd = S && S.ph === PH.CARRY ? 7 : 5.5, h = 1.6 + look.pitch * 4;
-    var fx = Math.sin(look.yaw) * Math.cos(look.pitch), fz = Math.cos(look.yaw) * Math.cos(look.pitch);
+    var cd = S && S.ph === PH.CARRY ? 8 : 6.5, h = Math.max(1.2, 2.7 + Math.sin(look.pitch) * cd * .7);
+    var fx = Math.sin(look.yaw), fz = Math.cos(look.yaw);
     function rayD(dist, hx) { for (var ci = 1; ci <= 24; ci++) { var tt = ci / 24 * dist, px = pl.x + fx * tt, pz = pl.z + fz * tt, py = 1.4 + (hx - 1.4) * tt / dist;
       for (var oi = 0; oi < CAMOB.length; oi++) { var o = CAMOB[oi]; if (o.off) continue; if (py < o.h + .3 && py > (o.y0 || -1) && Math.abs(px - o.x) < o.hw + .25 && Math.abs(pz - o.z) < o.hd + .25) return Math.max(1.1, tt - .35); } } return dist; }
     var CANDS = [[cd, h], [cd, h + 1.5], [cd, h + 3], [cd, h + 4.5], [4.2, h + 5], [3.4, h + 6.5], [2.8, h + 8]], dd = 0, slope = (h - 1.4) / cd;
     for (var cj = 0; cj < CANDS.length; cj++) { var r0 = rayD(CANDS[cj][0], CANDS[cj][1]); if (cj === 0) { dd = r0; } if (r0 >= Math.min(2.6, CANDS[cj][0] - .01)) { dd = r0; slope = (CANDS[cj][1] - 1.4) / CANDS[cj][0]; break; } }
     camSlope += (slope - camSlope) * (1 - Math.exp(-dt * 4));
     camD += (dd - camD) * (1 - Math.exp(-dt * (dd < camD ? 10 : 2.5))); var hh = 1.4 + camSlope * camD;
-    var kp = 1 - Math.exp(-dt * 9); camP.x += (pl.x + fx * camD - camP.x) * kp; camP.y += (hh - camP.y) * kp; camP.z += (pl.z + fz * camD - camP.z) * kp;
+    var kp = 1 - Math.exp(-dt * 30); camP.x += (pl.x + fx * camD - camP.x) * kp; camP.y += (hh - camP.y) * kp; camP.z += (pl.z + fz * camD - camP.z) * kp;
     camL.x += (pl.x - camL.x) * kp; camL.z += (pl.z - camL.z) * kp;
     if (S && S.night && S.lamp) { var hx = Math.sin(pl.yaw), hz = Math.cos(pl.yaw), hy = S.kn ? 1.5 : 1.95, cN = activeCas(), tx, ty, tz;
       if (cN && near(pl, { x: cN.position.x, z: cN.position.z }, 3)) { tx = cN.position.x; ty = .25; tz = cN.position.z; } else { tx = pl.x - hx * 7; ty = .5; tz = pl.z - hz * 7; }
@@ -843,7 +865,7 @@ html.touch #joy{display:block}
     if (growing) { growing.t = Math.min(1, growing.t + dt / .7); var ge = 1 + 1.7 * Math.pow(growing.t - 1, 3) + .7 * Math.pow(growing.t - 1, 2); growing.g.scale.set(.6 + .4 * growing.t, Math.max(.05, ge), .6 + .4 * growing.t); if (growing.t >= 1) { growing.g.scale.set(1, 1, 1); growing = null; } }
     if (CINE) { CINE.t += dt; var cq = CINE.f(Math.min(1, CINE.t / CINE.dur)); cam.position.set(cq[0], cq[1], cq[2]); cam.lookAt(cq[3], cq[4], cq[5]); if (CINE.t >= CINE.dur) { var ce = CINE.end; CINE = null; if (ce) ce(); } }
     else if (S && S.ph === PH.INTRO) { var it = Math.min(1, S.introT / 6), ez = 1 - Math.pow(1 - it, 3), vz = 84 - (84 - PK.z) * ez; VAN.g.position.z = vz; camP.x = -8 + Math.sin(S.introT * .15) * 2; camP.y = 3.4; camP.z = 20; camL.x = PK.x; camL.z = vz; cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(PK.x, 1.3, vz); }
-    else { cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, 1.2, camL.z); } sun.position.set(pl.x - 30, 50, pl.z + 20); sun.target.position.set(pl.x, 0, pl.z);
+    else { cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, 1.5, camL.z); } sun.position.set(pl.x - 30, 50, pl.z + 20); sun.target.position.set(pl.x, 0, pl.z);
     navDraw();
     R.render(scene, cam);
   }
@@ -855,25 +877,28 @@ html.touch #joy{display:block}
       if (S.err === 1 && !S.pause) { S.errT -= dt; if (S.errT <= 0) { talk(AVS[mateId].name, "So, ich hab es etwas gelockert …", 2500); S.err = 2; setTimeout(errLoosen, 2400); } }
       S.yell += dt; if (S.ph === PH.NIGHT && S.yell > 24 && !(S.err > 0 && S.err < 5)) { S.yell = 0; talk(instr(), ["Wer ist noch nicht versorgt? Weiter!", "Schneller! Nicht trödeln!", "Denk an deine Handschuhe und an Licht!"][Math.floor(Math.random() * 3)], 3500); } }
     S.t += dt; $("clock").textContent = fmt(S.t);
-    var mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
+    var trn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); if (trn) { look.yaw += trn * 2.4 * dt; lastDragT = performance.now(); }
+    var mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
     var L = Math.hypot(mx, mz); if (L > 1) { mx /= L; mz /= L; L = 1; }
-    var speed = S.ph === PH.DRAG ? 1.7 : (S.ph === PH.CARRY ? 2.6 : (S.carry ? 3.0 : ((runHold || keys.ShiftLeft) ? 6.2 : 3.6)));
+    var speed = S.ph === PH.DRAG ? 1.7 : (S.ph === PH.CARRY ? 2.6 : (S.carry ? 4.8 : ((runHold || keys.ShiftLeft || keys.ShiftRight) ? 9.5 : 5.6)));
     if (S.ph === PH.TQ) L = 0;
     var inRub = pl.x > RUB.x0 && pl.x < RUB.x1 && pl.z > RUB.z0 && pl.z < RUB.z1; if (inRub) speed *= .65;
-    var sp = 0;
+    /* Gehen wie in allen Missionen: sanft anfahren, Drehung 16 rad/s, Kamera folgt beim Vorwärtsgehen */
+    var sp = 0, kv = Math.min(1, dt * 14), cy = Math.cos(look.yaw), sy = Math.sin(look.yaw), twx = L > .05 ? mx * cy + mz * sy : 0, twz = L > .05 ? -mx * sy + mz * cy : 0;
+    if (S.ph === PH.TQ) { pl.vx = pl.vz = 0; } else { pl.vx = (pl.vx || 0) + (twx - (pl.vx || 0)) * kv; pl.vz = (pl.vz || 0) + (twz - (pl.vz || 0)) * kv; }
+    if (Math.hypot(pl.vx, pl.vz) > .01) { var oldX = pl.x, oldZ = pl.z; pl.x += pl.vx * speed * dt; pl.z += pl.vz * speed * dt; collide(pl, .45); sp = Math.hypot(pl.x - oldX, pl.z - oldZ) / dt; }
+    if (L > .05 && -mz > .2 && performance.now() - lastDragT > 1500 && S.ph !== PH.DRAG) look.yaw += angDiff(look.yaw, pl.yaw) * Math.min(1, dt * 1.4);
     if (L > .05) {
-      var cy = Math.cos(look.yaw), sy = Math.sin(look.yaw), wx = mx * cy + mz * sy, wz = -mx * sy + mz * cy;
-      var oldX = pl.x, oldZ = pl.z; pl.x += wx * speed * dt; pl.z += wz * speed * dt; collide(pl, .45);
-      sp = Math.hypot(pl.x - oldX, pl.z - oldZ) / dt;
+      var wx = twx, wz = twz;
       var want = Math.atan2(-wx, -wz); if (S.ph === PH.DRAG) want += Math.PI;
-      var turn = angDiff(pl.yaw, want), maxT = (S.ph === PH.CARRY ? 2.2 : 10) * dt; var dy = clamp(turn, -maxT, maxT); pl.yaw += dy;
+      var turn = angDiff(pl.yaw, want), maxT = (S.ph === PH.CARRY ? 2.2 : 16) * dt; var dy = Math.abs(turn) <= .05 && S.ph !== PH.CARRY ? turn : clamp(turn, -maxT, maxT); pl.yaw += dy;
       if (S.ph === PH.CARRY) { var rate = Math.abs(dy) / dt; S.tiltCd -= dt; if ((rate > 1.9 && sp > 2.2) || (inRub && sp > 2.4)) { S.tiltW = (S.tiltW || 0) + dt; if (S.tiltW > .45 && S.tiltCd <= 0) { S.tilt++; S.tiltCd = 2.5; S.tiltW = 0; blip(220, .3); talk(AVS[mateId].name, "Vorsicht, die Trage kippt! Langsamer um die Ecke.", 3500); str.rotation.z = .35; } } else S.tiltW = Math.max(0, (S.tiltW || 0) - dt); }
     }
     str.rotation.z *= .9;
     player.position.set(pl.x, 0, pl.z); player.rotation.y = pl.yaw;
     if (S.kn && (sp > .1 || !groundCas())) kneelAt(false);
     if (!S.kn) { var acn = groundCas(); if (acn && sp < .05 && L <= .05 && near(pl, { x: acn.position.x, z: acn.position.z }, 1.9) && S.ph !== PH.TQ) kneelAt(true); }
-    if (S.ph !== PH.TQ && !S.kn) walkAnim(player, sp, dt); if (S.carry && player.userData.ar) player.userData.ar[0].rotation.x = player.userData.ar[1].rotation.x = 1.1;
+    if (S.ph !== PH.TQ && !S.kn) walkAnimP(player, sp, dt); if (S.carry && player.userData.ar) player.userData.ar[0].rotation.x = player.userData.ar[1].rotation.x = 1.1;
     // Gefahrenbereich
     var dz = inDZ(pl) && !S.cover; if (dz) S.danger += dt; $("danger").style.display = dz ? "block" : "none"; $("dangerBar").style.width = Math.min(100, S.danger / 30 * 100) + "%";
     if (dz && S.danger > 18 && !S.warned.d) { S.warned.d = true; talk(instr(), "Ihr seid schon lange im Gefahrenbereich. Schneller raus!", 4000); }

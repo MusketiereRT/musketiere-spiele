@@ -451,7 +451,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
   var scene = new T.Scene();
   scene.background = new T.Color(0x9cc3ea); scene.fog = new T.Fog(0xcfdcec, 200, 1000);
-  var camera = new T.PerspectiveCamera(66, 1, .8, 2300);
+  var camera = new T.PerspectiveCamera(68, 1, .8, 2300);
   var hemi = new T.HemisphereLight(0xdbe9ff, 0x9a8a68, .95); scene.add(hemi);
   var sun = new T.DirectionalLight(0xfff0d2, 1.6); sun.position.set(70, 90, 50); sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096); var sc = sun.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 10; sc.far = 260; sun.shadow.bias = -.002; sun.shadow.normalBias = .2;
@@ -857,6 +857,9 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     function joint(p, r, col, y) { var d = new T.Mesh(new T.CircleGeometry(r, 16), new T.MeshLambertMaterial({ color: col, polygonOffset: true, polygonOffsetFactor: y > .08 ? -6 : -2, polygonOffsetUnits: y > .08 ? -6 : -2 })); d.rotation.x = -Math.PI / 2; d.receiveShadow = true; d.position.set(p[0], y, p[1]); scene.add(d); }
     ROADS.forEach(function (rd) { var rw = rd.w || 7; for (var i = 0; i < rd.length - 1; i++) { ribbon(rd[i], rd[i + 1], rw + 3.5, 0xa39776, .06); ribbon(rd[i], rd[i + 1], rw, 0x4a4742, .1); } rd.forEach(function (p) { joint(p, (rw + 3.5) / 2, 0xa39776, .06); joint(p, rw / 2, 0x4a4742, .1); }); });
   })();
+  /* Reifen stehen auf dem Belag statt darin: Asphalt liegt auf .1, Randstreifen auf .06, Parkfeld auf .15 */
+  var VANJ = 0;
+  function vanLift() { for (var i = 0; i < PSPOTS.length; i++) if (Math.abs(VAN.x - PSPOTS[i].x) < 3.3 && Math.abs(VAN.z - PSPOTS[i].z) < 5.6) return .15; var d = roadDist(VAN.x, VAN.z); return d < 3.6 ? .1 : d < 5.3 ? .06 : 0; }
   function parkField(cx, cz) {
     var c = document.createElement("canvas"); c.width = 128; c.height = 220; var x = c.getContext("2d");
     x.fillStyle = "#5d5a53"; x.fillRect(0, 0, 128, 220); x.strokeStyle = "#f4f1e6"; x.lineWidth = 6; x.strokeRect(5, 5, 118, 210);
@@ -1519,10 +1522,10 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   }
 
   /* ---------- Zustand ---------- */
-  var S = null, keys = {}, look = { yaw: 2.3, pitch: .32 }, joy = { x: 0, y: 0 }, builtObjs = [], panel = null, shake = 0;
+  var S = null, keys = {}, look = { yaw: 2.3, pitch: .25 }, joy = { x: 0, y: 0 }, builtObjs = [], panel = null, shake = 0;
   function newState() { PRICE.pipes = 350; NAMEOF.pipes = "Rohre und Anschlüsse"; return { run: false, over: false, time: 0, stage: 0, mistakes: 0, bumps: 0, risk: 85, riskShow: 85, budget: 0, camp: null, campT: 0, mailShown: false, mailReady: false, can: null, disc: 0, gift: { toilet: 0, cash: 0 }, bag: { toilet: 0, hand: 0, ro: 0, pre: 0, pipes: 0 }, inVeh: false, cargo: 100, queue: [], qi: 0, placed: { toilets: [], hand: [], pipe: false, pre: false, ro: false }, mute: false, talked: 0, shopsVisited: {}, q1: false, q2: false, flat: false, flatDone: false, helper: null, cpDone: false, cpTalk: false, fetched: false, offTalk: 0, spentTotal: 0, parkEv: {}, parkBonus: 0, pendPark: null, pendRock: null, rep: null, q3: false, q4: false, trust: 50, trustSet: false, fuel: 100, minFuel: 100, dayStart: 0, nights: 0, dawnT: 999, restObj: false, nightScene: null, nightAsked: false, goatTip: false, hornT: 0, nightLog: [], drone: null, lagebild: null, bonusPending: 0, plan: null }; }
   function reset() {
-    S = newState(); clearSpotMk(); if (typeof CF !== "undefined" && CF) hideFinale(); try { $("stage").classList.remove("over"); } catch (e) { } ATT.wait = 0; pl.x = -258; pl.z = 561.5; pl.yaw = 0; look.yaw = 0; look.pitch = .32; VAN.x = BASE_PARK.x; VAN.z = BASE_PARK.z; VAN.yaw = 0; VAN.speed = 0; player.visible = true;
+    S = newState(); clearSpotMk(); if (typeof CF !== "undefined" && CF) hideFinale(); try { $("stage").classList.remove("over"); } catch (e) { } ATT.wait = 0; pl.x = -258; pl.z = 561.5; pl.yaw = 0; look.yaw = 0; look.pitch = .25; VAN.x = BASE_PARK.x; VAN.z = BASE_PARK.z; VAN.yaw = 0; VAN.speed = 0; player.visible = true;
     SPOTS.forEach(function (s) { s.done = false; s.ring.visible = false; s.mk.visible = true; });
     PARTNERS.forEach(function (p) { p.done = false; p.ring.visible = false; }); SHOPS.forEach(function (s) { s.ring.visible = false; });
     tableRing.visible = false; siteRings.forEach(function (r) { r.visible = false; }); ghost.visible = false;
@@ -1532,7 +1535,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     DOOMED.forEach(function (D) { D.chunks.forEach(function (c) { if (c.inWorld) { scene.remove(c.m); D.g.add(c.m); c.inWorld = false; } }); D.heaps = false; resetDoomed(D); }); SHOUSES.forEach(function (H) { H.state = 0; H.t = 0; H.top.visible = true; H.top.rotation.z = 0; H.top.position.y = 2.4; });
     cpFig.forEach(function (f) { f.position.set(f.userData.home.x, 0, f.userData.home.z); f.rotation.y = f.userData.home.ry; }); TIM.length = 0; repG.visible = false; repFig.visible = false;
     CPOB.off = true; cpArm.rotation.z = Math.PI / 2 * .95; CP.state = 0;
-    hideDrone(); clearCarry(); wreckMk.visible = false; ATT.ph = "idle"; attFig.position.set(ATT.hx, 0, ATT.hz); hose.visible = false; nozzle.visible = false; canG.visible = false; canFig.visible = false; jerry.visible = false; vanG.visible = true; helperG.visible = false; helperFig.visible = false; jack.visible = false; carryG.visible = false; setBed({}); vanW.forEach(function (w) { w.scale.y = 1; w.position.y = .55; });
+    hideDrone(); clearCarry(); wreckMk.visible = false; ATT.ph = "idle"; attFig.position.set(ATT.hx, 0, ATT.hz); hose.visible = false; nozzle.visible = false; canG.visible = false; canFig.visible = false; jerry.visible = false; vanG.visible = true; helperG.visible = false; helperFig.visible = false; jack.visible = false; carryG.visible = false; setBed({}); vanW.forEach(function (w) { w.scale.y = 1; w.position.y = .55; }); VANJ = 0;
     CAMD = null; SPARES.forEach(function (s) { s.mk.visible = false; s.taken = false; s.tb.visible = true; }); applyDay(0); closePanel(); $("end").hidden = true; $("talk").hidden = true;
   }
   var CAMD = null, CAMT = 0, talkT = null;
@@ -1578,7 +1581,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   });
   window.addEventListener("pointermove", function (e) {
     if (e.pointerId === joyId && jc) { var dx = e.clientX - jc.x, dy = e.clientY - jc.y, m = Math.min(50, Math.hypot(dx, dy)), a = Math.atan2(dy, dx); joy.x = Math.cos(a) * m / 50; joy.y = -Math.sin(a) * m / 50; $("joy").firstElementChild.style.transform = "translate(" + (Math.cos(a) * m) + "px," + (Math.sin(a) * m) + "px)"; }
-    else if (drag && e.pointerId === drag.id) { look.yaw -= (e.clientX - drag.x) * .006; look.pitch = clamp(look.pitch + (e.clientY - drag.y) * .004, .08, .75); drag.x = e.clientX; drag.y = e.clientY; lastDrag = performance.now(); }
+    else if (drag && e.pointerId === drag.id) { look.yaw -= (e.clientX - drag.x) * .005; look.pitch = clamp(look.pitch + (e.clientY - drag.y) * .004, -.5, 1); drag.x = e.clientX; drag.y = e.clientY; lastDrag = performance.now(); }
   });
   var lastDrag = 0, runHold = false; $("bHorn").addEventListener("click", function () { honk(); });
   (function () { var b = $("bRun"); function on(e) { runHold = true; if (e.preventDefault) e.preventDefault(); } function off() { runHold = false; } b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); })();
@@ -1901,8 +1904,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       return;
     }
     if (h.ph === "work") { if (!h.pm && AV.tire !== 1) { h.pm = 1; talk(AV.name + (AV.tire > 1 ? "-Bonus" : ""), AV.tire > 1 ? "Andy packt selbst mit an: Der Radwechsel geht schneller." : "Markus ist kein Mechaniker: Der Radwechsel dauert länger.", 4000); } if (!h.wk) { h.wk = { rt: 0, lc: -1, lr: -1 }; tireCarry(false); helperFig.remove(helpTire); scene.add(helpTire); var fx0 = -Math.sin(VAN.yaw), fz0 = -Math.cos(VAN.yaw); helpTire.position.set(h.wx + fx0 * 1.1, .13, h.wz + fz0 * 1.1); helpTire.rotation.set(0, 0, 0); helperFig.position.set(h.wx, 0, h.wz); helperFig.rotation.y = Math.atan2(-(h.whx - h.wx), -(h.whz - h.wz)); }
-      vanG.position.y = Math.min(.14, h.t * .2); workTools(h.wk, helperFig); workAnim(h.wk, dt, helperFig);
-      if (h.t > 6 / AV.tire) { workTools(null, helperFig); helpTire.visible = false; helperFig.scale.y = 1; vanG.position.y = 0; vanW[1].scale.y = 1; vanW[1].position.y = .55; S.flat = false; h.ph = "leave"; h.t = 0; beep(700, .3); if (h.kind === "local") { h.ph = "thanks"; thanksLocal(); } else talk("Mechaniker", "Fertig, der Reifen ist gewechselt. Fahrt vorsichtig, hier liegt überall Stahl.", 6000); } return; }
+      VANJ = Math.min(.14, h.t * .2); workTools(h.wk, helperFig); workAnim(h.wk, dt, helperFig);
+      if (h.t > 6 / AV.tire) { workTools(null, helperFig); helpTire.visible = false; helperFig.scale.y = 1; VANJ = 0; vanW[1].scale.y = 1; vanW[1].position.y = .55; S.flat = false; h.ph = "leave"; h.t = 0; beep(700, .3); if (h.kind === "local") { h.ph = "thanks"; thanksLocal(); } else talk("Mechaniker", "Fertig, der Reifen ist gewechselt. Fahrt vorsichtig, hier liegt überall Stahl.", 6000); } return; }
     if (h.ph === "thanks") return;
     if (h.ph === "leave") {
       var tx2 = h.kind === "radio" ? helperG.position.x : h.sx, tz2 = h.kind === "radio" ? helperG.position.z : h.sz, dx2 = tx2 - helperFig.position.x, dz2 = tz2 - helperFig.position.z, d2 = Math.hypot(dx2, dz2);
@@ -2297,7 +2300,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       if (dayf() > .8 && !S.dark1) { S.dark1 = true; talk("Funk · Basis", "Die Sonne steht schon tief. Beeilt euch, ihr müsst vor der Dunkelheit zurück an der Basis sein.", 8000); }
     }
     if (active) {
-      var turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); if (turn) { look.yaw += turn * 2.2 * dt; lastDrag = now; }
+      var turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); if (turn) { look.yaw += turn * 2.4 * dt; lastDrag = now; }
       var ix = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, iy = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y; ix = clamp(ix, -1, 1); iy = clamp(iy, -1, 1);
       if (S.drone && S.drone.on) { updateDrone(dt, ix, iy); }
       else if (S.inVeh) {
@@ -2318,15 +2321,17 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
         [helperG, repG, canG].forEach(function (g) { if (!g.visible) return; var gx = -Math.sin(g.rotation.y), gz = -Math.cos(g.rotation.y); [2.2, 0, -2.2].forEach(function (go) { [1.7, 0, -1.5].forEach(function (vo) { var ax = VAN.x + fwx0 * vo, az = VAN.z + fwz0 * vo, ex = ax - (g.position.x + gx * go), ez = az - (g.position.z + gz * go), ed = Math.hypot(ex, ez); if (ed < 3.2) { var en = ed || 1; VAN.x += ex / en * (3.2 - ed); VAN.z += ez / en * (3.2 - ed); VAN.speed *= .5; } }); }); });
         var ppl = allPeople(); ppl.forEach(function (pf) { if (!pf.visible || (pf.parent && !pf.parent.visible)) return; [1.8, 0, -1.6].forEach(function (off) { var qx = VAN.x + fwx0 * off, qz = VAN.z + fwz0 * off, ddx = qx - pf.position.x, ddz = qz - pf.position.z, dd = Math.hypot(ddx, ddz); if (dd < 2.1) { var nn = dd || 1; if (Math.abs(VAN.speed) > .3 && !S.fueling) { VAN.x += ddx / nn * (2.1 - dd); VAN.z += ddz / nn * (2.1 - dd); } if (Math.abs(VAN.speed) > 2 && now - (S.lastPpl || 0) > 3000) { S.lastPpl = now; S.mistakes++; talk("Vorsicht", "Menschen auf der Straße! Niemals auf Personen zufahren. Langsam und mit Abstand.", 5000); beep(160, .25, "sawtooth"); } VAN.speed *= .2; } }); });
         TENTS.forEach(function (t) { var dx = VAN.x - t.x, dz = VAN.z - t.z; if (Math.abs(dx) < 5.2 && Math.abs(dz) < 6) { if (5.2 - Math.abs(dx) < 6 - Math.abs(dz)) VAN.x = t.x + Math.sign(dx || 1) * 5.2; else VAN.z = t.z + Math.sign(dz || 1) * 6; VAN.speed *= .5; } });
-        VAN.x = clamp(VAN.x, -900, 900); VAN.z = clamp(VAN.z, -900, 900); pl.x = VAN.x; pl.z = VAN.z; pl.mv = 0;
-        if (now - lastDrag > 1200 && Math.abs(VAN.speed) > 1) look.yaw += angDiff(look.yaw, VAN.yaw) * clamp(dt * 2.5, 0, 1);
+        VAN.x = clamp(VAN.x, -900, 900); VAN.z = clamp(VAN.z, -900, 900); pl.x = VAN.x; pl.z = VAN.z; pl.mv = 0; pl.vx = pl.vz = 0;
+        if (VAN.lt && now - VAN.lt < 1500) look.yaw += angDiff(VAN.ly, VAN.yaw); VAN.ly = VAN.yaw; VAN.lt = now; if (now - lastDrag > 1200) look.yaw += angDiff(look.yaw, VAN.yaw) * clamp(dt * 3, 0, 1);
       } else {
         var f = { x: -Math.sin(look.yaw), z: -Math.cos(look.yaw) }, r = { x: Math.cos(look.yaw), z: -Math.sin(look.yaw) };
         var wxv = f.x * iy + r.x * ix, wzv = f.z * iy + r.z * ix, wl = Math.hypot(wxv, wzv); if (wl > 1) { wxv /= wl; wzv /= wl; wl = 1; }
-        var tk0 = S.stage === ST.BUILD && S.fetched ? curTask() : null, carry = (tk0 === "toilet" || tk0 === "hand") ? .6 : (tk0 ? .8 : 1), sp = (keys.ShiftLeft || keys.ShiftRight || runHold ? 11 : 5.8) * carry * AV.walk;
+        var tk0 = S.stage === ST.BUILD && S.fetched ? curTask() : null, carry = (tk0 === "toilet" || tk0 === "hand") ? .6 : (tk0 ? .8 : 1), sp = (keys.ShiftLeft || keys.ShiftRight || runHold ? 9.5 : 5.6) * carry * AV.walk;
         if (repairing()) { var RPx = S.dmg, kk = clamp(dt * 6, 0, 1); wxv = 0; wzv = 0; wl = 0; pl.x += (RPx.wx - pl.x) * kk; pl.z += (RPx.wz - pl.z) * kk; pl.yaw += angDiff(pl.yaw, Math.atan2(-(RPx.fx - pl.x), -(RPx.fz - pl.z))) * kk; }
-        pl.x += wxv * sp * dt; pl.z += wzv * sp * dt; pl.mv = wl;
-        if (wl > .1) pl.yaw += angDiff(pl.yaw, Math.atan2(-wxv, -wzv)) * clamp(dt * 12, 0, 1);
+        var kv = clamp(dt * 14, 0, 1); pl.vx = lerp(pl.vx || 0, wxv, kv); pl.vz = lerp(pl.vz || 0, wzv, kv); var vl = Math.hypot(pl.vx, pl.vz);
+        pl.x += pl.vx * sp * dt; pl.z += pl.vz * sp * dt; pl.mv = vl * sp / 5.6;
+        if (wl > .15) { var dyw = angDiff(pl.yaw, Math.atan2(-wxv, -wzv)); pl.yaw += Math.abs(dyw) > .05 ? clamp(dyw, -16 * dt, 16 * dt) : dyw; }
+        if (iy > .2 && now - lastDrag > 1500) look.yaw += angDiff(look.yaw, pl.yaw) * clamp(dt * 1.4, 0, 1);
         TENTS.forEach(function (t) { var dx = pl.x - t.x, dz = pl.z - t.z, ax = Math.abs(dx), az = Math.abs(dz); if (ax < 3.1 && az < 3.9) { if (3.1 - ax < 3.9 - az) pl.x = t.x + Math.sign(dx || 1) * 3.1; else pl.z = t.z + Math.sign(dz || 1) * 3.9; } });
         EXIST.concat(S.placed.toilets).forEach(function (t) { var d = Math.hypot(pl.x - t.x, pl.z - t.z); if (d < 1.6) { pl.x = t.x + (pl.x - t.x) / (d || 1) * 1.6; pl.z = t.z + (pl.z - t.z) / (d || 1) * 1.6; } });
         var q2 = pushOut(pl.x, pl.z, .6); pl.x = q2.x; pl.z = q2.z;
@@ -2337,16 +2342,16 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       }
       if (S.stage === ST.SHOP) SHOPS.forEach(function (s) { s.ring.visible = true; }); else SHOPS.forEach(function (s) { s.ring.visible = false; });
     }
-    var ud = player.userData; ud.ph += dt * 10 * pl.mv; var sw = Math.sin(ud.ph) * .7 * pl.mv;
+    var ud = player.userData; ud.ph += dt * 10 * pl.mv; var sw = Math.sin(ud.ph) * .85 * Math.min(1, pl.mv); player.children[0].position.y = Math.abs(Math.sin(ud.ph)) * .05 * Math.min(1, pl.mv);
     var ctk0 = S && S.stage === ST.BUILD && !panel && S.fetched ? curTask() : null, cpose = !!(S && ((S.wreck && S.wreck.carry) || (ctk0 && ctk0 !== "quiz")));
     ud.lg[0].rotation.x = sw; ud.lg[1].rotation.x = -sw;
-    if (cpose) { ud.ar[0].rotation.x = ud.ar[1].rotation.x = 1.35; ud.ar[0].rotation.z = .16; ud.ar[1].rotation.z = -.16; } else { ud.ar[0].rotation.x = -sw * .8; ud.ar[1].rotation.x = sw * .8; ud.ar[0].rotation.z = ud.ar[1].rotation.z = 0; }
+    if (cpose) { ud.ar[0].rotation.x = ud.ar[1].rotation.x = 1.35; ud.ar[0].rotation.z = .16; ud.ar[1].rotation.z = -.16; } else { ud.ar[0].rotation.x = -sw * .9; ud.ar[1].rotation.x = sw * .9; ud.ar[0].rotation.z = ud.ar[1].rotation.z = 0; }
     var RDw = repairing() && !S.inVeh ? S.dmg : null; workTools(RDw); if (RDw) workAnim(RDw, S.run && !S.over && !panel ? dt : 0);
     if (S && S.run && !S.over && !panel && S.wreck && !S.wreck.done && !S.inVeh) { S.wAcd = (S.wAcd || 0) - dt; if (S.wAcd <= 0) { if (!W_carrying() && !HTW.length && nearPile() && vanG.visible && !S.rep && !S.repWait) { S.wAcd = .8; wreckAction(); } } }
     /* Absetzen am Zielort automatisch, wie in Nepal: Vorfilter und Anlage am Tank, Toilette und Handwaschstelle auf der Markierung */
     if (S && S.run && !S.over && !panel && !S.inVeh && !HTW.length && S.stage === ST.BUILD && S.fetched && BCAR) { var at0 = curTask(); if (at0 === "pre" || at0 === "ro") { var tp0 = taskPos(); if (tp0 && Math.hypot(pl.x - tp0.x, pl.z - tp0.z) < 2.8) doTask(); } else if ((at0 === "toilet" || at0 === "hand") && S.plan && S.plan.done && (spotNear(at0, pl, 1.6) || spotNear(at0, ghostPos(), 1.2))) doTask(); }
     player.position.set(pl.x, .16, pl.z); player.rotation.y = pl.yaw;
-    vanG.position.x = VAN.x; vanG.position.z = VAN.z; vanG.rotation.y = VAN.yaw;
+    vanG.position.x = VAN.x; vanG.position.z = VAN.z; vanG.rotation.y = VAN.yaw; vanG.position.y += (vanLift() + VANJ - vanG.position.y) * .3;
     NPCS.forEach(function (n) { n.ph += dt; n.g.userData.ar[1].rotation.x = Math.sin(n.ph * 1.4) * .12; }); campLife(dt, now);
     GOATS.forEach(function (G) {
       var tt = now * .0004 + G.ph, tgt = G.bz + Math.sin(tt) * .6, sp = 1.2; if (G.flee > 0) { G.flee -= dt; tgt = 430 + G.fs * (G.k % 2 ? 6.1 : 4.5); sp = 5.5; }
@@ -2374,11 +2379,12 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     if (tj === "toilet" || tj === "hand") { var g2 = ghostPos(), sp2 = S.plan && S.plan.done ? spotNear(tj, g2, 6) : null, v2; if (S.plan && S.plan.done) { v2 = { ok: !!sp2 }; if (sp2) g2 = { x: sp2.x, z: sp2.z }; } else v2 = tj === "toilet" ? validToilet(g2.x, g2.z, S.placed.toilets) : validHandwash(g2.x, g2.z, S.placed.toilets, S.placed.hand); ghost.visible = true; ghost.position.set(g2.x, .1, g2.z); ghost.scale.set(tj === "toilet" ? 1 : .6, tj === "toilet" ? 1 : .6, 1); ghost.material.color.setHex(v2.ok ? 0x40c070 : 0xd0443a); } else ghost.visible = false;
     updateSpotMk();
     // Kamera, mit Heranziehen in engen Gassen
-    shake = Math.max(0, shake - dt * 1.4); if (S && S.drone && S.drone.on) { camera.position.set(S.drone.x, 84, S.drone.z + 32); camera.lookAt(S.drone.x, 0, S.drone.z - 2); } else { var cd = S && S.inVeh ? 11 : 7.5, cp = look.pitch, cx, cz, cy, tries = 0;
-    do { cx = pl.x + Math.sin(look.yaw) * cd * Math.cos(cp); cz = pl.z + Math.cos(look.yaw) * cd * Math.cos(cp); if (!blocked(cx, cz) && !blocked(pl.x + (cx - pl.x) * .55, pl.z + (cz - pl.z) * .55)) break; cd *= .9; } while (cd > 3.2 && tries++ < 18);
-    if (CAMD == null) { CAMD = cd; CAMT = 0; } if (cd < CAMD) { CAMD = Math.max(cd, CAMD - 40 * dt); CAMT = 0; } else if (cd > CAMD) { CAMT += dt; if (CAMT > .5) CAMD = Math.min(cd, CAMD + 4 * dt); } else CAMT = 0; cd = CAMD; cx = pl.x + Math.sin(look.yaw) * cd * Math.cos(cp); cz = pl.z + Math.cos(look.yaw) * cd * Math.cos(cp);
-    cy = (S && S.inVeh ? 2.2 : 1.6) + Math.sin(cp) * cd;
-    camera.position.set(cx + (Math.random() - .5) * shake * 1.4, cy + (Math.random() - .5) * shake * 1.4, cz + (Math.random() - .5) * shake * 1.4); camera.lookAt(pl.x, S && S.inVeh ? 1.6 : 1.5, pl.z);
+    shake = Math.max(0, shake - dt * 1.4); if (S && S.drone && S.drone.on) { camera.position.set(S.drone.x, 84, S.drone.z + 32); camera.lookAt(S.drone.x, 0, S.drone.z - 2); } else { if (!(S && S.inVeh)) VAN.lt = 0; var cd = S && S.inVeh ? 11 : 6.5, cp = look.pitch, cx, cz, cy, tries = 0;
+    do { cx = pl.x + Math.sin(look.yaw) * cd; cz = pl.z + Math.cos(look.yaw) * cd; if (!blocked(cx, cz) && !blocked(pl.x + (cx - pl.x) * .55, pl.z + (cz - pl.z) * .55)) break; cd *= .9; } while (cd > 3.2 && tries++ < 18);
+    if (CAMD == null) { CAMD = cd; CAMT = 0; } if (cd < CAMD) { CAMD = Math.max(cd, CAMD - 40 * dt); CAMT = 0; } else if (cd > CAMD) { CAMT += dt; if (CAMT > .5) CAMD = Math.min(cd, CAMD + 4 * dt); } else CAMT = 0; cd = CAMD; cx = pl.x + Math.sin(look.yaw) * cd; cz = pl.z + Math.cos(look.yaw) * cd;
+    var tyc = S && S.inVeh ? 2 : 1.5; cy = Math.max(1.2, tyc + 1.2 + Math.sin(cp) * cd * .7);
+    var fovW = S && S.inVeh ? 72 + Math.abs(VAN.speed) * .25 : 68; if (Math.abs(camera.fov - fovW) > .01) { camera.fov += (fovW - camera.fov) * clamp(dt * 6, 0, 1); camera.updateProjectionMatrix(); }
+    camera.position.set(cx + (Math.random() - .5) * shake * 1.4, cy + (Math.random() - .5) * shake * 1.4, cz + (Math.random() - .5) * shake * 1.4); camera.lookAt(pl.x, tyc, pl.z);
     if (S && S.nightScene) { var Nq = S.nightScene, kq = Math.min(1, Nq.t / 8), sd = Nq.kind === "house" ? 7 : 3; camera.position.set(Nq.px - Nq.fx * 9 + Nq.rx * (-4 + kq * 1.5), 3.4, Nq.pz - Nq.fz * 9 + Nq.rz * (-4 + kq * 1.5)); camera.lookAt(Nq.px + Nq.rx * sd, 1.4, Nq.pz + Nq.rz * sd); } }
     stepFinale(dt); if (S && S.finale) { var fa = S.finale.t * .3 + .6; camera.position.set(S.finale.x + Math.cos(fa) * 30, 10, S.finale.z + Math.sin(fa) * 30); camera.lookAt(S.finale.x, 2.5, S.finale.z); }
     updateSky(now, dt); audioTick(dt); if (S && S.hornT > 0) S.hornT -= dt; if (S && S.run && S.inVeh && !S.goatTip && goatsNear()) { S.goatTip = true; talk("Hinweis", "Ziegen auf der Straße: Mit H oder der Taste „Hupe“ hupen, dann weichen sie kurz aus. Mit E steigst du immer aus.", 7000); }

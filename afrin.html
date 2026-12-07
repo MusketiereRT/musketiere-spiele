@@ -434,7 +434,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
   var scene = new T.Scene();
   scene.background = new T.Color(0x9cc3ea); scene.fog = new T.Fog(0xcfdcec, 200, 1000);
-  var camera = new T.PerspectiveCamera(66, 1, .8, 2300);
+  var camera = new T.PerspectiveCamera(68, 1, .8, 2300);
   var hemi = new T.HemisphereLight(0xdbe9ff, 0x9a8a68, .95); scene.add(hemi);
   var sun = new T.DirectionalLight(0xfff0d2, 1.6); sun.position.set(70, 90, 50); sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096); var sc = sun.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 10; sc.far = 260; sun.shadow.bias = -.002; sun.shadow.normalBias = .2;
@@ -615,7 +615,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     }
     return dataTex(size, size, d, false);
   }
-  var S = null, keys = {}, look = { yaw: 0, pitch: .32 }, joy = { x: 0, y: 0 }, panel = null, shake = 0, PAUSED = false;
+  var S = null, keys = {}, look = { yaw: 0, pitch: .25 }, joy = { x: 0, y: 0 }, panel = null, shake = 0, PAUSED = false;
   var K = 0.58, T0 = 710, DEAD = 1020, GOOD = 1010;            // Spielminuten pro Sekunde, 11:50, 17:00, 16:50
   function hhmm(m) { m = Math.max(0, Math.round(m)); var h = Math.floor(m / 60) % 24, mm = m % 60; return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm; }
 
@@ -1062,7 +1062,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function reset() {
     S = newState(); chLast = 0; PKOB.off = false; BPOB.off = true; closePanel(); $("end").hidden = true; $("talk").hidden = true;
     pickG = realPick; pickW = realPickW; tractor.visible = herd.visible = false;
-    pl.x = 0; pl.z = 8; pl.yaw = 0; look.yaw = 0; look.pitch = .32; PK.x = PK0.x; PK.z = PK0.z; PK.yaw = PK0.yaw; PK.speed = 0; placeCar(pickG, PK.x, PK.z, PK.yaw);
+    pl.x = 0; pl.z = 8; pl.yaw = 0; look.yaw = 0; look.pitch = .25; PK.x = PK0.x; PK.z = PK0.z; PK.yaw = PK0.yaw; PK.speed = 0; placeCar(pickG, PK.x, PK.z, PK.yaw);
     betul.visible = pervin.visible = false; omar.visible = true; omar.position.set(OMAR.x, 0, OMAR.z); man1.visible = man2.visible = driver.visible = true;
     placeCar(suvG, SUVP.x, SUVP.z, 0); placeCar(truckG, TRKL.x, TRKL.z, 0); setTrob(true); TRAIL = []; pileG.visible = false; PILOB.off = true; roomG.visible = false; truckSeat.visible = omarSeat.visible = false; truckG.userData.tarp.visible = false; truckG.userData.pals.forEach(function (p) { p.visible = false; });
     if (gateArm) gateArm.rotation.z = 0; if (borderArm) borderArm.rotation.z = 0; stnArms.forEach(function (a) { a.rotation.z = 0; }); entArm.rotation.z = 0; ENTOB.off = false;
@@ -1162,7 +1162,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     S.inVeh = false; S.veh = ""; PK.speed = 0; player.visible = true; mate.visible = true; var f = dirOf(PK.yaw), r = { x: Math.cos(PK.yaw), z: -Math.sin(PK.yaw) };
     var q = pushOut(PK.x - r.x * 3.3 + f.x * 1.2, PK.z - r.z * 3.3 + f.z * 1.2, .6); pl.x = q.x; pl.z = q.z; mate.position.set(q.x - r.x * 1.2 - f.x * 1.5, 0, q.z - r.z * 1.2 - f.z * 1.5);
     if (S.stage <= 2) { betul.visible = pervin.visible = true; betul.position.set(q.x + r.x * 1.4 - f.x * 1.5, 0, q.z + r.z * 1.4 - f.z * 1.5); pervin.position.set(q.x - f.x * 3, 0, q.z - f.z * 3); }
-    pickG.position.set(PK.x, 0, PK.z); pickG.rotation.y = PK.yaw;
+    pickG.position.set(PK.x, offRoad(PK.x, PK.z) ? 0 : .05, PK.z); pickG.rotation.y = PK.yaw;
     if (S.stage === 2 && near(PK, BPARK, 12)) startBorder(); else if (pickG !== truckG) { var yy = Math.abs(Math.sin(PK.yaw)), cc = Math.abs(Math.cos(PK.yaw)); PKOB.x = PK.x; PKOB.z = PK.z; PKOB.hw = 1.3 * cc + 2.9 * yy; PKOB.hd = 1.3 * yy + 2.9 * cc; PKOB.off = false; }
     if (pickG === truckG) setTrob(true);
     if (S.stage === 8 && inBay()) { bayG.visible = false; startGive(); }
@@ -1497,7 +1497,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     var sp = helperSpec();
     HLP.forEach(function (h) { if (!sp || h.key !== sp.key) { if (h.m) h.m.visible = false; h.st = 0; } });
     if (!sp) return;
-    var spd = (runHold || keys.ShiftLeft || keys.ShiftRight) ? 8.4 : 5.2;
+    var spd = (runHold || keys.ShiftLeft || keys.ShiftRight) ? 9.5 : 5.6;
     if (sp.give) {
       var gf = mate; if (!gf || !gf.visible) return; var gh = hOf(gf); if (!gh) { gh = { f: gf, st: 0, key: sp.key, m: null, ct: "", w: 0, bags: 0 }; HLP.push(gh); } gh.key = sp.key;
       if (!gh.m || gh.ct !== "crate") { if (gh.m && gh.m.parent) gh.m.parent.remove(gh.m); gh.m = crateMesh(0); gh.m.position.set(0, 1.2, -.7); gf.add(gh.m); gh.m.visible = false; gh.ct = "crate"; gh.st = 0; gf.userData.carryMesh = gh.m; }
@@ -1763,7 +1763,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   });
   window.addEventListener("pointermove", function (e) {
     if (e.pointerId === joyId && jc) { var dx = e.clientX - jc.x, dy = e.clientY - jc.y, m = Math.min(50, Math.hypot(dx, dy)), a = Math.atan2(dy, dx); joy.x = Math.cos(a) * m / 50; joy.y = -Math.sin(a) * m / 50; $("joy").firstElementChild.style.transform = "translate(" + (Math.cos(a) * m) + "px," + (Math.sin(a) * m) + "px)"; }
-    else if (drag && e.pointerId === drag.id) { look.yaw -= (e.clientX - drag.x) * .006; look.pitch = clamp(look.pitch + (e.clientY - drag.y) * .004, .08, .75); drag.x = e.clientX; drag.y = e.clientY; lastDrag = performance.now(); }
+    else if (drag && e.pointerId === drag.id) { look.yaw -= (e.clientX - drag.x) * .005; look.pitch = clamp(look.pitch + (e.clientY - drag.y) * .004, -.5, 1); drag.x = e.clientX; drag.y = e.clientY; lastDrag = performance.now(); }
   });
   var lastDrag = 0, runHold = false; $("bHorn").addEventListener("click", function () { honk(); });
   (function () { var b = $("bRun"); function on(e) { if (e.preventDefault) e.preventDefault(); if (wsPress()) return; runHold = true; } function off() { runHold = false; } b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); })();
@@ -1870,7 +1870,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
         stnArms.forEach(function (a, i) { var tz = S.st[i] ? 1.35 : 0; a.rotation.z += (tz - a.rotation.z) * clamp(dt * 2, 0, 1); }); entArm.rotation.z += ((S.bBoarded ? 1.35 : 0) - entArm.rotation.z) * clamp(dt * 2, 0, 1);
         if (S.gateOpen > 0 && gateArm) { gateArm.rotation.z += (1.35 - gateArm.rotation.z) * clamp(dt * 2, 0, 1); borderArm.rotation.z += (1.35 - borderArm.rotation.z) * clamp(dt * 2, 0, 1); }
         if (S.freeze > 0) { S.freeze -= dt; if (S.freeze <= 0) { S.freeze = 0; S.st[S.stI] = true; sPick(); talk(STN[S.stI].n, "Erledigt.", 2500); checkBorder(); } }
-        var turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); if (turn) { look.yaw += turn * 2.2 * dt; lastDrag = now; }
+        var turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); if (turn) { look.yaw += turn * 2.4 * dt; lastDrag = now; }
         var ix = clamp((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, -1, 1), iy = clamp((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y, -1, 1);
         if (S.cv && (S.stage === 5 || S.stage === 10)) { cvUpdate(dt); }
         else if (S.inVeh && S.veh === "pick") {
@@ -1880,12 +1880,20 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
           PK.yaw += -ix * 1.6 * clamp(PK.speed / 6.5, -1, 1) * dt;
           var nx = PK.x - Math.sin(PK.yaw) * PK.speed * dt, nz = PK.z - Math.cos(PK.yaw) * PK.speed * dt, q = pushOut(nx, nz, 2.0);
           if (q.hit) { if (Math.abs(PK.speed) > 4) { shake = .4; beep(120, .2, "square", .08); S.mistakes++; } PK.speed *= .4; }
-          PK.x = q.x; PK.z = q.z; pickG.position.set(PK.x, 0, PK.z); pickG.rotation.y = PK.yaw; pickW.forEach(function (w) { w.rotation.x += PK.speed * dt / .5; });
-          if (now - lastDrag > 1200 && Math.abs(PK.speed) > 1) look.yaw += angDiff(look.yaw, PK.yaw) * clamp(dt * 2.5, 0, 1);
-          pl.x = PK.x; pl.z = PK.z;
+          PK.x = q.x; PK.z = q.z; pickG.position.set(PK.x, offRoad(PK.x, PK.z) ? 0 : .05, PK.z); pickG.rotation.y = PK.yaw; pickW.forEach(function (w) { w.rotation.x += PK.speed * dt / .5; });
+          if (PK.lt && now - PK.lt < 1500) look.yaw += angDiff(PK.ly, PK.yaw); PK.ly = PK.yaw; PK.lt = now; if (now - lastDrag > 1200) look.yaw += angDiff(look.yaw, PK.yaw) * clamp(dt * 3, 0, 1);
+          pl.x = PK.x; pl.z = PK.z; pl.vx = pl.vz = 0;
         } else if (!S.inVeh && S.freeze <= 0 && !S.auto && !S.fin) {
-          var sp2 = (runHold || keys.ShiftLeft || keys.ShiftRight) ? 8.4 : 5.2, fx = -Math.sin(look.yaw), fz = -Math.cos(look.yaw), rx = Math.cos(look.yaw), rz = -Math.sin(look.yaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, ml = Math.hypot(mx, mz);
-          if (ml > .08) { var k = Math.min(1, ml); mx = mx / ml * k; mz = mz / ml * k; var qx = pl.x + mx * sp2 * dt, qz = pl.z + mz * sp2 * dt, qq = pushOut(qx, qz, .6); pl.x = qq.x; pl.z = qq.z; pl.yaw = Math.atan2(-mx, -mz); var dd = pl.yaw - player.rotation.y; while (dd > Math.PI) dd -= 6.2832; while (dd < -Math.PI) dd += 6.2832; player.rotation.y += dd * clamp(dt * 12, 0, 1); walkAnim(player, now * (sp2 > 6 ? .014 : .009)); }
+          /* Gehen wie in allen Missionen: 5,6 / 9,5, sanft anfahren, Drehung 16 rad/s, Kamera folgt beim Vorwärtsgehen */
+          var sp2 = (runHold || keys.ShiftLeft || keys.ShiftRight) ? 9.5 : 5.6, fx = -Math.sin(look.yaw), fz = -Math.cos(look.yaw), rx = Math.cos(look.yaw), rz = -Math.sin(look.yaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, ml = Math.hypot(mx, mz);
+          if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
+          var kv = clamp(dt * 14, 0, 1); pl.vx = lerp(pl.vx || 0, mx, kv); pl.vz = lerp(pl.vz || 0, mz, kv); var vl = Math.hypot(pl.vx, pl.vz), pud = player.userData;
+          if (vl > .01) { var qq = pushOut(pl.x + pl.vx * sp2 * dt, pl.z + pl.vz * sp2 * dt, .6); pl.x = qq.x; pl.z = qq.z; }
+          if (ml > .15) { if (!isFinite(pl.yaw)) pl.yaw = player.rotation.y; var dd = angDiff(pl.yaw, Math.atan2(-mx, -mz)); pl.yaw += Math.abs(dd) > .05 ? clamp(dd, -16 * dt, 16 * dt) : dd; player.rotation.y = pl.yaw; }
+          if (iy > .2 && now - lastDrag > 1500) look.yaw += angDiff(look.yaw, pl.yaw) * clamp(dt * 1.4, 0, 1);
+          var pmv = vl * sp2 / 5.6; pud.ph2 = (pud.ph2 || 0) + dt * 10 * pmv; var swp = Math.sin(pud.ph2) * .85 * Math.min(1, pmv);
+          pud.lg[0].rotation.x = swp; pud.lg[1].rotation.x = -swp; player.children[0].position.y = Math.abs(Math.sin(pud.ph2)) * .05 * Math.min(1, pmv);
+          if (!pud.cr0) { pud.ar[0].rotation.x = -swp * .9; pud.ar[1].rotation.x = swp * .9; pud.ar[0].rotation.z = pud.ar[1].rotation.z = 0; }
         }
         // Begleiter
         if (!S.inVeh && !S.auto && !S.fin) [[mate, 1.5, 2.6], [betul, -1.5, 2.6], [pervin, 0, 4.6]].forEach(function (c) { var f = c[0]; if (!f || !f.visible || helpBusy(f)) return; if (f === pervin && S.stage > 2) return; if (f === betul && S.stage > 2) return; var hy = isFinite(pl.yaw) ? pl.yaw : player.rotation.y, fx = -Math.sin(hy), fz = -Math.cos(hy), tx = pl.x - fx * c[2] + Math.cos(hy) * c[1], tz = pl.z - fz * c[2] - Math.sin(hy) * c[1], dm = Math.hypot(tx - f.position.x, tz - f.position.z), ah = (f.position.x - pl.x) * fx + (f.position.z - pl.z) * fz; if (dm > 1) moveFigC(f, tx, tz, fsp(dm) * (ah > -.8 && dm < 4 ? .5 : 1), dt); else f.rotation.y += angDiff(f.rotation.y, player.rotation.y) * clamp(dt * 4, 0, 1); });
@@ -1932,14 +1940,15 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       camera.position.set(cx0 + (Math.random() - .5) * shake, cy0, cz0 + (Math.random() - .5) * shake); camera.lookAt(cx0 - Math.sin(look.yaw) * 30, cy0 + (.3 - look.pitch) * 16, cz0 - Math.cos(look.yaw) * 30);
       pl.x = C.x; pl.z = C.z;
     } else {
-      var inV = S && S.inVeh, cd = inV ? 11 : 7.5, cp = look.pitch, cx = pl.x + Math.sin(look.yaw) * cd * Math.cos(cp), cz = pl.z + Math.cos(look.yaw) * cd * Math.cos(cp), cy = (inV ? 2.2 : 1.6) + Math.sin(cp) * cd;
+      var inV = S && S.inVeh; if (!inV) PK.lt = 0; var cd = inV ? 11 : 6.5, cp = look.pitch, tyc = inV ? 2 : 1.5, cx = pl.x + Math.sin(look.yaw) * cd, cz = pl.z + Math.cos(look.yaw) * cd, cy = Math.max(1.2, tyc + 1.2 + Math.sin(cp) * cd * .7);
+      var fovW = inV ? 72 + Math.abs(PK.speed) * .25 : 68; if (Math.abs(camera.fov - fovW) > .01) { camera.fov += (fovW - camera.fov) * clamp(dt * 6, 0, 1); camera.updateProjectionMatrix(); }
       if (!S || !S.run) { var oa = now * .00012; cx = 0 + Math.cos(oa) * 30; cz = 14 + Math.sin(oa) * 30; cy = 9; camera.position.set(cx, cy, cz); camera.lookAt(-10, 3, -6); }
       else {
         /* Kollision: Kamera nicht in Lkw, Häuschen oder Wände ziehen */
         var kt = 1; if (!inV) for (var kk = 0; kk < 18; kk++) { var qx = pl.x + (cx - pl.x) * kt, qz = pl.z + (cz - pl.z) * kt, bad = false; for (var oi = 0; oi < OBST.length; oi++) { var ob = OBST[oi]; if (ob.off || ob.dyn) continue; if (ob.hw ? (Math.min(ob.hw, ob.hd) < 1.2) : (ob.r < 1.2)) continue; if (ob.hw) { if (Math.abs(qx - ob.x) < ob.hw + .15 && Math.abs(qz - ob.z) < ob.hd + .15 && !(Math.abs(pl.x - ob.x) < ob.hw + .9 && Math.abs(pl.z - ob.z) < ob.hd + .9)) { bad = true; break; } } else if (Math.hypot(qx - ob.x, qz - ob.z) < ob.r + .4 && Math.hypot(pl.x - ob.x, pl.z - ob.z) >= ob.r + .4) { bad = true; break; } } if (!bad) break; kt -= .05; }
         kt = Math.max(kt, .45); S.camK = S.camK == null ? kt : S.camK + (kt - S.camK) * clamp(dt * (kt < S.camK ? 9 : 2.2), 0, 1); var kq = S.camK;
-        cx = pl.x + (cx - pl.x) * kq; cz = pl.z + (cz - pl.z) * kq; cy = (inV ? 2.2 : 1.6) + (cy - (inV ? 2.2 : 1.6)) * kq + (1 - kq) * 1.4;
-        camera.position.set(cx + (Math.random() - .5) * shake, cy, cz + (Math.random() - .5) * shake); camera.lookAt(pl.x, inV ? 1.6 : 1.5, pl.z);
+        cx = pl.x + (cx - pl.x) * kq; cz = pl.z + (cz - pl.z) * kq; cy = tyc + (cy - tyc) * kq + (1 - kq) * 1.4;
+        camera.position.set(cx + (Math.random() - .5) * shake, cy, cz + (Math.random() - .5) * shake); camera.lookAt(pl.x, tyc, pl.z);
       }
     }
     var cp0 = camera.position; if (skyM) skyM.position.set(cp0.x, 0, cp0.z);
@@ -1962,7 +1971,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   });
   var FIG = {};
   function assignRoles() { var o = ["andy", "markus", "betuel", "pervin"].filter(function (id) { return id !== AV.id; }); mate = FIG[o[0]]; betul = FIG[o[1]]; pervin = FIG[o[2]]; }
-  function fsp(dm) { var b = (runHold || keys.ShiftLeft || keys.ShiftRight) ? 8.4 : 5.2; return dm > 5 ? b * 1.5 : b; }
+  function fsp(dm) { var b = (runHold || keys.ShiftLeft || keys.ShiftRight) ? 9.5 : 5.6; return dm > 5 ? b * 1.5 : b; }
   function convoyTick(dt) {
     if (S.stage !== 2) return;
     if (!TRAIL.length) { TRAIL.push({ x: truckG.position.x, z: truckG.position.z }); TRAIL.push({ x: truckG.position.x, z: -8 }); }
