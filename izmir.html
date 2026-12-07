@@ -2575,9 +2575,9 @@ html:not(.touch) .touchonly { display: none !important; }
     M3.follow.forEach(function (f, i) {
       var side = i ? .55 : -.55, tx = P.x - f0.x * (1.2 + i * .5) - f0.z * side, tz = P.z - f0.z * (1.2 + i * .5) + f0.x * side;
       var dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz), mv = false;
-      if (!stop && d > .35) { var sp = Math.min(d, (d > 2.5 ? 3.4 : 2.3) * dt); f.x += dx / d * sp; f.z += dz / d * sp; mv = true; f.P.g.rotation.y += angDiff(f.P.g.rotation.y, Math.atan2(-dx, -dz)) * clamp(dt * 8, 0, 1); }
+      if (!stop && d > .35) { var sp = Math.min(d, (d > 2.5 ? 5.4 : 3.8) * dt); f.x += dx / d * sp; f.z += dz / d * sp; mv = true; f.P.g.rotation.y += angDiff(f.P.g.rotation.y, Math.atan2(-dx, -dz)) * clamp(dt * 8, 0, 1); }
       else f.P.g.rotation.y += angDiff(f.P.g.rotation.y, yawTo(f.x, f.z, P.x, P.z)) * clamp(dt * 3, 0, 1);
-      f.P.g.position.set(f.x, groundY(f.z), f.z); animPerson(f.P, dt, mv);
+      f.P.g.position.set(f.x, groundY(f.z), f.z); animPerson(f.P, dt, mv, 1.5);
     });
     if (M3.clerk && M3.clerk.g.visible) animPerson(M3.clerk, dt, false);
   }
@@ -3699,7 +3699,7 @@ html:not(.touch) .touchonly { display: none !important; }
       var il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; il = 1; }
       if (il > .08) {
         var f = dirOf(look.yaw), r = { x: -f.z, z: f.x }, mx = f.x * iy + r.x * ix, mz = f.z * iy + r.z * ix, ml = Math.hypot(mx, mz) || 1;
-        var sp = 2.45 * (.82 + hero.post * .3) * (1 - S.anx * .22) * il, ox = P.x, oz = P.z;
+        var sp = 4.2 * (.82 + hero.post * .3) * (1 - S.anx * .22) * il, ox = P.x, oz = P.z; S.walkK = sp / 3.2; /* Tempo wie in den anderen Missionen (gemessen in Körperlängen pro Sekunde) */
         P.x += mx / ml * sp * dt; P.z += mz / ml * sp * dt;
         if (!S.room) {
           collide(P, .3);
@@ -3721,7 +3721,7 @@ html:not(.touch) .touchonly { display: none !important; }
     P.y = S.room ? 0 : groundY(P.z);
     hero.post = lerp(hero.post, postOf(), clamp(dt * 1.5, 0, 1));
     hero.g.position.set(P.x, P.y + (S.sit ? -.35 : 0), P.z); hero.g.rotation.y = P.yaw;
-    animPerson(hero, dt, moving, 1);
+    animPerson(hero, dt, moving, moving ? Math.max(.6, S.walkK || 1) : 1);
     if (moving) { stepAcc += dt; if (stepAcc > .36) { stepAcc = 0; sStep(S.room === "kep" || S.room === "home"); } }
     /* Handlungen in der Nähe */
     ACTS = S.run ? storyActs() : []; CUR = null; var best = 1e9;
