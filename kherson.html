@@ -1902,7 +1902,7 @@ html:not(.touch) .touchonly{display:none!important}
     gTR.ppl.push(waiter({ x: TR.x + 2.2, z: TR.z + .75 }, .85, gTR, true));
     [[-2, -4], [2.5, -1.5], [-4, 1]].forEach(function (q) { var p = L2(IS2.x + q[0], IS2.z + q[1]); gIS.ppl.push(waiter(p, rivH(p.x, p.z), gIS)); });
     K2.groups = [gFR, gTR, gIS];
-    [[-.8, 0x4a4a52], [.9, 0x6a4a3a]].forEach(function (q, i) { var h = buildPerson(q[1], null, .95, false, true); h.g.position.set(EH.x + q[0], 2.1, EH.z + 4.6); add(h.g); K2.elder.ppl.push(h); });
+    [[-.8, 0x4a4a52], [.9, 0x6a4a3a]].forEach(function (q, i) { var h = buildPerson(q[1], null, .95, false, true); h.g.position.set(EH.x + q[0], 2.1, EH.z + 4.6); h.g.rotation.y = Math.PI; add(h.g); K2.elder.ppl.push(h); });
     /* Boot auf dem Wasser, Kanister an Bord, Zielmarke, FPV-Drohne */
     K2.boatRoot = new T.Group(); K2.boatRoot.visible = false; add(K2.boatRoot);
     K2.cans = [[-.36, .31, .95], [-.36, .31, 1.4], [-.36, .72, .95], [-.36, .72, 1.4]].map(function (q) { var c = new T.Mesh(new T.BoxGeometry(.36, .5, .3), M2(0x2f6fdb)); c.position.set(q[0], q[1], q[2]); K2.boatRoot.add(c); return c; });
@@ -3003,11 +3003,11 @@ html:not(.touch) .touchonly{display:none!important}
     // Team: folgt, rennt mit, geht mit in den Schatten, schleppt Wasser und trägt Material mit. Wege laufen über die Tore.
     var shP = !S.inVeh && P.moving < .1 ? shadeAt(P.x, P.z) : null;
     mates.forEach(function (m, i) {
-      if (!m.on) return; var tx, tz, spd = run ? 8.5 : 5.2, thr = 2.4, mp = m.g.position;
+      if (!m.on) return; var tx, tz, spd = run ? 8.5 : 5.2, thr = 2.4, mp = m.g.position, faceT = null;
       var loading = k.st === 3 && (k.drill || k.depth >= 72 || (k.rigT >= 0 && k.rigT < RIGW - 1)) && !k.alarm && k.endT < 0 && (k.left > 0 || m.cr === 3) && k.load < 10;
-      if (k.endT >= 0) { tx = TAP3.x - 2.5 + i * 5; tz = TAP3.z + 3.5; thr = .3; m.cr = -1; }
+      if (k.endT >= 0) { tx = TAP3.x - 2.5 + i * 5; tz = TAP3.z + 3.5; thr = .3; m.cr = -1; faceT = TAP3; }
       else if (k.alarm && k.alarm.ph !== "done") { var hp = L3(94 + i * 3, 46); tx = hp.x; tz = hp.z; spd = 7; thr = .4; }
-      else if (k.rigT > RIGW - 1 && k.rigT < RIGEND) { var sp = L3(58 - i * 2, 31 + i * 2.5); tx = sp.x; tz = sp.z; spd = 6; thr = .4; }
+      else if (k.rigT > RIGW - 1 && k.rigT < RIGEND) { var sp = L3(58 - i * 2, 31 + i * 2.5); tx = sp.x; tz = sp.z; spd = 6; thr = .4; faceT = W3; }
       else if (loading) {
         spd = 4.6; thr = .5;
         if (m.cr === 3) { var v3 = S.veh, rr3 = { x: Math.cos(v3.yaw), z: -Math.sin(v3.yaw) }, bk = { x: Math.sin(v3.yaw), z: Math.cos(v3.yaw) }, sd = i ? 1 : -1; tx = v3.x + rr3.x * 2.1 * sd + bk.x * 1.3; tz = v3.z + rr3.z * 2.1 * sd + bk.z * 1.3; if (Math.hypot(tx - mp.x, tz - mp.z) < 1.6) { m.cr = -1; if (k.load < 10) { var sl2 = K3.bedStack[k.load]; k.load++; tween(K3.mk[3](), m.g.position.clone().add(new T.Vector3(0, 1.2, 0)), function () { return sl2.getWorldPosition(new T.Vector3()); }, .42, 1.6, function () { sl2.visible = true; sLoad(); }); if (k.load >= 10) talk("Team", "Zehn Packs Wasser auf dem Pick-up. Die bringen wir zu den beiden Alten am Fluss, wie versprochen.", 6500); } } }
@@ -3015,12 +3015,13 @@ html:not(.touch) .touchonly{display:none!important}
       }
       else if (inHall(P.x, P.z)) { tx = P.x + (i ? 1.6 : -1.6); tz = P.z + 1.2; thr = .6; }
       else if (shP) { var a2 = Math.atan2(P.x - shP.x, P.z - shP.z) + (i ? 1.3 : -1.3), rr2 = Math.min(shP.r * .55, 1.8); tx = shP.x + Math.sin(a2) * rr2; tz = shP.z + Math.cos(a2) * rr2; thr = .4; }
-      else if (k.st >= 3 && k.carry < 0 && near(P, W3, 18)) { tx = W3.x - 3 + i * 6; tz = W3.z - 4; thr = .4; }
+      else if (k.st >= 3 && k.carry < 0 && near(P, W3, 18)) { tx = W3.x - 3 + i * 6; tz = W3.z - 4; thr = .4; faceT = W3; }
       else { var f = dirOf(P.yaw); tx = P.x - f.x * 2.5 + (i ? 1.4 : -1.4) * f.z; tz = P.z - f.z * 2.5 - (i ? 1.4 : -1.4) * f.x; }
       // Material: ein Kollege trägt jeweils mit
       if (!loading && m.cr === 3) { m.cr = -1; if (k.left < 10) { K3.palStack[k.left].visible = true; k.left++; } }
       if (!loading && k.endT < 0) m.cr = (i === 0 && k.carry >= 0 && k.carry < 3) ? k.carry : (m.cr === 3 ? 3 : -1);
       navWalk(m, tx, tz, spd, dt, thr);
+      if (faceT && Math.hypot(tx - mp.x, tz - mp.z) <= thr + .05) m.g.rotation.y += angDiff(m.g.rotation.y, Math.atan2(-(faceT.x - mp.x), -(faceT.z - mp.z))) * clamp(dt * 5, 0, 1); /* stehen sie am Ziel, schauen sie zum Bohrloch bzw. zur Zapfstelle */
       m.k3c.forEach(function (o, ci) { o.visible = m.cr === ci; });
       if (m.cr === 0) { m.armR.rotation.x = 2.75; m.armR.rotation.z = -.15; } else if (m.cr >= 0) { m.armL.rotation.x = m.armR.rotation.x = 1.35; m.armL.rotation.z = .16; m.armR.rotation.z = -.16; } else m.armR.rotation.z = 0;
     });

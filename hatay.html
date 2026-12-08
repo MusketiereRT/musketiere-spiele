@@ -1309,7 +1309,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function bedW() { return bedG.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, .5, 0)); }
   function flyH(m, from, toFn, dur, arc, done) { m.position.copy(from); scene.add(m); HTW.push({ m: m, from: from.clone(), toFn: toFn, t: 0, dur: dur, arc: arc, done: done }); }
   function stepHTW(dt) { for (var i = HTW.length - 1; i >= 0; i--) { var w = HTW[i]; w.t += dt; var p = Math.min(1, w.t / w.dur), e = p * p * (3 - 2 * p), to = w.toFn(); w.m.position.set(w.from.x + (to.x - w.from.x) * e, w.from.y + (to.y - w.from.y) * e + Math.sin(Math.PI * p) * w.arc, w.from.z + (to.z - w.from.z) * e); w.m.rotation.y += dt * 4; if (p >= 1) { scene.remove(w.m); HTW.splice(i, 1); w.done(); } } }
-  function dropTo(obj, at) { var fm = BCAR || itemMesh("pre"); if (BCAR) { player.remove(BCAR); BCAR = null; } fm.rotation.set(fm.rotation.x, 0, 0); if (obj) obj.visible = false; flyH(fm, handW(), function () { return new T.Vector3(at.x, .8, at.z); }, .4, 1.0, function () { if (obj) obj.visible = true; sDeliver(); }); }
+  function dropTo(obj, at) { var fm = BCAR || itemMesh("pre"); if (BCAR) { player.remove(BCAR); BCAR = null; } fm.visible = true; fm.rotation.set(fm.rotation.x, 0, 0); if (obj) obj.visible = false; flyH(fm, handW(), function () { return new T.Vector3(at.x, .8, at.z); }, .4, 1.0, function () { if (obj) obj.visible = true; sDeliver(); }); }
   function setBed(bag) {
     while (bedG.children.length) bedG.remove(bedG.children[0]);
     var i = 0;
@@ -2370,7 +2370,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     SPOTS.forEach(function (s) { if (!s.done) { s.mk.rotation.y = now * .003; s.mk.position.y = 3.4 + Math.sin(now * .004) * .15; } });
     var tj = S && S.stage === ST.BUILD && !panel && S.fetched ? curTask() : null, fwx = -Math.sin(pl.yaw), fwz = -Math.cos(pl.yaw);
     if (tj === "toilet" || tj === "hand") { jack.visible = true; jack.position.set(pl.x + fwx * 2.4, 0, pl.z + fwz * 2.4); jack.rotation.y = pl.yaw; jackCab.scale.set(tj === "toilet" ? 1 : .6, tj === "toilet" ? 1 : .4, tj === "toilet" ? 1 : .5); jackCab.position.y = tj === "toilet" ? 1.5 : .6; } else jack.visible = false;
-    if (tj === "pipe" || tj === "pre" || tj === "ro") { carryG.visible = true; carryG.position.set(pl.x, 0, pl.z); carryG.rotation.y = pl.yaw; carryPipe.visible = tj === "pipe"; carryCrate.visible = tj !== "pipe"; if (tj !== "pipe") carryCrate.material.color.setHex(tj === "ro" ? 0x2aa6b8 : 0x8a7a58); } else carryG.visible = false;
+    if (tj === "pipe" || tj === "pre" || tj === "ro") { carryG.visible = true; carryG.position.set(pl.x, 0, pl.z); carryG.rotation.y = pl.yaw; carryPipe.visible = tj === "pipe"; carryCrate.visible = tj !== "pipe"; if (tj !== "pipe") carryCrate.material.color.setHex(tj === "ro" ? 0x2aa6b8 : 0x8a7a58); } else carryG.visible = false; if (BCAR) BCAR.visible = !(jack.visible || carryG.visible); /* Hubwagen bzw. Schulter zeigen die Last, keine zweite Kopie vor dem Körper */
     if (S) {
       var tsk = S.stage === ST.BUILD && !panel ? curTask() : null;
       var nsp = (tsk === "toilet" || tsk === "hand") && S.fetched ? (spotNear(tsk, ghostPos(), 6) || nextSpot(tsk)) : null; planRing.visible = !!nsp; if (nsp) planRing.position.set(nsp.x, .12, nsp.z); pipeRing.visible = tsk === "pipe" && S.fetched; fRings[0].visible = tsk === "pre" && S.fetched; fRings[1].visible = tsk === "ro" && S.fetched;
