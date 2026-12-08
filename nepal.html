@@ -741,7 +741,7 @@ html:not(.touch) .touchonly{display:none!important}
   /* Schutt entlang der Strecke und um die Ruinen */
   (function () {
     var rub = [], cols = [0x8a8680, 0x6f6b66, 0x9b8f80, 0x7a5a46, 0x5e5a58];
-    function piece(px, pz) { var sz = .3 + rand() * 1.1; if (sz > .75) addC(px, pz, sz * .55); rub.push({ x: px, y: hAt(px, pz) + sz * .25, z: pz, sx: sz * (.7 + rand()), sy: sz * (.4 + rand() * .5), sz: sz * (.7 + rand()), c: cols[Math.floor(rand() * 5)], ry: rand() * 6, rx: rand() * .6 }); }
+    function piece(px, pz) { var sz = .3 + rand() * 1.1; if (sz > .75) addC(px, pz, sz * .55).rub = true; rub.push({ x: px, y: hAt(px, pz) + sz * .25, z: pz, sx: sz * (.7 + rand()), sy: sz * (.4 + rand() * .5), sz: sz * (.7 + rand()), c: cols[Math.floor(rand() * 5)], ry: rand() * 6, rx: rand() * .6 }); }
     RUINS.forEach(function (q) { for (var i = 0; i < 16; i++) { var a = rand() * 6.28, d = 3 + rand() * 8; piece(q.x + Math.cos(a) * d, q.z + Math.sin(a) * d); } });
     for (var k = 0; k < 260; k++) {
       var si = Math.floor(rand() * (PATH.length - 1)), a2 = PATH[si], b2 = PATH[si + 1], t = rand(), px = lerp(a2.x, b2.x, t), pz = lerp(a2.z, b2.z, t);
@@ -1446,7 +1446,7 @@ html:not(.touch) .touchonly{display:none!important}
   }
   var FEN = [];
   var WH = (function () {
-    function free(R, f, pts, mg) { var l = { x: -f.z, z: f.x }; for (var k = 0; k < pts.length; k++) { var px = R.x + l.x * pts[k][0] + f.x * pts[k][1], pz = R.z + l.z * pts[k][0] + f.z * pts[k][1]; if (riverD(px, pz) < 12) return false; for (var i = 0; i < obst.length; i++) { var o = obst[i], orr = o.t === "b" ? Math.hypot(o.hw, o.hd) : o.r; if (Math.hypot(px - o.x, pz - o.z) < orr + mg) return false; } } return true; }
+    function free(R, f, pts, mg) { var l = { x: -f.z, z: f.x }; for (var k = 0; k < pts.length; k++) { var px = R.x + l.x * pts[k][0] + f.x * pts[k][1], pz = R.z + l.z * pts[k][0] + f.z * pts[k][1]; if (riverD(px, pz) < 12) return false; for (var i = 0; i < obst.length; i++) { var o = obst[i]; if (o.rub) continue; var orr = o.t === "b" ? Math.hypot(o.hw, o.hd) : o.r; if (Math.hypot(px - o.x, pz - o.z) < orr + mg) return false; } } return true; } /* Schutt-Kollision zählt hier nicht: Lagerhaus bleibt an seinem Platz */
     var whPts = [[-6.5, -9.5], [0, -9.5], [6.5, -9.5], [-6.5, -6.2], [0, -6.2], [6.5, -6.2], [-6.5, -3], [0, -3], [6.5, -3], [8, -1], [-8, -1]], yardPts = [[-8, 2], [0, 2], [8, 2], [-8, 8], [0, 8], [8, 8], [-8, 13], [0, 13], [8, 13]], bayPts = [[-2, 16], [0, 16], [2, 16], [-2, 19.5], [0, 19.5], [2, 19.5], [-2, 23], [0, 23], [2, 23], [-6, 17], [6, 17], [-9, 17], [9, 17], [-6, 21], [6, 21], [-9, 21], [9, 21], [-12, 17], [12, 17], [-12, 12], [12, 12], [-12, 5], [12, 5], [-12, -4], [12, -4]], best = null, bd = 1e9;
     [[5, 9], [4.5, 9], [4, 9], [3.5, 9], [3, 9], [5, 16]].forEach(function (cf) { var MG = cf[0]; if (best) return; for (var rrr = 0; rrr < cf[1]; rrr++) for (var a = 0; a < 360; a += 6) {
       var ar = a * Math.PI / 180, R = { x: BIDUR.x + Math.cos(ar) * (14 + rrr * 4), z: BIDUR.z + Math.sin(ar) * (14 + rrr * 4) }, f = { x: -Math.cos(ar), z: -Math.sin(ar) };
@@ -1457,6 +1457,7 @@ html:not(.touch) .touchonly{display:none!important}
       var dd = Math.hypot(R.x + f.x * 19.5 - PATH[4].x, R.z + f.z * 19.5 - PATH[4].z); dd += 2 * distPath(R.x + f.x * 19.5, R.z + f.z * 19.5); if (dd < bd) { bd = dd; best = { R: R, f: f }; }
     } });
     if (!best) { var af = Math.atan2(PATH[4].z - BIDUR.z, PATH[4].x - BIDUR.x), RR = { x: BIDUR.x + Math.cos(af + 2.2) * 14, z: BIDUR.z + Math.sin(af + 2.2) * 14 }; best = { R: RR, f: { x: -Math.cos(af + 2.2), z: -Math.sin(af + 2.2) }, fb: true }; }
+    (function () { var lf = { x: -best.f.z, z: best.f.x }; for (var i = obst.length - 1; i >= 0; i--) { var o = obst[i]; if (!o.rub) continue; var dx = o.x - best.R.x, dz = o.z - best.R.z, lx = dx * lf.x + dz * lf.z, lz = dx * best.f.x + dz * best.f.z; if (Math.abs(lx) < 13 && lz > -12 && lz < 26) obst.splice(i, 1); } })();
     var R2 = best.R, f2 = best.f, l2 = { x: f2.z, z: -f2.x }, y0 = hAt(R2.x, R2.z), th = Math.atan2(f2.x, f2.z), g = new T.Group(); g.position.set(R2.x, y0, R2.z); g.rotation.y = th; scene.add(g);
     function bx(w, h, d, x, y, z, col, tex) { var m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color: col, flatShading: true, map: tex || null })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
     bx(12, 1.1, 3, 0, .55, 0, 0xb9b3a6, TX.conc); bx(12.2, .12, 3.1, 0, 1.12, 0, 0x8d877b);
@@ -1791,7 +1792,7 @@ html:not(.touch) .touchonly{display:none!important}
   /* ---------- Kollision ---------- */
   function collide(o, rad, isPlayer) {
     var hit = false, ox0 = o.x, oz0 = o.z;
-    for (var i = 0; i < obst.length; i++) if (!(o.noRock && obst[i].rock) && pushOut(o, rad, obst[i])) hit = true;
+    for (var i = 0; i < obst.length; i++) if (!(o.noRock && (obst[i].rock || obst[i].rub)) && pushOut(o, rad, obst[i])) hit = true;
     if (riverBlock(o, rad)) hit = true;
     if (isPlayer && !S.inVeh) {
       var v = S.veh, bx = Math.sin(v.yaw), bz = Math.cos(v.yaw);
@@ -2108,7 +2109,7 @@ html:not(.touch) .touchonly{display:none!important}
   function mopFrame(m, tx0, tz0, vmax, dt, stopD) {
     var dist = Math.hypot(tx0 - m.x, tz0 - m.z) || 1, rt = mopRoad(m, tx0, tz0), tx = rt.x, tz = rt.z;
     var dx = tx - m.x, dz = tz - m.z, dd0 = Math.hypot(dx, dz) || 1, fx = -Math.sin(m.yaw), fz = -Math.cos(m.yaw), wx = dx / dd0, wz = dz / dd0, px = m.x + fx * 3.5, pz = m.z + fz * 3.5;
-    for (var i = 0; i < obst.length; i++) { var o = obst[i]; if (o.rock) continue; var orr = o.t === "b" ? Math.hypot(o.hw, o.hd) : o.r, d = Math.hypot(px - o.x, pz - o.z), lim = orr + 3.2; if (d < lim && d > .01) { var kk = (lim - d) / lim * 2.4; wx += (px - o.x) / d * kk; wz += (pz - o.z) / d * kk; } }
+    for (var i = 0; i < obst.length; i++) { var o = obst[i]; if (o.rock || o.rub) continue; var orr = o.t === "b" ? Math.hypot(o.hw, o.hd) : o.r, d = Math.hypot(px - o.x, pz - o.z), lim = orr + 3.2; if (d < lim && d > .01) { var kk = (lim - d) / lim * 2.4; wx += (px - o.x) / d * kk; wz += (pz - o.z) / d * kk; } }
     var v = S.veh, bx = Math.sin(v.yaw), bz = Math.cos(v.yaw); [-1.7, 0, 1.7].forEach(function (k) { var d = Math.hypot(px - (v.x + bx * k), pz - (v.z + bz * k)); if (d < 4.4 && d > .01) { var kk = (4.4 - d) / 4.4 * 2.4; wx += (px - (v.x + bx * k)) / d * kk; wz += (pz - (v.z + bz * k)) / d * kk; } });
     var ty = Math.atan2(-wx, -wz); if (m.wig > 0) { m.wig -= dt; ty = m.yaw + m.wd * 1.2; }
     var ad = angDiff(m.yaw, ty); m.yaw += clamp(ad, -2.6 * dt, 2.6 * dt);
