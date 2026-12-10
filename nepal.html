@@ -431,10 +431,11 @@ html:not(.touch) .touchonly{display:none!important}
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
   stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
+  (function () { var vg = document.createElement("div"); vg.setAttribute("aria-hidden", "true"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 58%, rgba(14,18,30,.30) 100%)"; stageEl.insertBefore(vg, renderer.domElement.nextSibling); })(); /* leichte Vignette für mehr Tiefe */
   var scene = new T.Scene();
   var FOG = 0xb9aa9a;
   scene.background = new T.Color(FOG);
-  scene.fog = new T.Fog(FOG, 90, 430);
+  scene.fog = new T.Fog(FOG, 120, 560); /* klarere Bergluft */
   var camera = new T.PerspectiveCamera(70, 1, .3, 1500);
   var hemi = new T.HemisphereLight(0x9aa6c0, 0x5a4a35, .85); scene.add(hemi);
   var SUN = new T.Vector3(.7, .52, .6).normalize();
@@ -445,7 +446,18 @@ html:not(.touch) .touchonly{display:none!important}
   var sc = sun.shadow.camera; sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 10; sc.far = 400;
   scene.add(sun); scene.add(sun.target);
 
-  /* Himmel */
+  /* weiche Texturen für Rauch und Wolken */
+  function puffTex(seed, cloud) {
+    var W = 128, c = document.createElement("canvas"); c.width = c.height = W; var x = c.getContext("2d"), r = rng(seed);
+    for (var i = 0; i < (cloud ? 26 : 16); i++) {
+      var a = r() * 6.283, d = r() * (cloud ? .26 : .2) * W, px = W / 2 + Math.cos(a) * d * (cloud ? 1.25 : 1), py = W / 2 + Math.sin(a) * d * (cloud ? .55 : 1), rd = W * (cloud ? .13 + r() * .13 : .16 + r() * .14);
+      var lum = cloud ? Math.round(255 - Math.max(0, (py - W * .42) / (W * .3)) * 70) : 255, gr = x.createRadialGradient(px, py, 0, px, py, rd);
+      gr.addColorStop(0, "rgba(" + lum + "," + lum + "," + Math.min(255, lum + 6) + ",.55)"); gr.addColorStop(.6, "rgba(" + lum + "," + lum + "," + Math.min(255, lum + 6) + ",.25)"); gr.addColorStop(1, "rgba(" + lum + "," + lum + "," + lum + ",0)");
+      x.fillStyle = gr; x.fillRect(0, 0, W, W);
+    }
+    return new T.CanvasTexture(c);
+  }
+  /* Himmel: Farbverlauf mit Sonnenschein (Shader) */
   var sky = (function () {
     var g = new T.SphereGeometry(1000, 28, 18), p = g.attributes.position, cols = [];
     var hor = new T.Color(0xc9b9a6), mid = new T.Color(0x7d8aa6), top = new T.Color(0x34486e), c = new T.Color();
@@ -455,18 +467,22 @@ html:not(.touch) .touchonly{display:none!important}
       cols.push(c.r, c.g, c.b);
     }
     g.setAttribute("color", new T.Float32BufferAttribute(cols, 3));
-    var m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false }));
-    m.renderOrder = -10; scene.add(m); return m;
+    var mat = new T.ShaderMaterial({ uniforms: { tint: { value: new T.Color(1, 1, 1) }, sunDir: { value: new T.Vector3(.7, .4, .6).normalize() }, glowC: { value: new T.Color(0xffe2b0) }, glowK: { value: .45 } }, vertexColors: true, side: T.BackSide, depthWrite: false, fog: false,
+      vertexShader: "varying vec3 vC; varying vec3 vD; void main() { vC = color; vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform vec3 tint; uniform vec3 sunDir; uniform vec3 glowC; uniform float glowK; varying vec3 vC; varying vec3 vD; void main() { float s = max(dot(normalize(vD), sunDir), 0.0); float h = 1.0 - clamp(vD.y * 2.5, 0.0, 1.0); vec3 col = vC * tint + glowC * glowK * (pow(s, 6.0) * 0.8 + pow(s, 2.0) * 0.25 * h + h * h * 0.08); gl_FragColor = vec4(col, 1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}" });
+    mat.color = mat.uniforms.tint.value; /* applyDay färbt wie bisher über .color */
+    var m = new T.Mesh(g, mat); m.renderOrder = -10; scene.add(m); return m;
   })();
   var sunDisc = new T.Mesh(new T.CircleGeometry(30, 28), new T.MeshBasicMaterial({ color: 0xfff0cf, fog: false, depthWrite: false }));
   var sunHalo = new T.Mesh(new T.CircleGeometry(95, 28), new T.MeshBasicMaterial({ color: 0xffd7a0, fog: false, transparent: true, opacity: .28, depthWrite: false }));
   scene.add(sunDisc); scene.add(sunHalo);
   var clouds = [], cloudMat;
   (function () {
-    var r = rng(11), mat = cloudMat = new T.MeshBasicMaterial({ color: 0x9d958f, transparent: true, opacity: .8, fog: false, depthWrite: false });
+    var r = rng(11), mats = [21, 22, 23].map(function (sd) { return new T.SpriteMaterial({ map: puffTex(sd, true), color: 0xece6e0, transparent: true, opacity: .95, fog: false, depthWrite: false }); });
+    cloudMat = { color: { copy: function (c) { mats.forEach(function (m) { m.color.copy(c); }); } } };
     for (var i = 0; i < 30; i++) {
       var g = new T.Group(), n = 4 + Math.floor(r() * 4);
-      for (var j = 0; j < n; j++) { var b = new T.Mesh(new T.SphereGeometry(30 + r() * 30, 8, 6), mat); b.scale.y = .32; b.position.set(j * 24 - n * 12, r() * 5, r() * 14); g.add(b); }
+      for (var j = 0; j < n; j++) { var b = new T.Sprite(mats[(i + j) % 3]), sw = 70 + r() * 60; b.scale.set(sw, sw * .5, 1); b.position.set(j * 26 - n * 13, r() * 8, r() * 16); g.add(b); }
       var a = r() * 6.283, d = 250 + r() * 250;
       g.position.set(Math.cos(a) * d, 70 + r() * 60, Math.sin(a) * d); g.rotation.y = r() * 3;
       scene.add(g); clouds.push(g);
@@ -523,13 +539,23 @@ html:not(.touch) .touchonly{display:none!important}
     var r = rng(7), snow = new T.MeshLambertMaterial({ color: 0xeef0f4, flatShading: true, fog: false });
     var mats = [0x6f6a72, 0x646a78, 0x7a726c].map(function (c) { return new T.MeshLambertMaterial({ color: c, flatShading: true, fog: false }); });
     var far = new T.MeshLambertMaterial({ color: 0x8c92a8, flatShading: true, fog: false });
-    function mount(x, z, w, h, mat) {
-      var g = new T.ConeGeometry(w, h, 9, 1), p = g.attributes.position;
-      for (var k = 0; k < p.count; k++) { if (p.getY(k) < h / 2 - 1) { p.setX(k, p.getX(k) * (.9 + r() * .2)); p.setZ(k, p.getZ(k) * (.9 + r() * .2)); } }
-      g.computeVertexNormals();
-      var ry = r() * 3, m = new T.Mesh(g, mat); m.position.set(x, h / 2 - 10, z); m.rotation.y = ry; scene.add(m);
-      var ch = h * .36, cap = new T.Mesh(new T.ConeGeometry(w * ch / h * 1.05, ch, 9), snow);
-      cap.position.set(x, h - ch / 2 - 10, z); cap.rotation.y = ry; scene.add(cap);
+    /* Massive mit Graten, Nebengipfeln und unregelmäßiger Schneegrenze statt glatter Pyramiden */
+    var VM = {}, cS = new T.Color(0xeef0f4), cT = new T.Color(), cR = new T.Color();
+    function mount(x, z, w, h, mat, sub) {
+      var base = mat.color.clone(), g = new T.ConeGeometry(w, h, 18, 8), p = g.attributes.position, ph = [r() * 6.3, r() * 6.3, r() * 6.3], cols = [], snowT = .58 + r() * .1, sk = { x: (r() - .5) * w * .18, z: (r() - .5) * w * .18 };
+      for (var k = 0; k < p.count; k++) {
+        var px = p.getX(k), py = p.getY(k), pz = p.getZ(k), t = (py + h / 2) / h, a = Math.atan2(pz, px);
+        var ridge = .16 * Math.sin(a * 4 + ph[0]) + .09 * Math.sin(a * 7 + ph[1]) + .05 * Math.sin(a * 13 + ph[2]), f = 1 + ridge * Math.sin(Math.PI * Math.min(1, t * 1.15));
+        p.setX(k, px * f + sk.x * t * t); p.setZ(k, pz * f + sk.z * t * t); p.setY(k, py + (t > 0 && t < 1 ? h * .035 * Math.sin(a * 5 + ph[2] + t * 9) : 0));
+        var sl = snowT + .07 * Math.sin(a * 6 + ph[0]) + .04 * Math.sin(a * 11 + ph[1]) - ridge * .25;
+        cR.copy(base).multiplyScalar(.86 + .14 * Math.sin(a * 9 + t * 7 + ph[2]));
+        if (t > sl + .04) cT.copy(cS); else if (t > sl - .03) cT.copy(cR).lerp(cS, .55); else cT.copy(cR).lerp(new T.Color(0x4e5048), Math.max(0, .25 - t) * 1.2);
+        cols.push(cT.r, cT.g, cT.b);
+      }
+      g.setAttribute("color", new T.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
+      var key = mat.uuid; if (!VM[key]) VM[key] = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false });
+      var m = new T.Mesh(g, VM[key]); m.position.set(x, h / 2 - 10, z); m.rotation.y = r() * 3; scene.add(m);
+      if (!sub) { var sa = r() * 6.3, sw = w * (.5 + r() * .2); mount(x + Math.cos(sa) * w * .62, z + Math.sin(sa) * w * .62, sw, h * (.55 + r() * .15), mat, true); }
     }
     for (var i = 0; i < 12; i++) { var a = (i + r() * .5) / 12 * Math.PI * 2, d = 540 + r() * 50, w = 130 + r() * 60; mount(Math.cos(a) * d, Math.sin(a) * d, w, w * (1.0 + r() * .5), mats[i % 3]); }
     for (var q = 0; q < 8; q++) { var a2 = (q + .5 + r() * .4) / 8 * Math.PI * 2, d2 = 760 + r() * 50, w2 = 200 + r() * 70; mount(Math.cos(a2) * d2, Math.sin(a2) * d2, w2, w2 * (1.3 + r() * .4), far); }
@@ -698,12 +724,12 @@ html:not(.touch) .touchonly{display:none!important}
     g.position.set(x, y, z); g.rotation.y = rot; scene.add(g);
     addB(x, z, 3.7, 3.2, rot);
   }
-  var smokeP = [], smokeGeo = new T.SphereGeometry(1, 7, 5);
+  var smokeP = [], SMOKET = [31, 32, 33].map(function (sd) { return puffTex(sd, false); });
   function addSmoke(x, z, h, sc) {
     var src = { x: x, z: z, y: hAt(x, z) + h, sc: sc };
-    for (var k = 0; k < 9; k++) {
-      var m = new T.Mesh(smokeGeo, new T.MeshBasicMaterial({ color: 0x38342f, transparent: true, opacity: 0, depthWrite: false, fog: false }));
-      m.visible = false; scene.add(m); smokeP.push({ m: m, s: src, ph: k / 9, sp: .8 + (k % 3) * .12 });
+    for (var k = 0; k < 14; k++) {
+      var m = new T.Sprite(new T.SpriteMaterial({ map: SMOKET[k % 3], color: 0x4a4540, transparent: true, opacity: 0, depthWrite: false, fog: false, rotation: k * 1.7 }));
+      m.visible = false; scene.add(m); smokeP.push({ m: m, s: src, ph: k / 14, sp: .8 + (k % 3) * .12 });
     }
   }
   (function () {
@@ -1423,7 +1449,7 @@ html:not(.touch) .touchonly{display:none!important}
     smokeP.forEach(function (p) {
       var u = (now * .00004 * p.sp + p.ph) % 1, sc = p.s.sc, m = p.m;
       m.visible = true; m.position.set(p.s.x + u * u * 20 + Math.sin(now * .001 + p.ph * 6) * u * 2, p.s.y + u * 42 * sc, p.s.z + u * 5);
-      m.scale.setScalar((1.8 + u * 8) * sc); m.material.opacity = .8 * (1 - u) * Math.min(1, u * 5);
+      var ss = (1.8 + u * 8) * sc * 2.4; m.scale.set(ss, ss, 1); m.material.rotation += .0015; m.material.opacity = .85 * (1 - u) * Math.min(1, u * 5);
     });
   }
   function animateHort(now, dt) {
@@ -2442,16 +2468,17 @@ function updateRiver(A, dt) {
   }
   var lastD = -1, FOGD = new T.Color(0xb9aa9a), FOGU = new T.Color(0xd98a62), FOGN = new T.Color(0x232c45), tmpC = new T.Color();
   var SKYD = new T.Color(0xffffff), SKYU = new T.Color(0xffb892), SKYN = new T.Color(0x3a4468);
-  var CLD = new T.Color(0x9d958f), CLU = new T.Color(0xc77a58), CLN = new T.Color(0x151a2a);
+  var CLD = new T.Color(0xf4efe9), CLU = new T.Color(0xff9466), CLN = new T.Color(0x1c2236);
   function mix3(out, a, b, c, d) { if (d < .5) out.copy(a).lerp(b, d * 2); else out.copy(b).lerp(c, (d - .5) * 2); return out; }
   function applyDay() {
     var d = S ? clamp((S.time - 150) / 320, 0, 1) * .78 : 0; lampK = sstep(.04, .4, d / .78); if (Math.abs(d - lastD) < .002) return; lastD = d;
-    mix3(tmpC, FOGD, FOGU, FOGN, d); scene.background.copy(tmpC); scene.fog.color.copy(tmpC); scene.fog.far = lerp(430, 170, d);
+    mix3(tmpC, FOGD, FOGU, FOGN, d); scene.background.copy(tmpC); scene.fog.color.copy(tmpC); scene.fog.far = lerp(560, 170, d);
     sky.material.color.copy(mix3(tmpC, SKYD, SKYU, SKYN, d));
     cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d));
     hemi.intensity = lerp(.85, .24, d); sun.intensity = lerp(1.35, 0, sstep(.3, .95, d));
     sun.color.copy(mix3(tmpC, new T.Color(0xffcf9a), new T.Color(0xff8a4a), new T.Color(0x445577), d));
     SUN.set(.7, lerp(.38, .05, Math.min(1, d * 1.4)), .6).normalize();
+    sky.material.uniforms.sunDir.value.copy(SUN); sky.material.uniforms.glowC.value.copy(mix3(tmpC, new T.Color(0xffe6b8), new T.Color(0xff9a5a), new T.Color(0x553a40), d)); sky.material.uniforms.glowK.value = lerp(.45, .1, sstep(.6, .95, d / .78));
     sunDisc.visible = sunHalo.visible = d < .8; sunDisc.material.color.copy(mix3(tmpC, new T.Color(0xfff0cf), new T.Color(0xff9a50), new T.Color(0xff7a40), d));
     renderer.toneMappingExposure = lerp(1.25, 1.1, d);
     headL.intensity = sstep(.12, .5, d) * 4.2; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.12, .5, d) * .9; }); goalBeam.material.opacity = .28 + .4 * (d / .78);
