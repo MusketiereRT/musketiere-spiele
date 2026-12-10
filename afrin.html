@@ -433,6 +433,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
   stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
+  (function () { var vg = document.createElement("div"); vg.setAttribute("aria-hidden", "true"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 58%, rgba(14,18,30,.30) 100%)"; stageEl.insertBefore(vg, renderer.domElement.nextSibling); })(); /* leichte Vignette für mehr Tiefe */
   var scene = new T.Scene();
   scene.background = new T.Color(0x9cc3ea); scene.fog = new T.Fog(0xcfdcec, 200, 1000);
   var camera = new T.PerspectiveCamera(68, 1, .8, 2300);
@@ -452,14 +453,26 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function box(w, h, d, c, x, y, z, parent, shadow) { var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = shadow !== false; m.receiveShadow = true; (parent || scene).add(m); return m; }
   function disc(r, c, x, z, y, op) { var m = new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshLambertMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.rotation.x = -Math.PI / 2; m.position.set(x, y || .03, z); m.receiveShadow = true; scene.add(m); return m; }
 
+  function puffTex(seed) {
+    var W = 128, c = document.createElement("canvas"); c.width = c.height = W; var x = c.getContext("2d"), s0 = seed * 9301 + 49297; function r() { s0 = (s0 * 9301 + 49297) % 233280; return s0 / 233280; }
+    for (var i = 0; i < 26; i++) { var a = r() * 6.283, d2 = r() * .26 * W, px = W / 2 + Math.cos(a) * d2 * 1.25, py = W / 2 + Math.sin(a) * d2 * .55, rd = W * (.13 + r() * .13), lum = Math.round(255 - Math.max(0, (py - W * .42) / (W * .3)) * 70), gr = x.createRadialGradient(px, py, 0, px, py, rd);
+      gr.addColorStop(0, "rgba(" + lum + "," + lum + "," + lum + ",.55)"); gr.addColorStop(.6, "rgba(" + lum + "," + lum + "," + lum + ",.25)"); gr.addColorStop(1, "rgba(" + lum + "," + lum + "," + lum + ",0)"); x.fillStyle = gr; x.fillRect(0, 0, W, W); }
+    return new T.CanvasTexture(c);
+  }
+  function smokeTex(seed) {
+    var W = 128, c = document.createElement("canvas"); c.width = c.height = W; var x = c.getContext("2d"), s0 = seed * 7919 + 104729; function r() { s0 = (s0 * 9301 + 49297) % 233280; return s0 / 233280; }
+    for (var i = 0; i < 16; i++) { var a = r() * 6.283, d2 = r() * .2 * W, px = W / 2 + Math.cos(a) * d2, py = W / 2 + Math.sin(a) * d2, rd = W * (.16 + r() * .14), gr = x.createRadialGradient(px, py, 0, px, py, rd);
+      gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(.6, "rgba(255,255,255,.25)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, W, W); }
+    return new T.CanvasTexture(c);
+  }
   // Himmel mit Wolken
   var skyM = null, cloudM = null;
   (function () {
     var cv = document.createElement("canvas"); cv.width = 4; cv.height = 256; var g = cv.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256);
     gr.addColorStop(0, "#1f5fb8"); gr.addColorStop(.55, "#5f9be0"); gr.addColorStop(1, "#cfe2f4"); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
     var sky = new T.Mesh(new T.SphereGeometry(1900, 16, 12), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), side: T.BackSide, fog: false })); scene.add(sky); skyM = sky;
-    var cm = cloudM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .92, fog: false });
-    for (var i = 0; i < 9; i++) { var c = new T.Group(); for (var k = 0; k < 4; k++) { var s = new T.Mesh(new T.IcosahedronGeometry(1, 0), cm); s.position.set(k * 8 - 12, rand() * 2, rand() * 4); s.scale.set(9 + rand() * 6, 3 + rand() * 2, 6 + rand() * 3); c.add(s); } c.position.set(-420 + i * 105, 120 + rand() * 40, -300 - rand() * 250); scene.add(c); }
+    var cm = cloudM = new T.SpriteMaterial({ map: puffTex(3), color: 0xffffff, transparent: true, opacity: .92, fog: false, depthWrite: false }); /* weiche Wolken statt Ikosaeder */
+    for (var i = 0; i < 9; i++) { var c = new T.Group(); for (var k = 0; k < 4; k++) { var s = new T.Sprite(cm); s.position.set(k * 8 - 12, rand() * 2, rand() * 4); var sw = (9 + rand() * 6) * 2.7; rand(); rand(); s.scale.set(sw, sw * .5, 1); c.add(s); } /* gleiche Anzahl Zufallszahlen wie vorher: die restliche Welt bleibt unverändert */ c.position.set(-420 + i * 105, 120 + rand() * 40, -300 - rand() * 250); scene.add(c); }
   })();
 
 
