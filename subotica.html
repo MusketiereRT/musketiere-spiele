@@ -198,7 +198,7 @@ html.touch #joy{display:block}
   var scene = new T.Scene(); scene.background = new T.Color(0xb3bcb8); scene.fog = new T.Fog(0xb3bcb8, 38, 125);
   var cam = new T.PerspectiveCamera(68, 1, .1, 400);
   var HEMI = new T.HemisphereLight(0xe4ebec, 0x4f5f3c, .85); scene.add(HEMI);
-  var sun = new T.DirectionalLight(0xf4f2ea, .55); sun.position.set(-30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); var sc = sun.shadow.camera; sc.left = -50; sc.right = 50; sc.top = 50; sc.bottom = -50; sc.far = 140; scene.add(sun); scene.add(sun.target);
+  var sun = new T.DirectionalLight(0xf4f2ea, .55); sun.position.set(-30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); var sc = sun.shadow.camera; sc.left = -50; sc.right = 50; sc.top = 50; sc.bottom = -50; sc.far = 140; scene.add(sun); scene.add(sun.target);
   function resize() { var w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   addEventListener("resize", resize); resize();
   function mat(c) { return new T.MeshLambertMaterial({ color: c, flatShading: true }); }
