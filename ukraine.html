@@ -1619,8 +1619,43 @@ html:not(.touch) .touchonly{display:none!important}
     var cw = new T.Mesh(new T.BoxGeometry(.7, .35, .3), M(0x2a2d31)); cw.position.x = -.5; piv.add(cw);
     var rest = new T.Mesh(new T.BoxGeometry(.16, 1.0, .16), M(0x2a2d31)); put(rest, 0, 4.7, .5);
     var barOb = { t: "b", x: CP.x, z: CP.z, hw: 5.2, hd: .35, rot: rp }; obst.push(barOb);
-    // Betonblöcke als leichte Schikane
-    [[-15, -3.9], [-8, 3.9]].forEach(function (c) { var bl = new T.Mesh(new T.BoxGeometry(.9, .8, 2.4), M(0xbdbab2, TX.conc)); bl.castShadow = true; put(bl, c[0], c[1], .4, ry0); var w = W(c[0], c[1]); obst.push({ t: "b", x: w.x, z: w.z, hw: .5, hd: 1.25, rot: ry0 }); });
+    // Betonblöcke als S-Schikane: je drei vor und hinter der Schranke, abwechselnd von links und rechts in die Fahrbahn
+    var refl = new T.MeshBasicMaterial({ color: 0xd62020 }), reflW = new T.MeshBasicMaterial({ color: 0xf2f2ee });
+    [[-40, -1], [-32, 1], [-24, -1], [19, 1], [26, -1], [33, 1]].forEach(function (c) {
+      var pe0 = c[1] * 2.7, bl = new T.Group(), core = new T.Mesh(new T.BoxGeometry(3.0, .9, .9), M(0xbdbab2, TX.conc)); core.position.y = .45; core.castShadow = true; core.receiveShadow = true; bl.add(core);
+      var cap = new T.Mesh(new T.BoxGeometry(2.9, .14, .7), M(0xc9c6be, TX.conc)); cap.position.y = .97; cap.castShadow = true; bl.add(cap);
+      [-1, 1].forEach(function (f) { for (var k = 0; k < 4; k++) { var st = new T.Mesh(new T.BoxGeometry(.36, .16, .02), k % 2 ? reflW : refl); st.position.set(-1.05 + k * .7, .62, f * .46); bl.add(st); } });
+      put(bl, c[0], pe0, 0, ry0); var w = W(c[0], pe0); obst.push({ t: "b", x: w.x, z: w.z, hw: 1.55, hd: .5, rot: ry0 });
+    });
+    // Drohnennetz über dem ganzen Posten: Masten beidseits, Netz als Dach mit Durchhang und seitlichen Vorhängen
+    (function () {
+      var nc = document.createElement("canvas"); nc.width = nc.height = 64; var nx = nc.getContext("2d"); nx.strokeStyle = "#ffffff"; nx.lineWidth = 1.6; nx.beginPath(); for (var k = 0; k <= 64; k += 8) { nx.moveTo(k + .5, 0); nx.lineTo(k + .5, 64); nx.moveTo(0, k + .5); nx.lineTo(64, k + .5); } nx.stroke();
+      var ntx = new T.CanvasTexture(nc); ntx.wrapS = ntx.wrapT = T.RepeatWrapping; ntx.anisotropy = 4;
+      var nm = new T.MeshBasicMaterial({ color: 0x23272b, map: ntx, transparent: true, alphaTest: .08, opacity: .7, side: T.DoubleSide, depthWrite: false });
+      var pos = [], uv = [], idx = [], H = 6.6, PW = 12.5, NS = 10, poleM = M(0x6b4a32), rows = [];
+      function quad(a, b2, c, d, ux, uy) { var o = pos.length / 3; pos.push(a[0], a[1], a[2], b2[0], b2[1], b2[2], c[0], c[1], c[2], d[0], d[1], d[2]); uv.push(0, 0, ux, 0, ux, uy, 0, uy); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+      for (var al = -48; al <= 40; al += 11) {
+        var Lw = W(al, -PW), Rw = W(al, PW), yl = hAt(Lw.x, Lw.z) + H, yr = hAt(Rw.x, Rw.z) + H, row = [];
+        [[Lw, yl], [Rw, yr]].forEach(function (q) { var po = new T.Mesh(new T.CylinderGeometry(.09, .12, H + .3, 6), poleM); po.position.set(q[0].x, q[1] - H / 2 + .15, q[0].z); po.castShadow = true; scene.add(po); obst.push({ t: "c", x: q[0].x, z: q[0].z, r: .3 }); });
+        for (var i = 0; i <= NS; i++) { var t = i / NS, pe = -PW + 2 * PW * t, w = W(al, pe), y = Math.max(lerp(yl, yr, t) - Math.sin(t * Math.PI) * 1.0, hAt(w.x, w.z) + 4.6); row.push([w.x, y, w.z]); }
+        rows.push(row);
+      }
+      for (var r = 1; r < rows.length; r++) {
+        var A = rows[r - 1], B = rows[r];
+        for (var i = 0; i < NS; i++) {
+          // zwischen den Mastreihen hängt das Netz zusätzlich etwas durch
+          var mA = [(A[i][0] + B[i][0]) / 2, (A[i][1] + B[i][1]) / 2 - .5, (A[i][2] + B[i][2]) / 2], mB = [(A[i + 1][0] + B[i + 1][0]) / 2, (A[i + 1][1] + B[i + 1][1]) / 2 - .5, (A[i + 1][2] + B[i + 1][2]) / 2];
+          if (i === 0 || i === NS - 1) { mA[1] += .5 * (i === 0 ? 1 : 0); mB[1] += .5 * (i === NS - 1 ? 1 : 0); }
+          quad(A[i], A[i + 1], mB, mA, 1.2, 2.2); quad(mA, mB, B[i + 1], B[i], 1.2, 2.2);
+        }
+        [0, NS].forEach(function (e) { var a1 = A[e], b1 = B[e]; quad(a1, b1, [b1[0], b1[1] - 3.2, b1[2]], [a1[0], a1[1] - 3.2, a1[2]], 4.4, 1.3); });
+      }
+      var gN = new T.BufferGeometry(); gN.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); gN.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); gN.setIndex(idx);
+      var net = new T.Mesh(gN, nm); net.renderOrder = 2; scene.add(net);
+      // Spannseile entlang der Mastreihen
+      var rp2 = []; rows.forEach(function (row) { for (var i = 0; i < row.length - 1; i++) rp2.push(row[i][0], row[i][1] + .02, row[i][2], row[i + 1][0], row[i + 1][1] + .02, row[i + 1][2]); });
+      var gl2 = new T.BufferGeometry(); gl2.setAttribute("position", new T.Float32BufferAttribute(rp2, 3)); scene.add(new T.LineSegments(gl2, new T.LineBasicMaterial({ color: 0x3a3a36 })));
+    })();
     // Wachhäuschen, Sandsackstellung, Fahne
     var hut = new T.Group(); var hb = new T.Mesh(new T.BoxGeometry(2.6, 2.3, 2.6), M(0x8a7350, TX.wood)); hb.position.y = 1.15; hb.castShadow = true; hut.add(hb);
     var hr = new T.Mesh(new T.BoxGeometry(3.0, .16, 3.0), M(0x3c4530)); hr.position.y = 2.38; hut.add(hr); var hs = new T.Mesh(new T.BoxGeometry(2.9, .08, 2.9), M(SNOW)); hs.position.y = 2.5; hut.add(hs);
