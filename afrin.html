@@ -684,15 +684,15 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   var ROADN = 0;
   function roadSeg(a, b, w, tx, nocap) {
     var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = (tx || ROADTEX).clone(); t.needsUpdate = true; t.anisotropy = 8; t.repeat.set(1, L / 16);
-    var m = new T.Mesh(new T.PlaneGeometry(w, L), new T.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -(3 + ROADN * 1.2), polygonOffsetUnits: -(3 + ROADN * 1.2) }));
+    var m = new T.Mesh(new T.PlaneGeometry(w, L), new T.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -(3 + ROADN * 2) }));
     m.renderOrder = 1 + ROADN * .01;
     m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, Math.atan2(-dx, -dz), 0); m.position.set((a[0] + b[0]) / 2, .05, (a[1] + b[1]) / 2); m.receiveShadow = true; scene.add(m);
     if (nocap) return;
-    var j = new T.Mesh(new T.CircleGeometry(w / 2, 14), new T.MeshLambertMaterial({ color: 0x4a4d52, polygonOffset: true, polygonOffsetFactor: -(2 + ROADN * 1.2), polygonOffsetUnits: -(2 + ROADN * 1.2) })); j.rotation.x = -Math.PI / 2; j.position.set(b[0], .048, b[1]); scene.add(j);
+    var j = new T.Mesh(new T.CircleGeometry(w / 2, 14), new T.MeshLambertMaterial({ color: 0x4a4d52, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -(2 + ROADN * 2) })); j.rotation.x = -Math.PI / 2; j.position.set(b[0], .048, b[1]); scene.add(j);
   }
   function roadLine(pts, w, tx, nocap) { for (var i = 0; i < pts.length - 1; i++) { roadSeg(pts[i], pts[i + 1], w, tx, nocap); ROADN++; } }
   roadLine([[0, 30], [0, -340]], 20.6, ROADTEX4, true); roadLine(R, 12); roadLine([[50, -1525], [50, -1535], [150, -1535]], 9); roadLine([[150, -1535], [226, -1535], [226, -1600], [150, -1600], [150, -1535]], 8);
-  (function () { var sh = new T.Shape([new T.Vector2(-10.3, 339.8), new T.Vector2(10.3, 339.8), new T.Vector2(6, 366), new T.Vector2(-6, 366)]); var m = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshLambertMaterial({ color: 0x4a4d52, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.rotation.x = -Math.PI / 2; m.position.y = .05; m.receiveShadow = true; scene.add(m); })();
+  (function () { var sh = new T.Shape([new T.Vector2(-10.3, 339.8), new T.Vector2(10.3, 339.8), new T.Vector2(6, 366), new T.Vector2(-6, 366)]); var m = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshLambertMaterial({ color: 0x4a4d52, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })); m.rotation.x = -Math.PI / 2; m.position.y = .05; m.receiveShadow = true; scene.add(m); })();
   function disc(r, c, x, z, y, op) { var m = new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshLambertMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.rotation.x = -Math.PI / 2; m.position.set(x, y || .04, z); scene.add(m); return m; }
   function ringMesh(col, r0, r1) { var m = new T.Mesh(new T.RingGeometry(r0 || 1.5, r1 || 2, 28), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, side: T.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .15; m.visible = false; scene.add(m); return m; }
   function signCv(text, bg, fg, w, h) { var c = document.createElement("canvas"); c.width = w || 256; c.height = h || 96; var x = c.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.fillStyle = fg || "#fff"; x.font = "bold " + Math.round(c.height * .38) + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, c.width / 2, c.height / 2 + 2); return new T.CanvasTexture(c); }
@@ -866,7 +866,11 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     var wh = new T.Mesh(new T.TorusGeometry(.2, .03, 6, 14), mat(0x222222)); wh.position.set(-.55, 2.25, -3.9); wh.rotation.x = -1.15; g.add(wh);
     pm(.06, .5, .06, cl(0x222222), -.55, 2.05, -3.95);
     var fc = [0xb52a3a, 0xd8a23a, 0x2f7a6a, 0x1d2f5a];
-    for (var i = 0; i < 13; i++) pm(.09, .24, .03, cl(fc[i % 4]), -1.08 + i * .18, 2.93, -4.36);
+    pm(2.3, .025, .025, cl(0xc9a040), 0, 3.03, -4.34); for (var i = 0; i < 13; i++) { var tq = new T.Mesh(new T.CylinderGeometry(.012, .012, .14, 5), cl(fc[i % 4])); tq.position.set(-1.08 + i * .18, 2.95, -4.34); g.add(tq); var pp = new T.Mesh(new T.SphereGeometry(.04, 8, 6), mat(fc[i % 4])); pp.position.set(-1.08 + i * .18, 2.86, -4.34); g.add(pp); }
+    /* Rahmen von innen sichtbar: A-Säulen, Dachkante, Türholme; Instrumente */
+    [-1, 1].forEach(function (sd) { pm(.13, 1.0, .14, cl(0x3b2a1c), sd * 1.19, 2.6, -4.42).rotation.z = -sd * .05; pm(.1, .1, 2.45, cl(0x3b2a1c), sd * 1.22, 3.05, -3.2); pm(.07, .92, .08, cl(0x3b2a1c), sd * 1.25, 2.64, -2.88); });
+    pm(2.5, .12, .14, cl(0x3b2a1c), 0, 3.08, -4.42);
+    pm(.56, .2, .1, cl(0x1a1a1c), -.55, 2.2, -4.13); [-.68, -.42].forEach(function (gx) { var ga = new T.Mesh(new T.CylinderGeometry(.075, .075, .02, 16), new T.MeshBasicMaterial({ color: 0xf1ead6 })); ga.rotation.x = Math.PI / 2; ga.position.set(gx, 2.2, -4.075); g.add(ga); var nd = new T.Mesh(new T.BoxGeometry(.012, .06, .01), new T.MeshBasicMaterial({ color: 0xc0392b })); nd.position.set(gx + .01, 2.21, -4.06); nd.rotation.z = -.6; g.add(nd); });
     pm(.34, .14, .05, cl(0x111111), 0, 3.0, -4.22);
     for (var j = 0; j < 7; j++) { var bd = new T.Mesh(new T.SphereGeometry(.045, 6, 5), mat(fc[j % 4])); bd.position.set(.12, 2.9 - j * .09, -4.2); g.add(bd); }
     var ts = new T.Mesh(new T.ConeGeometry(.08, .22, 6), mat(0xb52a3a)); ts.position.set(.12, 2.17, -4.2); ts.rotation.x = Math.PI; g.add(ts);
@@ -893,25 +897,25 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function makeTruck() {
     var g = new T.Group(), wh = [];
     /* Lkw: Fahrerhaus mit Fenstern, Kühlergrill, Scheinwerfern, Spiegeln; Pritsche mit Bordwänden */
-    var pM = function (c, sh) { return new T.MeshPhongMaterial({ color: c, specular: 0x333333, shininess: sh || 30, flatShading: true }); }, cabM = pM(0xc4692e, 40), capM = pM(0xefe7d4, 40), chrM = pM(0xc9ced6, 80), darkM = pM(0x22252b, 10), glassM = new T.MeshPhongMaterial({ color: 0x24364c, specular: 0x9fb4c8, shininess: 90 }), woodM = mat(0x7a5a38), lampM = new T.MeshBasicMaterial({ color: 0xfff4c8 }), redM = new T.MeshBasicMaterial({ color: 0xd8321f }), ambM = new T.MeshBasicMaterial({ color: 0xffa01e });
+    var pM = function (c, sh) { return new T.MeshPhongMaterial({ color: c, specular: 0x333333, shininess: sh || 30, flatShading: true }); }, cabM = pM(0xc4692e, 40), capM = pM(0xefe7d4, 40), chrM = pM(0xc9ced6, 80), darkM = pM(0x22252b, 10), glassM = new T.MeshPhongMaterial({ color: 0x24364c, specular: 0x9fb4c8, shininess: 90 }), mirM = new T.MeshPhongMaterial({ color: 0xaebfd0, specular: 0xffffff, shininess: 120 }), woodM = mat(0x7a5a38), lampM = new T.MeshBasicMaterial({ color: 0xfff4c8 }), redM = new T.MeshBasicMaterial({ color: 0xd8321f }), ambM = new T.MeshBasicMaterial({ color: 0xffa01e });
     function bx(w, h, d, m, x, y, z, sh) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = sh !== false; b.receiveShadow = true; g.add(b); return b; }
     function pl(w, h, m, x, y, z, ry) { var q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.set(x, y, z); q.rotation.y = ry; g.add(q); return q; }
     /* Rahmen und Unterbau */
     bx(.26, .34, 9.6, darkM, -.78, .86, .4); bx(.26, .34, 9.6, darkM, .78, .86, .4); bx(1.8, .2, .3, darkM, 0, .86, 4.9);
     /* Fahrerhaus: unten Lack, oben hell, Dach mit Sonnenblende */
-    bx(2.6, 1.15, 2.5, cabM, 0, 1.675, -3.2); bx(2.6, .95, 2.5, capM, 0, 2.725, -3.2); bx(2.64, .1, 2.54, cabM, 0, 3.24, -3.2); bx(2.66, .08, .42, cabM, 0, 3.2, -4.62);
+    /* Unterteil als Wände, damit von innen keine Deckfläche als Brett im Blick liegt */ bx(2.6, 1.15, .06, cabM, 0, 1.675, -4.42); bx(2.6, 1.15, .06, cabM, 0, 1.675, -1.98); bx(.06, 1.15, 2.5, cabM, -1.27, 1.675, -3.2); bx(.06, 1.15, 2.5, cabM, 1.27, 1.675, -3.2); bx(2.6, .95, 2.5, capM, 0, 2.725, -3.2); bx(2.64, .1, 2.54, cabM, 0, 3.24, -3.2); bx(2.66, .08, .42, cabM, 0, 3.2, -4.62);
     [-.9, -.3, .3, .9].forEach(function (x) { bx(.16, .08, .08, ambM, x, 3.3, -4.4, false); });
-    bx(2.64, .07, 2.54, chrM, 0, 2.23, -3.2, false);
+    bx(.03, .07, 2.54, chrM, 1.315, 2.23, -3.2, false); bx(.03, .07, 2.54, chrM, -1.315, 2.23, -3.2, false); bx(2.64, .07, .03, chrM, 0, 2.08, -4.47, false);
     /* Fenster: Frontscheibe und Seitenfenster (von innen durchsichtig) */
     pl(2.36, .95, glassM, 0, 2.62, -4.465, Math.PI);
     [-1, 1].forEach(function (sd) { pl(1.25, .78, glassM, sd * 1.305, 2.72, -3.55, sd * Math.PI / 2); pl(.5, .78, glassM, sd * 1.305, 2.72, -2.55, sd * Math.PI / 2);
       bx(.02, 1.95, .05, darkM, sd * 1.31, 2.15, -2.85, false); bx(.02, .05, 1.6, darkM, sd * 1.31, 1.18, -3.65, false); bx(.04, .05, .22, chrM, sd * 1.33, 1.95, -3.0, false);
       bx(.04, .06, .5, darkM, sd * 1.3, 1.22, -4.25, false);
-      var arm = bx(.42, .05, .05, darkM, sd * 1.5, 2.55, -4.25, false); bx(.06, .45, .05, darkM, sd * 1.7, 2.55, -4.25, false); bx(.06, .55, .28, darkM, sd * 1.73, 2.6, -4.2); bx(.02, .48, .22, chrM, sd * 1.765, 2.6, -4.2, false);
+      bx(.36, .045, .045, darkM, sd * 1.47, 2.36, -4.36, false); bx(.36, .045, .045, darkM, sd * 1.47, 2.9, -4.36, false); bx(.25, .64, .1, darkM, sd * 1.66, 2.63, -4.36); bx(.2, .56, .02, mirM, sd * 1.66, 2.63, -4.305, false);
       bx(.5, .1, 1.7, darkM, sd * 1.2, 1.5, -4.24); bx(.5, .5, .1, darkM, sd * 1.2, 1.25, -5.1);
       bx(.22, .55, .55, darkM, sd * .55, .55, -3.0, false); bx(.24, .3, .3, chrM, sd * .55, .7, -2.55, false); });
     /* Haube, Grill, Scheinwerfer, Stoßstange */
-    bx(1.9, .8, .75, cabM, 0, 1.55, -4.83); bx(1.94, .05, .79, chrM, 0, 1.97, -4.83, false);
+    bx(1.9, .66, .75, cabM, 0, 1.47, -4.83); bx(1.94, .05, .79, cabM, 0, 1.81, -4.83, false);
     bx(1.4, .62, .06, darkM, 0, 1.5, -5.22, false); for (var gi = 0; gi < 5; gi++) bx(1.42, .04, .04, chrM, 0, 1.26 + gi * .12, -5.25, false);
     [-1, 1].forEach(function (sd) { var hl = new T.Mesh(new T.CylinderGeometry(.16, .16, .08, 14), lampM); hl.rotation.x = Math.PI / 2; hl.position.set(sd * .88, 1.48, -5.23); g.add(hl); var rg = new T.Mesh(new T.TorusGeometry(.17, .025, 6, 16), chrM); rg.position.set(sd * .88, 1.48, -5.26); g.add(rg); bx(.12, .08, .05, ambM, sd * .88, 1.22, -5.24, false); });
     bx(2.7, .28, .3, chrM, 0, .95, -5.36); bx(.9, .18, .04, capM, 0, .95, -5.52, false);
@@ -1019,7 +1023,26 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     var lm = new T.Mesh(new T.SphereGeometry(.22, 8, 6), new T.MeshBasicMaterial({ color: 0xffe0a0 })); lm.position.set(4.2, 3.0, -3.5); roomG.add(lm);
     try { roomLamp = new T.PointLight(0xffd9a0, 1.3, 22); roomLamp.position.set(0, 3.4, 1); roomG.add(roomLamp); } catch (e) { }
   })();
-  function carMesh(col, yaw) { var g = new T.Group(); box(1.9, .9, 4.2, col, 0, .85, 0, g); box(1.7, .7, 2.0, mixC(col, 0x222222, .35), 0, 1.6, .2, g); box(1.6, .5, .06, 0x3a4a5a, 0, 1.6, -.8, g, false); wheelM(g, -.95, .45, -1.3, .45); wheelM(g, .95, .45, -1.3, .45); wheelM(g, -.95, .45, 1.3, .45); wheelM(g, .95, .45, 1.3, .45); g.rotation.y = yaw; scene.add(g); return g; }
+  function carMesh(col, yaw) {
+    /* Pkw: Karosserie mit Schrägen, Scheiben, Lichtern, Stoßstangen und Felgen statt Klötzen */
+    var g = new T.Group(), paint = new T.MeshPhongMaterial({ color: col, specular: 0x444444, shininess: 45, flatShading: true }), dark = CARM.dark, gl = CARM.gl;
+    function bx(w, h, d, m, x, y, z, sh) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = sh !== false; b.receiveShadow = true; g.add(b); return b; }
+    bx(1.88, .55, 4.2, paint, 0, .72, 0); bx(1.84, .14, 1.25, paint, 0, 1.05, -1.45); bx(1.84, .14, .85, paint, 0, 1.05, 1.65);
+    var cab = new T.Mesh(CARM.cab, gl); cab.position.set(0, .99, .2); cab.castShadow = true; g.add(cab);
+    var roof = new T.Mesh(CARM.roof, paint); roof.position.set(0, .99, .2); g.add(roof);
+    [-1, 1].forEach(function (sd) { bx(.05, .56, .1, paint, sd * .82, 1.3, .15, false); bx(.06, .06, 2.3, dark, sd * .95, .62, 0, false);
+      bx(.36, .12, .05, CARM.lamp, sd * .6, .86, -2.11, false); bx(.3, .12, .05, CARM.red, sd * .64, .86, 2.11, false);
+      bx(.08, .12, .16, paint, sd * .98, 1.12, -.55, false); });
+    bx(.8, .16, .04, dark, 0, .8, -2.11, false); bx(1.96, .18, .18, dark, 0, .48, -2.1); bx(1.96, .18, .18, dark, 0, .48, 2.1); bx(.5, .12, .02, CARM.plate, 0, .5, 2.2, false);
+    [[-.95, -1.3], [.95, -1.3], [-.95, 1.3], [.95, 1.3]].forEach(function (p) { var w = wheelM(g, p[0], .45, p[1], .45); w.castShadow = true; w.add(new T.Mesh(CARM.hub, CARM.hubM)); });
+    g.rotation.y = yaw; scene.add(g); return g; }
+  var CARM = (function () {
+    var sh = new T.Shape(); sh.moveTo(-1.0, 0); sh.lineTo(-.45, .58); sh.lineTo(.75, .58); sh.lineTo(1.2, 0); sh.lineTo(-1.0, 0);
+    var cab = new T.ExtrudeGeometry(sh, { depth: 1.62, bevelEnabled: false }); cab.translate(0, 0, -.81); cab.rotateY(-Math.PI / 2);
+    var rs = new T.Shape(); rs.moveTo(-.47, .57); rs.lineTo(.77, .57); rs.lineTo(.74, .63); rs.lineTo(-.44, .63); rs.lineTo(-.47, .57);
+    var roof = new T.ExtrudeGeometry(rs, { depth: 1.66, bevelEnabled: false }); roof.translate(0, 0, -.83); roof.rotateY(-Math.PI / 2);
+    return { cab: cab, roof: roof, gl: new T.MeshPhongMaterial({ color: 0x2a3a4e, specular: 0x9fb4c8, shininess: 90, flatShading: true }), dark: new T.MeshLambertMaterial({ color: 0x1e2024 }), lamp: new T.MeshBasicMaterial({ color: 0xf4f1e2 }), red: new T.MeshBasicMaterial({ color: 0xc9251a }), plate: new T.MeshBasicMaterial({ color: 0xf2f2ea }), hub: new T.CylinderGeometry(.22, .22, .47, 10), hubM: new T.MeshLambertMaterial({ color: 0xa9b0ba }) };
+  })();
 
   /* ---------- Checkpoints, Warteschlangen ---------- */
   var CPM = [];
@@ -1089,6 +1112,21 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function near(a, b, r) { return Math.hypot(a.x - b.x, a.z - b.z) < r; }
   var WALKERS = [], FRN = 0;
   function relaxWalkers(dt) { var k = Math.min(1, dt * 9); for (var i = 0; i < WALKERS.length; i++) { var u = WALKERS[i].userData; if (u.wT === FRN) continue; if (Math.abs(u.lg[0].rotation.x) + Math.abs(u.lg[1].rotation.x) < .002) continue; u.lg[0].rotation.x *= 1 - k; u.lg[1].rotation.x *= 1 - k; if (!u.cr0) { u.ar[0].rotation.x *= 1 - k; u.ar[1].rotation.x *= 1 - k; } } } /* wer nicht mehr läuft, bekommt wieder gerade Beine */
+  /* Figuren laufen nicht durcheinander durch: wer sich bewegt, weicht aus; der Spieler wird von stehenden Figuren sanft weggeschoben */
+  function sepFigs() {
+    var L = [], fin = !!S.fin, D = .72;
+    if (player && player.visible && !S.inVeh && !S.cut) L.push(player);
+    [mate, betul, pervin, omar, man1, man2, driver, officer].forEach(function (f) { if (f && f.visible && f.parent === scene && L.indexOf(f) < 0) L.push(f); });
+    PPL.forEach(function (p) { if (p.f.visible && p.f.parent === scene) L.push(p.f); });
+    for (var i = 0; i < L.length; i++) for (var j = i + 1; j < L.length; j++) {
+      var a = L[i], b = L[j], ap = a === player && !fin ? pl : a.position, bp = b.position, dx = bp.x - ap.x, dz = bp.z - ap.z, d = Math.hypot(dx, dz);
+      if (d >= D || d < 1e-4) continue; var o = D - d, nx = dx / d, nz = dz / d, am = a.userData.wT === FRN || a === player, bm = b.userData.wT === FRN, ka = am && !bm ? 1 : (!am && bm ? 0 : .5);
+      if (a === player && !fin && !bm) ka = 1;
+      ap.x -= nx * o * ka; ap.z -= nz * o * ka; bp.x += nx * o * (1 - ka); bp.z += nz * o * (1 - ka);
+      if (a === player && !fin) { player.position.x = pl.x; player.position.z = pl.z; }
+    }
+  }
+  function suvObSet(on) { var y = suvG.rotation.y, sy = Math.abs(Math.sin(y)), cy = Math.abs(Math.cos(y)); SUVOB.x = suvG.position.x; SUVOB.z = suvG.position.z; SUVOB.hw = 1.2 * cy + 2.55 * sy; SUVOB.hd = 1.2 * sy + 2.55 * cy; SUVOB.off = !on; }
   function walkAnim(f, ph, amp) { var u = f.userData, sw = Math.sin(ph) * (amp == null ? .55 : amp); if (!u.wReg) { u.wReg = 1; WALKERS.push(f); } if (ph) u.wT = FRN; u.lg[0].rotation.x = sw; u.lg[1].rotation.x = -sw; if (u.cr0) { u.ar[0].rotation.x = u.ar[1].rotation.x = 1.35; u.ar[0].rotation.z = .16; u.ar[1].rotation.z = -.16; } else { u.ar[0].rotation.x = -sw * .8; u.ar[1].rotation.x = sw * .8; u.ar[0].rotation.z = u.ar[1].rotation.z = 0; } }
   function pushOut(x, z, rad) {
     var hit = false;
@@ -1133,7 +1171,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     pickG = realPick; pickW = realPickW; tractor.visible = herd.visible = false;
     pl.x = 0; pl.z = 8; pl.yaw = 0; look.yaw = 0; look.pitch = .25; PK.x = PK0.x; PK.z = PK0.z; PK.yaw = PK0.yaw; PK.speed = 0; placeCar(pickG, PK.x, PK.z, PK.yaw);
     betul.visible = pervin.visible = false; omar.visible = true; omar.position.set(OMAR.x, 0, OMAR.z); man1.visible = man2.visible = driver.visible = true;
-    placeCar(suvG, SUVP.x, SUVP.z, 0); placeCar(truckG, TRKL.x, TRKL.z, 0); setTrob(true); TRAIL = []; pileG.visible = false; PILOB.off = true; roomG.visible = false; truckSeat.visible = omarSeat.visible = false; truckG.userData.tarp.visible = false; truckG.userData.pals.forEach(function (p) { p.visible = false; });
+    placeCar(suvG, SUVP.x, SUVP.z, 0); suvObSet(true); placeCar(truckG, TRKL.x, TRKL.z, 0); setTrob(true); TRAIL = []; pileG.visible = false; PILOB.off = true; roomG.visible = false; truckSeat.visible = omarSeat.visible = false; truckG.userData.tarp.visible = false; truckG.userData.pals.forEach(function (p) { p.visible = false; });
     if (gateArm) gateArm.rotation.z = 0; if (borderArm) borderArm.rotation.z = 0; stnArms.forEach(function (a) { a.rotation.z = 0; }); entArm.rotation.z = 0; ENTOB.off = false;
     CPM.forEach(function (c) { c.ok = false; c.t = 0; c.d = [false, false]; c.wave = 0; }); ZONES.forEach(function (z) { z.h = [false, false]; });
     PPL.forEach(function (p) { p.f.visible = false; p.st = "tent"; p.slot = -1; p.f.position.set(p.hx, 0, p.hz); p.cool = 0; });
@@ -1142,7 +1180,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     setStage(0); chLast = 0; updateChap(); applyTime(.0); player.visible = true; mate.visible = true; if (mate && mate.parent !== scene) scene.add(mate);
   }
   function clearBed() { var bed = pickG.userData.bed; while (bed.children.length) bed.remove(bed.children[0]); }
-  function bedAdd(n) { var bed = pickG.userData.bed, big = pickG === truckG; for (var i = bed.children.length; i < n; i++) { var c = crateMesh(i), col = i % 3, row = Math.floor(i / 3); if (big) { c.position.set((col - 1) * .85, .45 + (Math.floor(i / 3) % 2) * .52, 2.2 - Math.floor(i / 6) * 1.1); bed.add(c); continue; } c.rotation.y = Math.PI / 2; c.position.set((i % 2 - .5) * .88, .25 + Math.floor(i / 4) * .52, (Math.floor(i / 2) % 2 - .5) * 1.12); bed.add(c); } }
+  function bedAdd(n) { var bed = pickG.userData.bed, big = pickG === truckG; for (var i = bed.children.length; i < n; i++) { var c = crateMesh(i), col = i % 3, row = Math.floor(i / 3); if (big) { c.position.set((col - 1) * .85, .2 + (Math.floor(i / 3) % 2) * .52, 2.2 - Math.floor(i / 6) * 1.1); bed.add(c); continue; } c.rotation.y = Math.PI / 2; c.position.set((i % 2 - .5) * .88, .25 + Math.floor(i / 4) * .52, (Math.floor(i / 2) % 2 - .5) * 1.12); bed.add(c); } }
   function applyTime(f) {
     // f 0..1 über den Tag (11:50 bis 17:00): Sonne wird tiefer und wärmer
     var u = clamp(f, 0, 1); sun.color.setRGB(1, .94 - u * .22, .82 - u * .34); sun.intensity = 1.6 - u * .45; hemi.intensity = .95 - u * .15;
@@ -1160,11 +1198,26 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function buy(t, c) { S.tons = t; S.spent = c; closePanel(); sPick(); talk("Händler", "Abgemacht. " + t + " Tonnen Mehl. Die Paletten stehen bereit, ladet sie auf den Lkw. Die Rechnung schreibt der Händler in seiner Sprache und Türkisch.", 8000); startLoad(); }
   /* ---------- Beladen in Kilis ---------- */
   var TRAIL = [];
+  /* Umweg um das Hindernis, an dem man hängt: über die günstigste Ecke */
+  function detourPt(px, pz, tx, tz) {
+    var best = null, bc = 1e9;
+    for (var i = 0; i < OBST.length; i++) { var o = OBST[i]; if (o.off) continue; var C = [];
+      if (o.hw) { if (Math.abs(px - o.x) > o.hw + .8 || Math.abs(pz - o.z) > o.hd + .8) continue; var ex = o.hw + 1.0, ez = o.hd + 1.0; C = [[o.x - ex, o.z - ez], [o.x + ex, o.z - ez], [o.x - ex, o.z + ez], [o.x + ex, o.z + ez]]; }
+      else { var dd = Math.hypot(px - o.x, pz - o.z); if (dd > o.r + .8) continue; var nx = (px - o.x) / (dd || 1), nz = (pz - o.z) / (dd || 1), rr = o.r + 1.0; C = [[o.x - nz * rr + nx * .3, o.z + nx * rr + nz * .3], [o.x + nz * rr + nx * .3, o.z - nx * rr + nz * .3]]; }
+      C.forEach(function (c) { var q = pushOut(c[0], c[1], .5), cost = Math.hypot(q.x - px, q.z - pz) + Math.hypot(tx - q.x, tz - q.z); if (cost < bc && Math.hypot(q.x - px, q.z - pz) > .6) { bc = cost; best = q; } }); }
+    if (!best) { var dx = tx - px, dz = tz - pz, dl = Math.hypot(dx, dz) || 1; best = pushOut(px - dz / dl * 2.5, pz + dx / dl * 2.5, .5); }
+    return { x: best.x, z: best.z, t: 6 };
+  }
   function moveFigC(f, x, z, v, dt) {
-    var u = f.userData, tq = pushOut(x, z, .5), ox = f.position.x, oz = f.position.z, d = moveFig(f, tq.x, tq.z, v, dt);
-    if (u.free > 0) { u.free -= dt; return d; }
+    /* Hindernisse werden umgangen statt durchlaufen: wer hängt, macht einen kurzen Seitenschritt */
+    var u = f.userData, gx = x, gz = z;
+    if (u.det) { u.det.t -= dt; if (u.det.t <= 0 || Math.hypot(u.det.x - f.position.x, u.det.z - f.position.z) < .4) u.det = null; else { gx = u.det.x; gz = u.det.z; } }
+    var tq = pushOut(gx, gz, .5), ox = f.position.x, oz = f.position.z; moveFig(f, tq.x, tq.z, v, dt);
     var q = pushOut(f.position.x, f.position.z, .5); f.position.x = q.x; f.position.z = q.z;
-    if (d > 1.0) { var mv = Math.hypot(f.position.x - ox, f.position.z - oz); u.stk = mv < v * dt * .25 ? (u.stk || 0) + dt : 0; if (u.stk > .8) { u.free = 1.6; u.stk = 0; } } else u.stk = 0;
+    var t0 = u.det ? pushOut(x, z, .5) : tq, d = Math.hypot(t0.x - f.position.x, t0.z - f.position.z);
+    if (!u.det && d > 1.0) { var mv = Math.hypot(f.position.x - ox, f.position.z - oz); u.stk = mv < v * dt * .25 ? (u.stk || 0) + dt : 0;
+      if (u.stk > .5) { u.det = detourPt(f.position.x, f.position.z, x, z); u.stk = 0; } }
+    else if (!u.det) u.stk = 0;
     return d;
   }
   function nearSide() { var y = truckG.rotation.y, f = dirOf(y), r = { x: Math.cos(y), z: -Math.sin(y) }, dx = pl.x - truckG.position.x, dz = pl.z - truckG.position.z, lx = Math.abs(dx * r.x + dz * r.z), lf = dx * f.x + dz * f.z; return lx > .9 && lx < 3.8 && lf > -5.8 && lf < 1.8; }
@@ -1178,8 +1231,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function fly4(m, from, toFn, dur, arc, done) { m.position.copy(from); scene.add(m); FTW.push({ m: m, from: new T.Vector3(from.x, from.y, from.z), toFn: toFn, t: 0, dur: dur, arc: arc, done: done }); }
   function step4(dt) { for (var i = FTW.length - 1; i >= 0; i--) { var w = FTW[i]; w.t += dt; var p = Math.min(1, w.t / w.dur), e = p * p * (3 - 2 * p), to = w.toFn(); w.m.position.set(w.from.x + (to.x - w.from.x) * e, w.from.y + (to.y - w.from.y) * e + Math.sin(Math.PI * p) * w.arc, w.from.z + (to.z - w.from.z) * e); w.m.rotation.y += dt * 4; if (p >= 1) { scene.remove(w.m); FTW.splice(i, 1); w.done(); } } }
   function flyMesh(k) { if (k === "pal") { var g = new T.Group(), p = palletMesh(); p.scale.set(.75, .75, .75); p.position.y = -.5; g.add(p); return g; } if (k === "bag") return new T.Mesh(new T.BoxGeometry(.3, .35, .22), new T.MeshLambertMaterial({ color: 0xd9c08a })); return crateMesh(0); }
-  function takeFly(k, from) { S.cHide = true; fly4(flyMesh(k), v3(from), hand4, .3, .8, function () { S.cHide = false; sPick(); }); }
-  function bedSlotW(i) { var bed = pickG.userData.bed, big = pickG === truckG, v = big ? new T.Vector3((i % 3 - 1) * .85, .45 + (Math.floor(i / 3) % 2) * .52, 2.2 - Math.floor(i / 6) * 1.1) : new T.Vector3((i % 2 - .5) * .88, .25 + Math.floor(i / 4) * .52, (Math.floor(i / 2) % 2 - .5) * 1.12); bed.updateMatrixWorld(true); return bed.localToWorld(v); }
+  function takeFly(k, from) { S.cHide = true; var fv = v3(from); if (k === "pal" && from === TRP) { var ps = truckG.userData.pals, pm = ps[clamp(S.pal, 0, ps.length - 1)]; pm.parent.updateMatrixWorld(true); fv = new T.Vector3(); pm.getWorldPosition(fv); fv.y += .55; } else if (k === "crate" && from === OUTT) { fv = new T.Vector3(OUTT.x + ((((S.stack / 4) | 0) % 3) - 1) * .98, 1.25 + (S.stack % 4) * .52, OUTT.z); } fly4(flyMesh(k), fv, hand4, .35, .8, function () { S.cHide = false; sPick(); }); }
+  function bedSlotW(i) { var bed = pickG.userData.bed, big = pickG === truckG, v = big ? new T.Vector3((i % 3 - 1) * .85, .2 + (Math.floor(i / 3) % 2) * .52, 2.2 - Math.floor(i / 6) * 1.1) : new T.Vector3((i % 2 - .5) * .88, .25 + Math.floor(i / 4) * .52, (Math.floor(i / 2) % 2 - .5) * 1.12); bed.updateMatrixWorld(true); return bed.localToWorld(v); }
   function putFly(k, to, snd, done) {
     /* Ware landet auf der Ladefläche (am nächsten freien Platz), nicht hinter dem Fahrzeug */
     var tf = function () { return v3(to, 1.5); };
@@ -1301,9 +1354,14 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function showScan(i) {
     var el = $("bscan"); if (!el) return;
     el.className = "bscan bs" + i;
-    el.innerHTML = '<div class="bs-card"><b>' + STN[i].n + '</b>' + SCAN_SVG[i] + '<span>' + SCAN_TXT[i] + '</span><i><em></em></i></div>';
+    var svg = SCAN_SVG[i], pic = avPic();
+    /* Pass und Foto zeigen den gewählten Avatar */
+    if (pic && i === 0) svg = svg.replace('<circle cx="61" cy="52" r="11" fill="#b98a60"/><path d="M45 84c2-14 30-14 32 0z" fill="#2b4a6a"/>', '<defs><clipPath id="bsc0"><rect x="40" y="32" width="42" height="52" rx="3"/></clipPath></defs><image href="' + pic + '" x="34" y="30" width="54" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#bsc0)"/>');
+    if (pic && i === 2) svg = svg.replace('<circle cx="120" cy="62" r="24" fill="#b98a60"/><path d="M98 54c2-20 42-20 44 0c-6-8-38-8-44 0z" fill="#2a1e16"/><path d="M80 144c4-34 76-34 80 0z" fill="#3a4f6a"/>', '<defs><clipPath id="bsc2"><rect x="62" y="8" width="116" height="136" rx="6"/></clipPath></defs><image href="' + pic + '" x="48" y="8" width="144" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#bsc2)"/>');
+    el.innerHTML = '<div class="bs-card"><b>' + STN[i].n + '</b>' + svg + '<span>' + SCAN_TXT[i] + '</span><i><em></em></i></div>';
     el.hidden = false; SCAN_ON = true;
   }
+  function avPic() { try { var P = window.__AVPIC; if (!P) return ""; for (var k in AVS) if (AVS[k] === AV) return P[k] || ""; } catch (e) { } return ""; }
   function hideScan() { var el = $("bscan"); if (el) { el.hidden = true; el.innerHTML = ""; } SCAN_ON = false; }
   function stationArrive(i) { S.waitExit = true; S.tAt = i; sDeliver(); talk("Team", "Der Lkw hält. Mit Aktion aussteigen, dann zum Häuschen gehen: " + STN[i].n + ".", 7000); }
   function checkBorder() {
@@ -1331,7 +1389,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     TROB.off = true; wsReset(); setStage(5); tractor.visible = herd.visible = true; ZONES.forEach(function (zz, j) { var p = pathAt((zz.s + zz.e) / 2), g = j === 0 ? tractor : herd; g.position.set(p.x - p.nx * 3.2, 0, p.z - p.nz * 3.2); g.rotation.y = yawOf(p.tx, p.tz); }); S.clockOn = true; S.gm = T0; S.cv = { s: 24, v: 0, dir: 1, boost: 0, mood: 0, pz: null }; player.visible = false; mate.visible = false; S.inVeh = true; S.veh = "truck";
     truckG.add(truckSeat); truckG.add(omarSeat); truckSeat.position.set(-.55, 1.15, -3.15); omarSeat.position.set(.15, 1.15, -3.15); truckSeat.rotation.set(0, 0, 0); omarSeat.rotation.set(0, 0, 0); truckSeat.visible = omarSeat.visible = true;
     driver.visible = false; omar.visible = false; man1.visible = man2.visible = false; $("gest").hidden = false; sDeliver();
-    var P0 = cvPose(24, 1), Y = P0.yaw; S.cv.x = P0.x; S.cv.z = P0.z; S.cv.yaw = Y; truckG.position.set(P0.x, 0, P0.z); truckG.rotation.y = Y; look.yaw = Y; S.lookOff = 0; S.prevY = Y;
+    SUVOB.off = true; var P0 = cvPose(24, 1), Y = P0.yaw; S.cv.x = P0.x; S.cv.z = P0.z; S.cv.yaw = Y; truckG.position.set(P0.x, 0, P0.z); truckG.rotation.y = Y; look.yaw = Y; S.lookOff = 0; S.prevY = Y;
     talk("Omar", "I am totally with you!", 4000); setTimeout(function () { if (S && S.run) talk("Hinweis", "Du sitzt im Führerhaus. Der Fahrer spricht kein Englisch: Mit „Uhr zeigen“ machst du ihm Tempo. An Kontrollpunkten „Papiere zeigen“ (E).", 11000); }, 4200);
   }
   function stopTruckAt(dir) {
@@ -1399,7 +1457,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     setStage(6); setTrob(true); S.cv.v = 0; S.inVeh = false; S.veh = ""; $("gest").hidden = true; player.visible = true; mate.visible = true;
     var P = cvPose(LSTOP, 1), f = dirOf(P.yaw), r = { x: Math.cos(P.yaw), z: -Math.sin(P.yaw) };
     TRP.x = P.x - r.x * 3.9 + f.x * 1.8; TRP.z = P.z - r.z * 3.9 + f.z * 1.8; pl.x = TRP.x - r.x * 1.5; pl.z = TRP.z - r.z * 1.5 + 3; mate.position.set(pl.x - 2, 0, pl.z + 2);
-    truckSeat.visible = omarSeat.visible = false; omar.visible = true; omar.position.set(P.x - r.x * 5, 0, P.z + 6); man1.visible = man2.visible = true; man1.position.set(suvG.position.x - 4.5, 0, suvG.position.z); man2.position.set(suvG.position.x - 4.5, 0, suvG.position.z - 2.5);
+    truckSeat.visible = omarSeat.visible = false; omar.visible = true; omar.position.set(P.x - r.x * 5, 0, P.z + 6); suvObSet(true); man1.visible = man2.visible = true; man1.position.set(suvG.position.x - 4.5, 0, suvG.position.z); man2.position.set(suvG.position.x - 4.5, 0, suvG.position.z - 2.5);
     S.palTot = S.tons; S.pal = S.palTot; S.dpal = 0; truckG.userData.tarp.visible = false; truckG.userData.pals.forEach(function (p, i) { p.visible = i < S.pal; });
     S.assist = 0; pickG = truckG; pickW = truckG.userData.wheels; PK.x = truckG.position.x; PK.z = truckG.position.z; PK.yaw = truckG.rotation.y; PK.speed = 0; PKR.x = PK.x + Math.sin(PK.yaw) * 6.9; PKR.z = PK.z + Math.cos(PK.yaw) * 6.9; clearBed(); S.loaded = 0;
     S.arrGM = S.gm; talk("Omar", "I am totally with you! Das ist die Bäckerei. Entlade das Mehl seitlich vom Lkw und trage es zum Trichter.", 7000);
@@ -1633,7 +1691,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     if (S.stage < 6 || S.stage > 7) return;
     breads.forEach(function (b, i) { b.visible = S.bakeOn; }); if (S.bakeOn) conv.rotation.y += dt * 1.1;
     if (S.bakeOn) { S.crTimer += dt; var maxc = Math.floor(S.flour * .48 + .5); if (S.crTimer >= 6 && S.made < maxc) { S.crTimer = 0; S.made++; S.stack++; } }
-    var cur = crateStack.children.length; while (cur < S.stack) { var c = crateMesh(cur); c.position.set(0, .5 + (cur % 4) * .52, ((cur / 4) | 0) * 1.0 - .5); crateStack.add(c); cur++; } while (crateStack.children.length > S.stack) crateStack.remove(crateStack.children[crateStack.children.length - 1]);
+    var cur = crateStack.children.length; while (cur < S.stack) { var c = crateMesh(cur); c.position.set((((cur / 4) | 0) % 3 - 1) * .98, .25 + (cur % 4) * .52, 0); crateStack.add(c); cur++; } while (crateStack.children.length > S.stack) crateStack.remove(crateStack.children[crateStack.children.length - 1]);
   }
 
   /* ---------- Camp ---------- */
@@ -1828,7 +1886,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
         var ps = new T.Scene(), pc = new T.PerspectiveCamera(30, 1, .1, 30); ps.add(new T.HemisphereLight(0xffffff, 0x667788, .95)); var pd = new T.DirectionalLight(0xffffff, .8); pd.position.set(-2, 4, -3); ps.add(pd);
         ids.forEach(function (id) { var g = buildAvatar(id); ps.add(g); pc.position.set(0, 1.93, -1.75); pc.lookAt(0, 1.86, 0); pr.render(ps, pc); pics[id] = oc.toDataURL("image/png"); ps.remove(g); });
         pr.dispose(); if (pr.forceContextLoss) pr.forceContextLoss();
-      } catch (e1) { pics = {}; }
+      } catch (e1) { pics = {}; } window.__AVPIC = pics;
       ids.forEach(function (id) { var im = document.querySelector ? document.querySelector('.av[data-id="' + id + '"] .avb') : null; if (im && pics[id]) { im.innerHTML = "<img alt=\"\" src=\"" + pics[id] + "\">"; } });
       // große drehbare Vorschau
       var r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -2066,6 +2124,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
         camera.position.set(cx + (Math.random() - .5) * shake, cy, cz + (Math.random() - .5) * shake); camera.lookAt(pl.x, tyc, pl.z);
       }
     }
+    if (S && S.run && !S.over) sepFigs();
     relaxWalkers(dt);
     var cp0 = camera.position; if (skyM) skyM.position.set(cp0.x, 0, cp0.z);
     sun.position.set(cp0.x + 70, 90, cp0.z + 50); sun.target.position.set(cp0.x, 0, cp0.z); sun.target.updateMatrixWorld();
