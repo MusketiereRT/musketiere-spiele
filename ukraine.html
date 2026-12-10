@@ -982,6 +982,7 @@ html:not(.touch) .touchonly{display:none!important}
     xs.fillStyle = "#fff"; xs.fillRect(0, 0, 256, 192); xs.fillStyle = "#d9382b"; xs.beginPath(); xs.moveTo(128, 8); xs.lineTo(246, 176); xs.lineTo(10, 176); xs.closePath(); xs.fill(); xs.fillStyle = "#fff"; xs.beginPath(); xs.moveTo(128, 40); xs.lineTo(218, 164); xs.lineTo(38, 164); xs.closePath(); xs.fill();
     xs.fillStyle = "#222"; xs.textAlign = "center"; xs.font = "bold 40px Barlow, Arial, sans-serif"; xs.fillText("МІНИ", 128, 122); xs.font = "bold 24px Barlow, Arial, sans-serif"; xs.fillText("MINEN", 128, 152);
     var signM = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cvS), side: T.DoubleSide }), postM = new T.MeshLambertMaterial({ color: 0x555555 });
+    var CPq = { x: PATH[7].x + (PATH[8].x - PATH[7].x) * .72, z: PATH[7].z + (PATH[8].z - PATH[7].z) * .72 };
     MF.forEach(function (f, fi) {
       function W(al, pe) { return { x: f.x + f.ax * al - f.az * pe, z: f.z + f.az * al + f.ax * pe }; }
       var rows = Math.floor(2 * f.hw / f.rowSp);
@@ -989,7 +990,7 @@ html:not(.touch) .touchonly{display:none!important}
         var al = -f.hw + (r + .5) * f.rowSp, off = (r % 2) * f.colSp / 2;
         for (var pe = -f.hl + 4 + off; pe < f.hl - 3; pe += f.colSp) {
           var q = W(al + (mr() - .5) * 1.6, pe + (mr() - .5) * 1.6);
-          if (Math.hypot(q.x - PATH[5].x, q.z - PATH[5].z) < 25 || riverD(q.x, q.z) < 14) continue;
+          if (Math.hypot(q.x - PATH[5].x, q.z - PATH[5].z) < 25 || riverD(q.x, q.z) < 14 || Math.hypot(q.x - CPq.x, q.z - CPq.z) < 52) continue; /* Platz zwischen Posten-Schikane und Minenfeld */
           var y = hAt(q.x, q.z) + .06;
           MINES.push({ x: q.x, z: q.z, y: y, i: mlist.length, live: true, vr: f.vr, dv: f.dv, dp: 30 });
           mlist.push({ x: q.x, y: y, z: q.z, sx: .9, sy: .12, sz: .9, c: 0x6d7358 }); dlist.push({ x: q.x, y: y + .1, z: q.z, sx: .28, sy: .1, sz: .28, c: 0xff3b2e });
@@ -1621,8 +1622,8 @@ html:not(.touch) .touchonly{display:none!important}
     var barOb = { t: "b", x: CP.x, z: CP.z, hw: 5.2, hd: .35, rot: rp }; obst.push(barOb);
     // Betonblöcke als S-Schikane: je drei vor und hinter der Schranke, abwechselnd von links und rechts in die Fahrbahn
     var refl = new T.MeshBasicMaterial({ color: 0xd62020 }), reflW = new T.MeshBasicMaterial({ color: 0xf2f2ee });
-    [[-40, -1], [-32, 1], [-24, -1], [19, 1], [26, -1], [33, 1]].forEach(function (c) {
-      var pe0 = c[1] * 2.7, bl = new T.Group(), core = new T.Mesh(new T.BoxGeometry(3.0, .9, .9), M(0xbdbab2, TX.conc)); core.position.y = .45; core.castShadow = true; core.receiveShadow = true; bl.add(core);
+    [[-52, -1], [-38, 1], [-24, -1], [7, 1], [17, -1], [27, 1]].forEach(function (c) {
+      var pe0 = c[1] * 3.2, bl = new T.Group(), core = new T.Mesh(new T.BoxGeometry(3.0, .9, .9), M(0xbdbab2, TX.conc)); core.position.y = .45; core.castShadow = true; core.receiveShadow = true; bl.add(core);
       var cap = new T.Mesh(new T.BoxGeometry(2.9, .14, .7), M(0xc9c6be, TX.conc)); cap.position.y = .97; cap.castShadow = true; bl.add(cap);
       [-1, 1].forEach(function (f) { for (var k = 0; k < 4; k++) { var st = new T.Mesh(new T.BoxGeometry(.36, .16, .02), k % 2 ? reflW : refl); st.position.set(-1.05 + k * .7, .62, f * .46); bl.add(st); } });
       put(bl, c[0], pe0, 0, ry0); var w = W(c[0], pe0); obst.push({ t: "b", x: w.x, z: w.z, hw: 1.55, hd: .5, rot: ry0 });
@@ -1634,7 +1635,7 @@ html:not(.touch) .touchonly{display:none!important}
       var nm = new T.MeshBasicMaterial({ color: 0x23272b, map: ntx, transparent: true, alphaTest: .08, opacity: .7, side: T.DoubleSide, depthWrite: false });
       var pos = [], uv = [], idx = [], H = 6.6, PW = 12.5, NS = 10, poleM = M(0x6b4a32), rows = [];
       function quad(a, b2, c, d, ux, uy) { var o = pos.length / 3; pos.push(a[0], a[1], a[2], b2[0], b2[1], b2[2], c[0], c[1], c[2], d[0], d[1], d[2]); uv.push(0, 0, ux, 0, ux, uy, 0, uy); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); }
-      for (var al = -48; al <= 40; al += 11) {
+      for (var al = -58; al <= 32; al += 10) {
         var Lw = W(al, -PW), Rw = W(al, PW), yl = hAt(Lw.x, Lw.z) + H, yr = hAt(Rw.x, Rw.z) + H, row = [];
         [[Lw, yl], [Rw, yr]].forEach(function (q) { var po = new T.Mesh(new T.CylinderGeometry(.09, .12, H + .3, 6), poleM); po.position.set(q[0].x, q[1] - H / 2 + .15, q[0].z); po.castShadow = true; scene.add(po); obst.push({ t: "c", x: q[0].x, z: q[0].z, r: .3 }); });
         for (var i = 0; i <= NS; i++) { var t = i / NS, pe = -PW + 2 * PW * t, w = W(al, pe), y = Math.max(lerp(yl, yr, t) - Math.sin(t * Math.PI) * 1.0, hAt(w.x, w.z) + 4.6); row.push([w.x, y, w.z]); }
