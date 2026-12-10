@@ -498,16 +498,19 @@ html.touch #joy{display:block}
     var sk = o.skin, dk = ((sk >> 16 & 255) * .86 << 16) | ((sk >> 8 & 255) * .86 << 8) | (sk & 255) * .86, hair = o.hair;
     var hb = mk(new T.SphereGeometry(1, 22, 16), sk, 0, 1.79, 0); hb.scale.set(.185, .215, .175); xh(.04, .1, .07, sk, -.2, 1.78, 0); xh(.04, .1, .07, sk, .2, 1.78, 0); xh(.05, .08, .05, dk, 0, 1.78, -.175);
     [-1, 1].forEach(function (s) { xh(.075, .05, .02, 0xf4f4f0, s * .085, 1.845, -.166); xh(.04, .045, .02, 0x1c140e, s * .085, 1.845, -.173); xh(.09, .022, .02, hair, s * .085, 1.884, -.168); });
-    if (!o.bald && !o.hat) { var hc = mk(new T.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI * .3), hair, 0, 1.79, .006); hc.scale.set(.197, .224, .19); }
     if (o.bald) { hb.scale.y = .155; hb.position.y = 1.73; mk(new T.SphereGeometry(.5, 16, 12), sk, 0, 1.88, 0).scale.set(.385, .42, .35); }
-    function rmH(geo, col, x, y, z, ds) { var q = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, side: ds ? T.DoubleSide : T.FrontSide })); q.position.set(x, y, z); q.castShadow = true; H.add(q); return q; }
+    function rmH(geo, col, x, y, z, ds) { var q = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, side: ds ? T.DoubleSide : T.FrontSide })); q.position.set(x, y, z); q.castShadow = true; H.add(q); return q; } /* Haare rund statt Klötzchen: Kappe, Hinterkopf, je nach Frisur lange Haare, Dutt, Strähnen */ function roundHair(col, st, helm) { var P = Math.PI;
+      if (!helm) rmH(new T.SphereGeometry(1, 20, 10, 0, P * 2, 0, P * .3), col, 0, 1.79, .006).scale.set(.197, .224, .19);
+      var lng = st === "long" || st === "bun" || st === "medium", sh = rmH(new T.SphereGeometry(1, 20, 12, lng ? -.3 : .18, lng ? P + .6 : P - .36, helm ? P * .3 : 0, helm ? (lng ? P * .5 : P * .32) : (lng ? P * .8 : P * .62)), col, 0, 1.79, .01, true); sh.scale.set(.2, .232, .195);
+      if (st === "long") { var fl = rmH(new T.CylinderGeometry(.2, .19, .52, 18, 1, true, -1.3, 2.6), col, 0, 1.54, .06, true); fl.scale.z = .9; [-1, 1].forEach(function (s) { rmH(new T.CylinderGeometry(.05, .04, .42, 8), col, s * .19, 1.6, -.03); rmH(new T.SphereGeometry(.04, 8, 6), col, s * .19, 1.39, -.03); }); }
+      if (st === "bun" || st === "medium") [-1, 1].forEach(function (s) { rmH(new T.CylinderGeometry(.045, .04, .28, 8), col, s * .19, 1.7, -.02); rmH(new T.SphereGeometry(.04, 8, 6), col, s * .19, 1.56, -.02); });
+      if (st === "bun") { rmH(new T.SphereGeometry(.1, 14, 10), col, 0, 1.9, .2); rmH(new T.TorusGeometry(.065, .02, 6, 14), 0xf4f4ee, 0, 1.85, .18).rotation.x = P / 2 - .5; rmH(new T.SphereGeometry(1, 10, 8), col, 0, 1.68, .24).scale.set(.06, .13, .06); }
+    }
     if (o.beard) { var bc = o.beard[0], mc = o.beard[1]; rmH(new T.SphereGeometry(1, 18, 10, Math.PI * 1.5 - 1.15, 2.3, Math.PI * .56, Math.PI * .3), bc, 0, 1.79, 0, true).scale.set(.198, .23, .19); rmH(new T.SphereGeometry(.1, 12, 8), bc, 0, 1.615, -.1).scale.set(1.3, .78, .85); rmH(new T.CylinderGeometry(.03, .03, .17, 8), mc, 0, 1.733, -.178).rotation.z = Math.PI / 2; xh(.08, .018, .02, 0x5a2a28, 0, 1.7, -.185); }
     else if (o.mous) { rmH(new T.CylinderGeometry(.032, .032, .2, 10), o.mous, 0, 1.74, -.18).rotation.z = Math.PI / 2; [-1, 1].forEach(function (s) { rmH(new T.SphereGeometry(.036, 10, 8), o.mous, s * .1, 1.722, -.172); }); xh(.08, .018, .02, 0x8a3a34, 0, 1.69, -.165); }
     else if (o.female) xh(.09, .022, .02, 0xb4524f, 0, 1.7, -.168);
     else xh(.1, .02, .02, 0x8a3a34, 0, 1.718, -.168);
-    if (o.female) { xh(.36, .26, .06, hair, 0, 1.76, .17); xh(.05, .3, .18, hair, -.19, 1.74, -.02); xh(.05, .3, .18, hair, .19, 1.74, -.02); }
-    else if (o.longHair) { xh(.38, .4, .07, hair, 0, 1.79, .17); xh(.04, .24, .3, hair, -.19, 1.87, 0); xh(.04, .24, .3, hair, .19, 1.87, 0); }
-    else if (!o.bald) xh(.34, .14, .05, hair, 0, 1.8, .17);
+    if (o.female) roundHair(hair, "medium", !!o.hat); else if (!o.bald) roundHair(hair, "short", false);
     var gc = 0x3a3a40;
     if (o.glasses === "round") { xh(.02, .02, .19, gc, -.19, 1.845, -.08); xh(.02, .02, .19, gc, .19, 1.845, -.08); [-1, 1].forEach(function (s) { mk(new T.TorusGeometry(.07, .012, 6, 14), gc, s * .085, 1.845, -.178); }); xh(.05, .014, .014, gc, 0, 1.86, -.178); }
     H.position.y = .14; f.userData.head = H; return H;
