@@ -1133,8 +1133,10 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     for (var i = 0; i < L.length; i++) for (var j = i + 1; j < L.length; j++) {
       var a = L[i], b = L[j], ap = a === player && !fin ? pl : a.position, bp = b.position, dx = bp.x - ap.x, dz = bp.z - ap.z, d = Math.hypot(dx, dz);
       if (d >= D || d < 1e-4) continue; var o = D - d, nx = dx / d, nz = dz / d, am = a.userData.wT === FRN || a === player, bm = b.userData.wT === FRN, ka = am && !bm ? 1 : (!am && bm ? 0 : .5);
-      if (a === player && !fin && !bm) ka = 1;
-      ap.x -= nx * o * ka; ap.z -= nz * o * ka; bp.x += nx * o * (1 - ka); bp.z += nz * o * (1 - ka);
+      if (a !== player || fin) ka = .5; else if (!bm) ka = 1;
+      /* Begegnung im Gehen: beide weichen nach rechts aus, statt sich auf der Stelle gegenseitig zurückzuschieben */
+      var tx = 0, tz = 0; if (am && bm) { tx = -nz * o * .7; tz = nx * o * .7; }
+      ap.x -= nx * o * ka - tx; ap.z -= nz * o * ka - tz; bp.x += nx * o * (1 - ka) - tx; bp.z += nz * o * (1 - ka) - tz;
       if (a === player && !fin) { player.position.x = pl.x; player.position.z = pl.z; }
     }
   }
