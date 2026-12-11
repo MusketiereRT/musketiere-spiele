@@ -1,4 +1,14 @@
-<title>Musketiere Mission 3</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b2a5b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Musketiere"><link rel="apple-touch-icon" href="/app/icon-180.png"><link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32.png"><script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script><meta property="og:type" content="website"><meta property="og:title" content="Musketiere Mission 3 · Hatay"><meta property="og:description" content="Spiel echte Hilfseinsätze nach: sieben Missionen aus den Einsätzen der Drei Musketiere Reutlingen e.V., von Nepal bis Izmir. Kostenlos im Browser."><meta property="og:url" content="https://spiel.3musketiere.org/hatay.html"><meta property="og:image" content="https://spiel.3musketiere.org/vorschau.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="description" content="Spiel echte Hilfseinsätze nach: sieben Missionen aus den Einsätzen der Drei Musketiere Reutlingen e.V., von Nepal bis Izmir. Kostenlos im Browser."><meta name="twitter:card" content="summary_large_image">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Musketiere Mission 3</title><style>/* Laptop-Ansicht für E-Mails: Bildschirm mit Rahmen, Fensterleiste und Tastaturunterteil */
+#wash.lap{flex-direction:column;justify-content:center}
+#wash.lap .card{width:92%;max-width:720px;max-height:calc(100% - 40px);background:#eef1f5;color:#1c2433;border:12px solid #15181d;border-top-width:16px;border-radius:14px 14px 6px 6px;padding:0 18px 14px;margin:0 auto;box-shadow:0 0 0 2px #3a3f47,0 18px 40px rgba(0,0,0,.5)}
+#wash.lap .card .eyebrow{position:sticky;top:0;z-index:1;margin:0 -18px 6px;padding:9px 14px 9px 66px;background:#dfe4ea;color:#3a4656;border-bottom:1px solid #c9d0d8;background-image:radial-gradient(circle at 18px 50%,#ff5f57 5px,transparent 6px),radial-gradient(circle at 34px 50%,#febc2e 5px,transparent 6px),radial-gradient(circle at 50px 50%,#28c840 5px,transparent 6px)}
+#wash.lap .card h1{color:#14213a}
+#wash.lap .card .fg,#wash.lap .card p,#wash.lap .msg{color:#2b3646}
+#wash.lap #wClose{color:#2b3646;border-color:#9aa6b4}
+#lapBase{width:100%;max-width:800px;height:16px;flex:0 0 16px;margin:0 auto;background:linear-gradient(#d6dade,#9da2a9);border-radius:2px 2px 14px 14px;position:relative;box-shadow:0 10px 18px rgba(0,0,0,.45)}
+#lapBase::before{content:"";position:absolute;left:50%;top:0;width:110px;height:6px;margin-left:-55px;background:#878c93;border-radius:0 0 8px 8px}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b2a5b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Musketiere"><link rel="apple-touch-icon" href="/app/icon-180.png"><link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32.png"><script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script><meta property="og:type" content="website"><meta property="og:title" content="Musketiere Mission 3 · Hatay"><meta property="og:description" content="Spiel echte Hilfseinsätze nach: sieben Missionen aus den Einsätzen der Drei Musketiere Reutlingen e.V., von Nepal bis Izmir. Kostenlos im Browser."><meta property="og:url" content="https://spiel.3musketiere.org/hatay.html"><meta property="og:image" content="https://spiel.3musketiere.org/vorschau.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="description" content="Spiel echte Hilfseinsätze nach: sieben Missionen aus den Einsätzen der Drei Musketiere Reutlingen e.V., von Nepal bis Izmir. Kostenlos im Browser."><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -243,6 +253,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       <div class="row" id="wBtns"></div>
       <div class="row"><button class="btn ghost" id="wClose" type="button">Schließen (Fortschritt bleibt)</button></div>
     </div>
+    <div id="lapBase" hidden></div>
   </div>
 
   <div class="overlay" id="start">
@@ -324,6 +335,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     var e = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), w = /[A-Za-zÄÖÜäöüß0-9]/;
     return [new RegExp((w.test(k.charAt(0)) ? "(?<![A-Za-zÄÖÜäöüß])" : "") + e + (w.test(k.charAt(k.length - 1)) ? "(?![A-Za-zÄÖÜäöüß])" : ""), "g"), FR[k]];
   });
+  window.__trs = function (s) { return trs(s); };
   function trs(s) {
     if (LANG !== "en" || typeof s !== "string" || !/[A-Za-zÄÖÜäöüß]/.test(s)) return s;
     var t = nm(s); if (Object.prototype.hasOwnProperty.call(EX, t)) return s.replace(s.trim(), EX[t]);
@@ -859,7 +871,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   var MR = [[-250, 536], [-250, 480], [-190, 440], [-120, 430], [-60, 390], [-60, 150], [-30, 120], [0, 106], [0, 58]];
   var GR = [[-120, 430], [290, 430]];
   function bez(p0, c, p2, n) { var o = []; for (var i = 0; i <= n; i++) { var u = i / n, v = 1 - u; o.push([v * v * p0[0] + 2 * v * u * c[0] + u * u * p2[0], v * v * p0[1] + 2 * v * u * c[1] + u * u * p2[1]]); } return o; }
-  var RAMP_IN = bez([-34, 430], [-84, 430], [-84, 443], 22).concat([[-84, 450]]), RAMP_OUT = [[-106, 450]].concat(bez([-106, 443], [-106, 430], [-134, 430], 22)); RAMP_IN.w = 7; RAMP_OUT.w = 7;
+  var RAMP_IN = bez([-34, 430], [-84, 430], [-84, 443], 22).concat([[-84, 450]]), RAMP_OUT = [[-106, 450]].concat(bez([-106, 443], [-107, 428.6], [-136, 432.3], 22)); RAMP_IN.w = 7; RAMP_OUT.w = 7;
   // Abzweigung von der Händlerstraße nach Süden zur Jandarma und zum Camp (mit Einmündungsbögen)
   var BR = [[-60, 430], [-60, 390]], BR_E = bez([-45, 430], [-60, 430], [-60, 415], 12), BR_W = bez([-75, 430], [-60, 430], [-60, 415], 12); BR.w = 7; BR_E.w = 7; BR_W.w = 7;
   var ROADS = [MR, GR, RAMP_IN, RAMP_OUT, BR, BR_E, BR_W];
@@ -869,7 +881,23 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   (function () {
     function ribbon(a, b, w, col, y) { var L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = new T.Mesh(new T.PlaneGeometry(w, L + .2), new T.MeshLambertMaterial({ color: col, polygonOffset: true, polygonOffsetFactor: y > .08 ? -6 : -2, polygonOffsetUnits: y > .08 ? -6 : -2 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; var gr = new T.Group(); gr.add(s); gr.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2); gr.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); scene.add(gr); }
     function joint(p, r, col, y) { var d = new T.Mesh(new T.CircleGeometry(r, 16), new T.MeshLambertMaterial({ color: col, polygonOffset: true, polygonOffsetFactor: y > .08 ? -6 : -2, polygonOffsetUnits: y > .08 ? -6 : -2 })); d.rotation.x = -Math.PI / 2; d.receiveShadow = true; d.position.set(p[0], y, p[1]); scene.add(d); }
-    ROADS.forEach(function (rd) { var rw = rd.w || 7; for (var i = 0; i < rd.length - 1; i++) { ribbon(rd[i], rd[i + 1], rw + 3.5, 0xa39776, .06); ribbon(rd[i], rd[i + 1], rw, 0x4a4742, .1); } rd.forEach(function (p) { joint(p, (rw + 3.5) / 2, 0xa39776, .06); joint(p, rw / 2, 0x4a4742, .1); }); });
+    /* Straße als durchgehendes Band mit Gehrung an den Knicken: keine überstehenden Ecken (Beulen) mehr am Rand */
+    function strip(rd, w, col, y) {
+      var pos = [], nor = [], idx = [], n = rd.length;
+      for (var i = 0; i < n; i++) {
+        var a = rd[Math.max(0, i - 1)], b = rd[Math.min(n - 1, i + 1)], p = rd[i];
+        var d0 = i > 0 ? [p[0] - a[0], p[1] - a[1]] : [b[0] - p[0], b[1] - p[1]], d1 = i < n - 1 ? [b[0] - p[0], b[1] - p[1]] : d0;
+        var l0 = Math.hypot(d0[0], d0[1]) || 1, l1 = Math.hypot(d1[0], d1[1]) || 1, n0 = [-d0[1] / l0, d0[0] / l0], n1 = [-d1[1] / l1, d1[0] / l1];
+        var m = [n0[0] + n1[0], n0[1] + n1[1]], ml = Math.hypot(m[0], m[1]) || 1; m = [m[0] / ml, m[1] / ml];
+        var k = (w / 2) / Math.max(.45, m[0] * n1[0] + m[1] * n1[1]);
+        var ext = (i === 0 ? -.1 : i === n - 1 ? .1 : 0), ex = [d1[0] / l1 * ext, d1[1] / l1 * ext];
+        pos.push(p[0] + m[0] * k + ex[0], y, p[1] + m[1] * k + ex[1], p[0] - m[0] * k + ex[0], y, p[1] - m[1] * k + ex[1]); nor.push(0, 1, 0, 0, 1, 0);
+        if (i > 0) { var o = (i - 1) * 2; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
+      }
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+      var ms = new T.Mesh(g, new T.MeshLambertMaterial({ color: col, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: y > .08 ? -6 : -2, polygonOffsetUnits: y > .08 ? -6 : -2 })); ms.receiveShadow = true; scene.add(ms);
+    }
+    ROADS.forEach(function (rd) { var rw = rd.w || 7; strip(rd, rw + 3.5, 0xa39776, .06); strip(rd, rw, 0x4a4742, .1); });
   })();
   /* Reifen stehen auf dem Belag statt darin: Asphalt liegt auf .1, Randstreifen auf .06, Parkfeld auf .15 */
   var VANJ = 0;
@@ -943,7 +971,32 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     [[-5, -4], [5, -4], [-5, 4], [5, 4]].forEach(function (q) { if (Math.random() < .6) MG.box(.6, floors * .95 + 1.4, .6, 0x7a756b, x + q[0], (floors * .95 + 1.4) / 2, z + q[1], 0, 0, (Math.random() - .5) * .3); });
     rubbleM(x, z, 8, 1.4); OBST.push({ x: x, z: z, r: 8 });
   }
-  function wrecked(x, z, rot) { var g = new T.Group(); box(2, 1.1, 4.2, [0xcfd4d6, 0x8a2f2f, 0x2e3e5a][Math.floor(Math.random() * 3)], 0, .65, 0, g); box(1.7, .8, 2, 0x39424e, 0, 1.5, -.2, g, false); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); OBST.push({ x: x, z: z, r: 2.6 }); }
+  /* Autowrack statt Klotz: Karosserie mit Säulen, eingedrückter oder offener Haube, leeren Fenstern, Felgen; ausgebrannt, verunfallt oder ausgeschlachtet */
+  var WKM = { char: new T.MeshLambertMaterial({ color: 0x2b2826, flatShading: true }), rust: new T.MeshLambertMaterial({ color: 0x6e3f22, flatShading: true }), dark: new T.MeshLambertMaterial({ color: 0x141414, flatShading: true }), rim: new T.MeshLambertMaterial({ color: 0x55585c, flatShading: true }), glass: new T.MeshPhongMaterial({ color: 0x1d2630, specular: 0x8899aa, shininess: 80, flatShading: true }), tire: new T.MeshLambertMaterial({ color: 0x1a1a1a, flatShading: true }), soot: new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .45, depthWrite: false }) };
+  function wreckCar(g, kind, col) {
+    var burnt = kind === "burnt", strip = kind === "strip", paint = burnt ? WKM.char : new T.MeshLambertMaterial({ color: col, flatShading: true }), lift = burnt ? -.14 : 0;
+    function bx(w, h, d, m, x, y, z, rx, ry, rz) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y + lift, z); b.rotation.set(rx || 0, ry || 0, rz || 0); b.castShadow = true; b.receiveShadow = true; g.add(b); return b; }
+    bx(1.86, .5, 3.4, paint, 0, .66, .2); bx(1.8, .38, .7, paint, 0, .6, -1.75, kind === "crash" ? .35 : 0, 0, kind === "crash" ? .12 : 0);
+    bx(1.78, .07, 1.15, paint, 0, kind === "crash" ? 1.02 : .93, -1.2, kind === "crash" ? -.32 : (strip || burnt ? -.9 : 0), 0, 0).position.z += strip || burnt ? .25 : 0;
+    if (strip || burnt) g.children[g.children.length - 1].position.y += .45;
+    bx(1.8, .1, .85, paint, 0, .95, 1.55);
+    [[-1, -.6], [1, -.6], [-1, 1.15], [1, 1.15]].forEach(function (c) { bx(.08, .58, .08, paint, c[0] * .8, 1.2, c[1], c[1] < 0 ? .35 : -.25, 0, burnt ? c[0] * .06 : 0); });
+    bx(.07, .55, .07, paint, -.8, 1.2, .3); bx(.07, .55, .07, paint, .8, 1.2, .3);
+    bx(1.62, .07, 1.6, paint, 0, 1.48, .3, 0, 0, burnt ? .05 : 0);
+    if (!burnt) { var gl = bx(1.55, .5, .04, WKM.glass, 0, 1.2, -.68, .4, 0, 0); if (kind === "crash") gl.rotation.z = .08; bx(1.5, .45, .04, WKM.glass, 0, 1.2, 1.2, -.3, 0, 0); [-1, 1].forEach(function (sd) { if (Math.random() < .6) bx(.03, .4, .7, WKM.glass, sd * .81, 1.22, .75); }); }
+    bx(1.5, .35, .5, burnt ? WKM.dark : WKM.char, 0, .98, .05); bx(1.5, .35, .5, burnt ? WKM.dark : WKM.char, 0, .98, .95);
+    if (burnt) for (var k = 0; k < 7; k++) bx(.02 + Math.random() * .03, .18 + Math.random() * .2, .3 + Math.random() * .5, WKM.rust, (Math.random() < .5 ? -1 : 1) * .935, .62 + Math.random() * .1, -1 + Math.random() * 2.4);
+    bx(1.9, .18, .14, burnt ? WKM.rust : WKM.dark, 0, .4, -2.12, 0, 0, kind === "crash" ? .25 : 0); bx(1.9, .18, .14, burnt ? WKM.rust : WKM.dark, 0, .42, 2.13);
+    [[-.95, -1.3], [.95, -1.3], [-.95, 1.3], [.95, 1.3]].forEach(function (c, i) {
+      if (strip && c[0] > 0 && c[1] > 0) { bx(.5, .3, .5, WKM.rust, .7, .15, 1.3); return; }
+      var r = burnt ? .3 : .4, w = new T.Mesh(new T.CylinderGeometry(r, r, burnt ? .14 : .26, 12), burnt ? WKM.rim : WKM.tire); w.rotation.z = Math.PI / 2; w.position.set(c[0], r + (burnt ? 0 : 0), c[1]); if (kind === "crash" && i === 0) w.scale.set(1, .25, .72); w.castShadow = true; g.add(w);
+      if (!burnt) { var hb = new T.Mesh(new T.CylinderGeometry(.2, .2, .28, 8), WKM.rim); hb.rotation.z = Math.PI / 2; hb.position.copy(w.position); g.add(hb); }
+    });
+    if (burnt) { var so = new T.Mesh(new T.CircleGeometry(2.8, 20), WKM.soot); so.rotation.x = -Math.PI / 2; so.position.y = .035; so.scale.set(.8, 1.15, 1); g.add(so); }
+    if (kind === "crash") g.rotation.z = .03;
+    return g;
+  }
+  function wrecked(x, z, rot) { var g = new T.Group(), burn = [[-68, 332], [-66, 262], [-67, 186]].some(function (q) { return q[0] === x && q[1] === z; }); wreckCar(g, burn ? "burnt" : "crash", [0xcfd4d6, 0x8a2f2f, 0x2e3e5a][Math.floor(Math.random() * 3)]); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); OBST.push({ x: x, z: z, r: 2.6 }); }
   var ZL = 11, HW = 7; // Gasse: Fassaden 5,5 m neben der Straßenmitte
   // stehendes, kaputtes Haus an der Gasse (statisch, gemerged)
   function gorgeHouse(side, zc, hd, floors, off) {
@@ -1067,7 +1120,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   (function () {
     [rp(MR, 7, 22, 8), rp(MR, 6, 14, -8), rp(MR, 3, 35, 9), rp(MR, 1, 40, -9), rp(GR, 0, 20, -9), rp(GR, 0, 150, 9), rp(GR, 0, 262, -9), rp(GR, 0, 340, 9)].forEach(function (p) {
       var g = new T.Group(); g.position.set(p[0], 0, p[1]); g.rotation.y = Math.random() * 6; scene.add(g);
-      box(3.8, 1.0, 1.8, 0x4a4f55, 0, .7, 0, g); box(2.0, .7, 1.6, 0x3a3f45, -.2, 1.5, 0, g, false); var tb = box(.9, .3, .6, 0xe08a1e, 2.3, .2, .6, g, false);
+      var wg = new T.Group(); wg.rotation.y = Math.PI / 2; g.add(wg); wreckCar(wg, "strip", [0x7d8288, 0x9a8f78, 0x5d6b78, 0x8a6a4a][Math.floor(Math.random() * 4)]); var tb = box(.9, .3, .6, 0xe08a1e, 2.5, .15, .9, g, false);
       var mk = marker(p[0], p[1]); mk.visible = false; SPARES.push({ x: p[0], z: p[1], g: g, mk: mk, tb: tb, taken: false }); OBST.push({ x: p[0], z: p[1], r: 2.2 });
     });
   })();
@@ -1489,15 +1542,17 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     var hd = clamp((u - .35) / .3, 0, 1); headLs.forEach(function (L) { L.intensity = hd * 1.5; }); beamMat.opacity = hd * .07; lampMat.color.setHex(hd > .1 ? 0xffefb8 : 0x6a6558); tailMat.color.setHex(hd > .1 ? 0xff2a1a : 0x501010);
   }
   // Rauch, Feuer, Staub
-  var smokeP = [], smokeGeo = new T.SphereGeometry(1, 7, 5), FIRES = [], DUSTP = [];
+  var smokeP = [], smokeGeo = new T.SphereGeometry(1, 7, 5), FIRES = [], DUSTP = [], FLAMET = null;
   var SMOKET = [31, 32, 33].map(smokeTex); function addSmoke(x, z, h, sc) { var src = { x: x, z: z, y: h, sc: sc }; for (var k = 0; k < 14; k++) { var m = new T.Sprite(new T.SpriteMaterial({ map: SMOKET[k % 3], color: 0x4a4540, transparent: true, opacity: 0, depthWrite: false, fog: false, rotation: k * 1.7 })); m.visible = false; scene.add(m); smokeP.push({ m: m, s: src, ph: k / 14, sp: .8 + (k % 3) * .12 }); } return src; }
   function addFire(x, z, sc) {
-    var g = new T.Group(); g.position.set(x, 0, z); var m1 = new T.MeshBasicMaterial({ color: 0xff6a10, transparent: true, opacity: .85, blending: T.AdditiveBlending, depthWrite: false }), m2 = new T.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false }), fl = [];
-    for (var k = 0; k < 4; k++) { var c = new T.Mesh(new T.ConeGeometry(.45 * sc, (1.4 + k * .3) * sc, 5), k < 2 ? m1 : m2); c.position.set((k % 2 ? .35 : -.3) * sc * (k > 1 ? .4 : 1), (.7 + k * .15) * sc + 1, (k < 2 ? .2 : -.25) * sc); g.add(c); fl.push(c); }
-    scene.add(g); var gl = glowSprite(0xff8a2a, 9 * sc, .6); gl.position.set(x, 2.6 * sc, z); FIRES.push({ fl: fl, gl: gl, ph: Math.random() * 6 }); addSmoke(x, z, 3 * sc, 1.2 * sc);
+    /* Flammen als weiche, aufsteigende Leuchtpartikel statt Kegel: heller Kern, orange Zungen, rote Spitzen */
+    if (!FLAMET) { var fc = document.createElement("canvas"); fc.width = 64; fc.height = 128; var fx = fc.getContext("2d"), gr = fx.createRadialGradient(32, 86, 2, 32, 76, 44); gr.addColorStop(0, "rgba(255,240,190,1)"); gr.addColorStop(.18, "rgba(255,200,90,.9)"); gr.addColorStop(.5, "rgba(255,110,25,.55)"); gr.addColorStop(1, "rgba(220,40,0,0)"); fx.fillStyle = gr; fx.beginPath(); fx.moveTo(32, 4); fx.bezierCurveTo(50, 40, 62, 70, 56, 96); fx.bezierCurveTo(50, 122, 14, 122, 8, 96); fx.bezierCurveTo(2, 70, 14, 40, 32, 4); fx.fill(); FLAMET = new T.CanvasTexture(fc); }
+    var pp = [];
+    for (var k = 0; k < 16; k++) { var sp = new T.Sprite(new T.SpriteMaterial({ map: FLAMET, color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); scene.add(sp); pp.push({ m: sp, a: k / 16, ox: (Math.random() - .5) * 1.4 * sc, oz: (Math.random() - .5) * 1.4 * sc, sp: .75 + Math.random() * .5 }); }
+    var gl = glowSprite(0xff8a2a, 9 * sc, .6); gl.position.set(x, 2.6 * sc, z); FIRES.push({ pp: pp, x: x, z: z, sc: sc, gl: gl, ph: Math.random() * 6 }); addSmoke(x, z, 3 * sc, 1.2 * sc);
   }
   function puffDust(x, z) { for (var k = 0; k < 8; k++) { var m = new T.Mesh(smokeGeo, new T.MeshBasicMaterial({ color: 0xcfc4b0, transparent: true, opacity: .5, depthWrite: false })); m.position.set(x + (Math.random() - .5) * 12, 1.5 + Math.random() * 2, z + (Math.random() - .5) * 3); scene.add(m); DUSTP.push({ m: m, t: -Math.random() * .4 }); } }
-  [[-68, 332], [-66, 262], [-67, 186], [-210, 645], [-290, 620], [120, 455], [200, 470]].forEach(function (q, i) { addFire(q[0] + 1.5, q[1] + 1, 1 + (i % 2) * .35); });
+  [[-68, 332], [-66, 262], [-67, 186], [-210, 645], [-290, 620], [120, 455], [200, 470]].forEach(function (q, i) { if (i < 3) addFire(q[0] - 1.1, q[1], 1 + (i % 2) * .25); else addFire(q[0] + 1.5, q[1] + 1, 1 + (i % 2) * .35); }); /* die ersten drei brennen im Motorraum der Wracks */
   [[-52, 305], [-54, 236], [-170, 640], [-60, 420], [30, 470], [-20, 200], [-150, 520]].forEach(function (q) { addSmoke(q[0], q[1], 2, 1.3); });
   [[-600, -120], [520, 300], [-450, 520], [300, -150]].forEach(function (q) { addSmoke(q[0], q[1], 0, 3.2); });
   var VSMOKE = addSmoke(0, 0, 1.8, 0);
@@ -1516,7 +1571,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     vanPuffs(dt);
     var t2 = now * .001;
     smokeP.forEach(function (p) { var u = (now * .00004 * p.sp + p.ph) % 1, sc = p.s.sc, m = p.m; m.visible = true; m.position.set(p.s.x + u * u * 20 + Math.sin(now * .001 + p.ph * 6) * u * 2, p.s.y + u * 42 * sc, p.s.z + u * 5); var ss = (1.8 + u * 8) * sc * 2.4; m.scale.set(ss, ss, 1); m.material.rotation += .0015; m.material.opacity = .8 * (1 - u) * Math.min(1, u * 5); });
-    FIRES.forEach(function (f) { f.fl.forEach(function (c, k) { var q = 1 + .35 * Math.sin(t2 * (9 + k * 2) + f.ph + k) + .12 * Math.sin(t2 * 23 + k * 4); c.scale.set(1 + .15 * Math.sin(t2 * 13 + k), q, 1 + .15 * Math.cos(t2 * 11 + k)); c.rotation.y = t2 * 2 + k; }); f.gl.material.opacity = (.4 + .15 * Math.sin(t2 * 17 + f.ph) + .4 * LIGHT.u) * clamp((Math.hypot(camera.position.x - f.gl.position.x, camera.position.z - f.gl.position.z) - 12) / 22, 0, 1); });
+    FIRES.forEach(function (f) { var fd = Math.hypot(camera.position.x - f.x, camera.position.z - f.z) < 220; f.pp.forEach(function (q) { q.m.visible = fd; if (!fd) return; q.a += dt * 1.25 * q.sp; if (q.a >= 1) { q.a -= 1; q.ox = (Math.random() - .5) * 1.2 * f.sc; q.oz = (Math.random() - .5) * 1.2 * f.sc; } var a = q.a, sw = Math.sin(t2 * 6 + q.ox * 9) * .22 * a * f.sc, h = (.55 + (1 - a) * .75) * f.sc; q.m.position.set(f.x + q.ox * (1 - a * .7) + sw, .75 + a * 1.9 * f.sc + h * .35, f.z + q.oz * (1 - a * .7)); q.m.scale.set(h * .46, h * 1.15, 1); q.m.material.opacity = Math.sin(Math.PI * Math.min(1, a * 1.25)) * .6; q.m.material.color.setRGB(1, .82 - a * .5, .45 - a * .42); }); f.gl.material.opacity = (.4 + .15 * Math.sin(t2 * 17 + f.ph) + .4 * LIGHT.u) * clamp((Math.hypot(camera.position.x - f.gl.position.x, camera.position.z - f.gl.position.z) - 12) / 22, 0, 1); });
     for (var i = DUSTP.length - 1; i >= 0; i--) { var d = DUSTP[i]; d.t += dt; if (d.t < 0) { d.m.visible = false; continue; } d.m.visible = true; var u2 = d.t / 4; if (u2 >= 1) { scene.remove(d.m); DUSTP.splice(i, 1); continue; } d.m.scale.setScalar(2 + u2 * 6); d.m.position.y += dt * 1.6; d.m.material.opacity = .5 * (1 - u2); }
   }
   function updateSky(now, dt) {
@@ -1604,8 +1659,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function suggestSpot(t) { var best = null, bd = 1e9; for (var x = -90; x <= 100; x += 3) for (var z = -70; z <= 90; z += 3) { var v = t === "toilet" ? validToilet(x, z, S.placed.toilets) : validHandwash(x, z, S.placed.toilets, S.placed.hand); if (!v.ok) continue; var d = Math.hypot(x - pl.x, z - pl.z); if (d < bd) { bd = d; best = { x: x, z: z }; } } return best; }
 
   /* ---------- Panels ---------- */
-  function openPanel(eyebrow, title, text, closable) { text = KEYS(text); try { $("talk").hidden = true; } catch (e) { } try { var pcd = document.querySelector("#wash .card"); if (pcd) pcd.classList.remove("pm"); } catch (e) { } $("wText").style.whiteSpace = ""; panel = { closable: closable !== false }; $("wmap").style.display = "none"; $("wBtns").innerHTML = ""; $("wStep").textContent = eyebrow; $("wTitle").textContent = title; $("wText").textContent = text; wmsg(""); $("wClose").style.display = panel.closable ? "" : "none"; $("wash").hidden = false; }
-  function closePanel() { try { $("wmap").onclick = null; } catch (e) { } panel = null; $("wash").hidden = true; }
+  function openPanel(eyebrow, title, text, closable) { text = KEYS(text); try { $("talk").hidden = true; } catch (e) { } try { var pcd = document.querySelector("#wash .card"); if (pcd) pcd.classList.remove("pm"); } catch (e) { } $("wText").style.whiteSpace = ""; panel = { closable: closable !== false }; $("wmap").style.display = "none"; $("wBtns").innerHTML = ""; $("wStep").textContent = eyebrow; $("wTitle").textContent = title; $("wText").textContent = text; wmsg(""); $("wClose").style.display = panel.closable ? "" : "none"; var lp = /^laptop/i.test(eyebrow || ""); $("wash").classList.toggle("lap", lp); $("lapBase").hidden = !lp; $("wash").hidden = false; }
+  function closePanel() { try { $("wmap").onclick = null; } catch (e) { } panel = null; $("wash").hidden = true; $("wash").classList.remove("lap"); $("lapBase").hidden = true; }
   function wmsg(t, k) { t = KEYS(t); var m = $("wmsg"); m.textContent = t; m.className = "msg" + (k ? " " + k : ""); }
   function btn(label, fn, cls, dis, parent) { var b = document.createElement("button"); b.type = "button"; b.className = "btn sm " + (cls || ""); b.textContent = label; b.disabled = !!dis; b.addEventListener("click", fn); (parent || $("wBtns")).appendChild(b); return b; }
   $("wClose").addEventListener("click", closePanel);
@@ -1658,14 +1713,32 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     btn("Weiter: zurück zum Pick-up", function () { closePanel(); S.stage = ST.BACK1; talk("Funk · Basis", "Gutes Lagebild. Komm zurück zum Pick-up, wir fahren zur Basis und planen dort am Laptop. Fahre vorsichtig, nach dem Beben ist die Straße nicht sicher.", 11000); }, "");
   }
   function drawLagebild() {
-    var cv = $("wmap"); cv.width = 580; cv.height = 380; var x = cv.getContext("2d"), W = 580, H = 380, X0 = -100, X1 = 110, Z0 = -52, Z1 = 70, sc = Math.min(W / (X1 - X0), H / (Z1 - Z0));
+    /* Echtes Luftbild: die Szene wird senkrecht von oben gerendert (wie die zusammengesetzten Drohnenfotos), darüber Beschriftungen */
+    var cv = $("wmap"), W = 580, H = 380, X0 = -100, Z0 = -52, sc = Math.min(W / 210, H / 122), Q = 2;
+    cv.width = W * Q; cv.height = H * Q; var x = cv.getContext("2d"); x.setTransform(Q, 0, 0, Q, 0, 0);
     function sx(v) { return (v - X0) * sc; } function sy(v) { return (v - Z0) * sc; }
-    x.fillStyle = "#b8a77f"; x.fillRect(0, 0, W, H); x.fillStyle = "#c6bba2"; x.fillRect(sx(-46), sy(-46), 112 * sc, 112 * sc);
-    var cov = S.lagebild ? S.lagebild.cov : null; if (cov) for (var j = 0; j < 12; j++) for (var i = 0; i < 12; i++) if (cov[j * 12 + i]) { x.fillStyle = "rgba(70,170,255,.2)"; x.fillRect(sx(DR.x0 + i * DR.cs), sy(DR.z0 + j * DR.cs), DR.cs * sc + .5, DR.cs * sc + .5); }
-    x.fillStyle = "#e8602f"; TENTS.forEach(function (t0) { x.fillStyle = "#ece9e1"; x.fillRect(sx(t0.x - 2.2), sy(t0.z - 3), 4.4 * sc, 6 * sc); });
-    x.fillStyle = "#3b7fd0"; EXIST.forEach(function (e) { x.fillRect(sx(e.x - 1), sy(e.z - 1), 2 * sc, 2 * sc); });
-    x.fillStyle = "#5b4630"; x.beginPath(); x.arc(sx(15), sy(10), 3.2 * sc, 0, 6.3); x.fill(); x.fillStyle = "#3b7fd0"; x.beginPath(); x.arc(sx(TANK.x), sy(TANK.z), 3 * sc, 0, 6.3); x.fill(); x.fillStyle = "#5a4a34"; x.beginPath(); x.arc(sx(PIT.x), sy(PIT.z), 6 * sc, 0, 6.3); x.fill();
-    x.fillStyle = "#1c2433"; x.font = "bold 14px sans-serif"; x.fillText("LAGEBILD · Drohnenflug", 10, 20); x.font = "12px sans-serif"; x.fillText("Tank", sx(TANK.x) - 12, sy(TANK.z) - 18); x.fillText("Klärgrube", sx(PIT.x) - 24, sy(PIT.z) - 22); x.fillText("offenes Abwasser", sx(15) - 40, sy(10) + 40); x.fillText("2 Toiletten", sx(0) - 22, sy(46) + 32);
+    var TRL = function (t) { try { return window.__trs ? window.__trs(t) : t; } catch (e) { return t; } }, ok = false;
+    try {
+      var RW = W * Q, RH = H * Q, hw = W / sc / 2, hh = H / sc / 2, cx = X0 + hw, cz = Z0 + hh;
+      var cam = new T.OrthographicCamera(-hw, hw, hh, -hh, .5, 90); cam.position.set(cx, 70, cz); cam.up.set(0, 0, -1); cam.lookAt(cx, 0, cz); cam.updateMatrixWorld(true);
+      var rt = new T.WebGLRenderTarget(RW, RH), fog = scene.fog, buf = new Uint8Array(RW * RH * 4); scene.fog = null;
+      renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, RW, RH, buf); renderer.setRenderTarget(null); scene.fog = fog; rt.dispose();
+      var tmp = document.createElement("canvas"); tmp.width = RW; tmp.height = RH; var tx = tmp.getContext("2d"), img = tx.createImageData(RW, RH), row = RW * 4;
+      for (var yy = 0; yy < RH; yy++) img.data.set(buf.subarray((RH - 1 - yy) * row, (RH - yy) * row), yy * row);
+      tx.putImageData(img, 0, 0); x.drawImage(tmp, 0, 0, W, H); ok = true;
+    } catch (e) { ok = false; }
+    if (!ok) { x.fillStyle = "#b8a77f"; x.fillRect(0, 0, W, H); TENTS.forEach(function (t0) { x.fillStyle = "#ece9e1"; x.fillRect(sx(t0.x - 2.2), sy(t0.z - 3), 4.4 * sc, 6 * sc); }); }
+    /* Fototeppich: nicht beflogene Felder bleiben grau, die Bildkacheln haben feine Nähte */
+    var cov = S.lagebild ? S.lagebild.cov : null;
+    for (var j = 0; j < DR.n; j++) for (var i = 0; i < DR.n; i++) { var px = sx(DR.x0 + i * DR.cs), py = sy(DR.z0 + j * DR.cs), cw = DR.cs * sc; if (cov && !cov[j * DR.n + i]) { x.fillStyle = "rgba(60,64,70,.55)"; x.fillRect(px, py, cw + .5, cw + .5); } else { x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = .6; x.strokeRect(px + .3, py + .3, cw - .6, cw - .6); } }
+    var vg = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .62); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.28)"); x.fillStyle = vg; x.fillRect(0, 0, W, H);
+    /* Beschriftungen wie im Lagebild: Kreise um die Stellen, weiße Schrift mit dunklem Rand */
+    function ring(wx, wz, r, col) { x.strokeStyle = col; x.lineWidth = 2.2; x.setLineDash([5, 3]); x.beginPath(); x.arc(sx(wx), sy(wz), r * sc, 0, 6.3); x.stroke(); x.setLineDash([]); }
+    function lab(t, px, py) { t = TRL(t); x.font = "bold 13px sans-serif"; x.lineWidth = 3.5; x.strokeStyle = "rgba(10,18,30,.85)"; x.strokeText(t, px, py); x.fillStyle = "#fff"; x.fillText(t, px, py); }
+    ring(TANK.x, TANK.z, 6, "#5cb8ff"); ring(PIT.x, PIT.z, 9, "#ffcf4a"); ring(15, 10, 7, "#ff6a4a"); x.strokeStyle = "#5cb8ff"; x.lineWidth = 2; x.strokeRect(sx(-6), sy(43), 12 * sc, 6 * sc);
+    lab("Tank", sx(TANK.x) - 14, sy(TANK.z) + 6 * sc + 16); lab("Klärgrube", sx(PIT.x) - 30, sy(PIT.z) - 9 * sc - 6); lab("offenes Abwasser", sx(15) - 50, sy(10) + 7 * sc + 16); lab("2 Toiletten", sx(0) - 34, sy(49) + 6 * sc + 12);
+    x.font = "bold 13px sans-serif"; var tt = TRL("LAGEBILD · Drohnenflug"), tw = x.measureText(tt).width + 16; x.fillStyle = "rgba(10,18,30,.72)"; x.fillRect(8, H - 34, tw, 26); x.fillStyle = "#fff"; x.fillText(tt, 16, H - 16);
+    var bl = 20 * sc; x.fillStyle = "rgba(10,18,30,.72)"; x.fillRect(W - bl - 52, H - 30, bl + 44, 22); x.fillStyle = "#fff"; x.fillRect(W - bl - 44, H - 21, bl, 4); x.font = "11px sans-serif"; x.fillText("20 m", W - 38, H - 15);
   }
   /* ---------- Planung nach Sphere ---------- */
   var PLAN_POP = 100, SPH_PER_TOILET = 20, PIPE_M = 10, PIPE_EUR = 40;
