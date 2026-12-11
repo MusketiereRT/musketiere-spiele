@@ -636,6 +636,47 @@ html:not(.touch) .touchonly{display:none!important}
 
   /* Instanced-Hilfen */
   var dummy = new T.Object3D();
+  /* Autos statt Klötze: eine zusammengefügte Geometrie pro Auto (Karosserie, Haube, Kofferraum, Kabine mit Scheiben, Säulen, Lichter, Stoßstangen, Räder).
+     Arten: parked, old (staubig, ein Plattfuß), burnt (ausgebrannt, ohne Scheiben, nur Felgen) */
+  function kCarGeo(kind, col) {
+    var key = kind + col, C = kCarGeo.c || (kCarGeo.c = {}); if (C[key]) return C[key];
+    var pos = [], nor = [], colr = [], gpos = [], gnor = [], tmp = new T.Color(), m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion();
+    var burnt = kind === "burnt", old = kind === "old", base = new T.Color(burnt ? 0x2b2826 : col);
+    if (old) base.lerp(new T.Color(0xb8ab92), .35);
+    function put(g, c, x, y, z, rx, ry, rz, sx, sy, sz, glass) {
+      e.set(rx || 0, ry || 0, rz || 0); q.setFromEuler(e); m4.compose(new T.Vector3(x, y, z), q, new T.Vector3(sx || 1, sy || 1, sz || 1)); g.applyMatrix4(m4);
+      var ng = g.index ? g.toNonIndexed() : g, P = ng.attributes.position.array, N = ng.attributes.normal.array;
+      if (glass) { for (var i = 0; i < P.length; i++) { gpos.push(P[i]); gnor.push(N[i]); } return; }
+      tmp.set(c); for (var j = 0; j < P.length; j += 3) { pos.push(P[j], P[j + 1], P[j + 2]); nor.push(N[j], N[j + 1], N[j + 2]); colr.push(tmp.r, tmp.g, tmp.b); }
+    }
+    function bx(w, h, d, c, x, y, z, rx, ry, rz) { put(new T.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz); }
+    var paint = base.getHex(), dark = 0x1c1d20, lift = burnt ? -.12 : 0;
+    bx(1.88, .55, 4.2, paint, 0, .72 + lift, 0); bx(1.84, .14, 1.25, paint, 0, 1.05 + lift, -1.45, burnt ? -.5 : 0); bx(1.84, .14, .85, paint, 0, 1.05 + lift, 1.65);
+    var sh = new T.Shape(); sh.moveTo(-1.0, 0); sh.lineTo(-.45, .58); sh.lineTo(.75, .58); sh.lineTo(1.2, 0); sh.lineTo(-1.0, 0);
+    if (!burnt) { var cab = new T.ExtrudeGeometry(sh, { depth: 1.62, bevelEnabled: false }); cab.translate(0, 0, -.81); cab.rotateY(-Math.PI / 2); put(cab, 0, 0, .99 + lift, .2, 0, 0, 0, 1, 1, 1, true); }
+    else { [[-1, -.8], [1, -.8], [-1, 1.4], [1, 1.4]].forEach(function (c2) { bx(.07, .6, .07, paint, c2[0] * .78, 1.28 + lift, c2[1], c2[1] < 0 ? .5 : -.45, 0, 0); }); bx(1.5, .35, .5, 0x121212, 0, .98 + lift, -.1); bx(1.5, .35, .5, 0x121212, 0, .98 + lift, .8); }
+    var rs = new T.Shape(); rs.moveTo(-.47, .57); rs.lineTo(.77, .57); rs.lineTo(.74, .63); rs.lineTo(-.44, .63); rs.lineTo(-.47, .57);
+    var roof = new T.ExtrudeGeometry(rs, { depth: 1.66, bevelEnabled: false }); roof.translate(0, 0, -.83); roof.rotateY(-Math.PI / 2); put(roof, paint, 0, .99 + lift, .2, 0, 0, burnt ? .05 : 0);
+    [-1, 1].forEach(function (sd) {
+      if (!burnt) { bx(.05, .56, .1, paint, sd * .82, 1.3, .15); bx(.08, .12, .16, paint, sd * .98, 1.12, -.55); bx(.36, .12, .05, old ? 0xb9b4a0 : 0xf4f1e2, sd * .6, .86, -2.11); bx(.3, .12, .05, 0xc9251a, sd * .64, .86, 2.11); }
+      else for (var k = 0; k < 4; k++) bx(.03, .16 + k * .03, .4 + k * .1, 0x6e3f22, sd * .945, .64 + lift, -1.2 + k * .8);
+      bx(.06, .06, 2.3, dark, sd * .95, .5 + lift, 0);
+    });
+    bx(.8, .16, .04, dark, 0, .8 + lift, -2.11); bx(1.96, .18, .18, burnt ? 0x6e3f22 : dark, 0, .46 + lift, -2.1, 0, 0, burnt ? .2 : 0); bx(1.96, .18, .18, burnt ? 0x6e3f22 : dark, 0, .46 + lift, 2.1); if (!burnt) bx(.5, .12, .02, 0xf2f2ea, 0, .5, 2.2);
+    [[-.95, -1.3], [.95, -1.3], [-.95, 1.3], [.95, 1.3]].forEach(function (c3, i) {
+      var r = burnt ? .3 : .45, flat = old && i === 3;
+      put(new T.CylinderGeometry(r, r, burnt ? .14 : .26, 12), burnt ? 0x55585c : 0x18181a, c3[0], r * (flat ? .75 : 1), c3[1], 0, 0, Math.PI / 2, 1, 1, flat ? .75 : 1);
+      if (!burnt) put(new T.CylinderGeometry(.22, .22, .28, 8), 0xa9b0ba, c3[0], .45 * (flat ? .75 : 1), c3[1], 0, 0, Math.PI / 2);
+    });
+    var g1 = new T.BufferGeometry(); g1.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g1.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); g1.setAttribute("color", new T.Float32BufferAttribute(colr, 3));
+    var g2 = null; if (gpos.length) { g2 = new T.BufferGeometry(); g2.setAttribute("position", new T.Float32BufferAttribute(gpos, 3)); g2.setAttribute("normal", new T.Float32BufferAttribute(gnor, 3)); }
+    return (C[key] = { b: g1, g: g2 });
+  }
+  function kCar(x, y, z, ry, col, kind, parent) {
+    var G = kCarGeo(kind || "parked", col), g = new T.Group(), M = kCar.m || (kCar.m = { b: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), g: new T.MeshPhongMaterial({ color: 0x24303e, specular: 0x9fb4c8, shininess: 90, flatShading: true }) });
+    var mb = new T.Mesh(G.b, M.b); mb.castShadow = true; mb.receiveShadow = true; g.add(mb); if (G.g) { var mg = new T.Mesh(G.g, M.g); mg.castShadow = true; g.add(mg); }
+    g.position.set(x, y, z); g.rotation.y = ry; (parent || scene).add(g); return g;
+  }
   function inst(geo, mat, list, shadow) {
     if (!list.length) return null;
     var im = new T.InstancedMesh(geo, mat, list.length), c = new T.Color();
@@ -1243,7 +1284,7 @@ html:not(.touch) .touchonly{display:none!important}
     var bb = cvTex(256, 128, function (x, w, h) { var r = rng(9); x.fillStyle = "#f2f0ea"; x.fillRect(0, 0, w, h); for (var i = 0; i < 14; i++) { x.fillStyle = ["#d8462a", "#2f6fdb", "#f1c15a", "#4fae6c", "#ffffff", "#7a3a8a"][i % 6]; x.fillRect(r() * w, r() * h, 20 + r() * 70, 14 + r() * 40); } });
     [[-22, 7], [24, 7]].forEach(function (p) { var q = W(p[0], p[1]), y = hAt(q.x, q.z), b2 = new T.Mesh(new T.PlaneGeometry(7, 3), new T.MeshLambertMaterial({ map: bb, side: T.DoubleSide })); b2.position.set(q.x, y + 4.5, q.z); b2.rotation.y = STN.ry; scene.add(b2); [-2.6, 2.6].forEach(function (o) { var pq = { x: q.x + o * c0, z: q.z - o * s0 }, pl = new T.Mesh(new T.BoxGeometry(.18, 3.2, .18), new T.MeshLambertMaterial({ color: 0x7a7e84 })); pl.position.set(pq.x, y + 1.6, pq.z); scene.add(pl); obst.push({ t: "c", x: pq.x, z: pq.z, r: .3 }); }); });
     var cars = [];
-    [[-28, 13], [-23, 13], [-9, 13], [-4.5, 14], [8, 13], [13, 13], [19, 13], [26, 13.5]].forEach(function (p, i) { var q = W(p[0], p[1]), col = [0x9aa0a6, 0x1c1c1e, 0x3a5a7a, 0xdad6cc, 0x2f6a6a, 0x8a1f2a, 0x55585c, 0xf3f3f0][i]; cars.push({ x: q.x, y: hAt(q.x, q.z) + .7, z: q.z, sx: 1.8, sy: .9, sz: 4.2, c: col, ry: STN.ry }); cars.push({ x: q.x, y: hAt(q.x, q.z) + 1.35, z: q.z + 0, sx: 1.6, sy: .6, sz: 2.2, c: 0x26303c, ry: STN.ry }); obst.push({ t: "b", x: q.x, z: q.z, hw: 1, hd: 2.2, rot: STN.ry }); });
+    [[-28, 13], [-23, 13], [-9, 13], [-4.5, 14], [8, 13], [13, 13], [19, 13], [26, 13.5]].forEach(function (p, i) { var q = W(p[0], p[1]), col = [0x9aa0a6, 0x1c1c1e, 0x3a5a7a, 0xdad6cc, 0x2f6a6a, 0x8a1f2a, 0x55585c, 0xf3f3f0][i]; kCar(q.x, hAt(q.x, q.z), q.z, STN.ry + (i % 3 === 1 ? Math.PI : 0), col, "parked"); obst.push({ t: "b", x: q.x, z: q.z, hw: 1, hd: 2.2, rot: STN.ry }); });
     inst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), cars, true);
     [[-30, 10], [30, 10], [-14, 24]].forEach(function (p) { var q = W(p[0], p[1]); addLamp(q.x, q.z); });
     var fl = W(-34, 6); ukFlag(fl.x, fl.z);
@@ -1772,10 +1813,22 @@ html:not(.touch) .touchonly{display:none!important}
     var fbt = []; for (var k = 0; k < 90; k++) fbt.push({ x: RX - 1200 + k * 27 + r() * 12, y: 4 + r() * 2, z: 335 + r() * 20, s: 4 + r() * 3, c: 0x4a5d36 });
     inst(new T.IcosahedronGeometry(1, 0), M2(0xffffff), fbt, false);
     /* Wasser: trübe, mit Streifen, die mit der Strömung wandern */
-    var wc = document.createElement("canvas"); wc.width = wc.height = 128; var wx2 = wc.getContext("2d"); wx2.fillStyle = "#3a5458"; wx2.fillRect(0, 0, 128, 128);
-    for (var k2 = 0; k2 < 70; k2++) { wx2.fillStyle = k2 % 3 ? "rgba(190,215,220,.18)" : "rgba(20,30,28,.22)"; wx2.fillRect(r() * 128, r() * 128, 10 + r() * 26, 1.5); }
-    var wtex = new T.CanvasTexture(wc); wtex.wrapS = wtex.wrapT = T.RepeatWrapping; wtex.repeat.set(260, 180);
-    var water = new T.Mesh(new T.PlaneGeometry(2600, 1800), new T.MeshPhongMaterial({ color: 0xffffff, map: wtex, specular: 0x7a8c96, shininess: 45 })); water.rotation.x = -Math.PI / 2; water.position.set(RX, 0, 0); water.receiveShadow = true; add(water);
+    /* Wasser: weiche Wellen als kachelbare Normal-Map (Summe ganzzahliger Sinuswellen), dazu leicht fleckige Trübung; Sonnenglanz über Phong.
+       Die Rufe von r() bleiben in gleicher Zahl erhalten, damit sich die übrige Welt nicht verschiebt. */
+    for (var k2 = 0; k2 < 70; k2++) { r(); r(); r(); }
+    var NW = 256, wc = document.createElement("canvas"); wc.width = wc.height = NW; var wx2 = wc.getContext("2d"), wn = document.createElement("canvas"); wn.width = wn.height = NW; var wnx = wn.getContext("2d");
+    var WV = [[3, 1, .5, .3], [-2, 3, .38, 1.7], [5, -2, .22, 2.6], [1, 6, .18, .9], [-7, 4, .1, 4.1], [9, 5, .07, 5.3], [-4, -9, .06, .2], [13, -6, .04, 3.3]], hgt = new Float32Array(NW * NW);
+    for (var yy = 0; yy < NW; yy++) for (var xx = 0; xx < NW; xx++) { var hv = 0; for (var wi = 0; wi < WV.length; wi++) hv += WV[wi][2] * Math.sin(6.2832 * (WV[wi][0] * xx + WV[wi][1] * yy) / NW + WV[wi][3]); hgt[yy * NW + xx] = hv; }
+    var nid = wnx.createImageData(NW, NW), cid = wx2.createImageData(NW, NW);
+    for (var yy2 = 0; yy2 < NW; yy2++) for (var xx2 = 0; xx2 < NW; xx2++) {
+      var i0 = yy2 * NW + xx2, hx = hgt[yy2 * NW + (xx2 + 1) % NW] - hgt[yy2 * NW + (xx2 + NW - 1) % NW], hy = hgt[((yy2 + 1) % NW) * NW + xx2] - hgt[((yy2 + NW - 1) % NW) * NW + xx2];
+      var nx = -hx * 2.2, ny = -hy * 2.2, nz = 1, nl = Math.sqrt(nx * nx + ny * ny + nz * nz); nid.data[i0 * 4] = (nx / nl * .5 + .5) * 255; nid.data[i0 * 4 + 1] = (ny / nl * .5 + .5) * 255; nid.data[i0 * 4 + 2] = (nz / nl * .5 + .5) * 255; nid.data[i0 * 4 + 3] = 255;
+      var tv = Math.sin(6.2832 * (xx2 + yy2 * .3) / NW) * .5 + Math.sin(6.2832 * (2 * yy2 - xx2) / NW + 1) * .3, crest = Math.max(0, hgt[i0] - .75) * 60;
+      cid.data[i0 * 4] = 58 + tv * 6 + crest; cid.data[i0 * 4 + 1] = 86 + tv * 7 + crest; cid.data[i0 * 4 + 2] = 88 + tv * 5 + crest; cid.data[i0 * 4 + 3] = 255;
+    }
+    wnx.putImageData(nid, 0, 0); wx2.putImageData(cid, 0, 0);
+    var wtex = new T.CanvasTexture(wc); wtex.wrapS = wtex.wrapT = T.RepeatWrapping; wtex.repeat.set(150, 104); var wnor = new T.CanvasTexture(wn); wnor.wrapS = wnor.wrapT = T.RepeatWrapping; wnor.repeat.copy(wtex.repeat);
+    var water = new T.Mesh(new T.PlaneGeometry(2600, 1800), new T.MeshPhongMaterial({ color: 0xffffff, map: wtex, normalMap: wnor, normalScale: new T.Vector2(.85, .85), specular: 0xb8ccd6, shininess: 70 })); water.rotation.x = -Math.PI / 2; water.position.set(RX, 0, 0); water.receiveShadow = true; add(water); K2.wnor = wnor;
     K2.wtex = wtex;
     /* Überflutete Häuser: nur Dach und oberer Wandstreifen ragen heraus, darunter ein Schlammstreifen, wo das Wasser höher stand */
     var walls = [], bands = [], roofs = [], boards = [];
@@ -1827,8 +1880,7 @@ html:not(.touch) .touchonly{display:none!important}
     var cars = [];
     [[-200, -93], [-160, -90], [-105, -96], [-70, -91], [-180, -42], [-130, -45], [-60, -40], [-30, -88]].forEach(function (c, i) {
       var q = L2(c[0], c[1]), ry = (r() - .5) * 1.2 + (i % 2) * Math.PI / 2, cc = [0x9aa0a6, 0x3a5a7a, 0x8a1f2a, 0xdad6cc, 0x2f6a6a, 0x1c1c1e][i % 6];
-      cars.push({ x: q.x, y: -.75, z: q.z, sx: 1.8, sy: 1.2, sz: 4.2, ry: ry, c: cc }); cars.push({ x: q.x, y: .12, z: q.z, sx: 1.6, sy: .52, sz: 2.2, ry: ry, c: cc });
-      cars.push({ x: q.x, y: .1, z: q.z, sx: 1.66, sy: .34, sz: 2.1, ry: ry, c: 0x1e2630 });
+      kCar(q.x, -1.02, q.z, ry, cc, "parked"); /* nur Dach und Scheiben schauen aus dem Wasser */
       K2OB.push({ t: "c", x: q.x, z: q.z, r: 2.0, car: true });
     });
     /* Anlegestelle: Rampe, Zelt der Partner mit Bänken, Häuser der Stadt am Hang */
@@ -1848,7 +1900,15 @@ html:not(.touch) .touchonly{display:none!important}
     [[-1.1, -.35], [1.1, -.35], [-1.1, .35], [1.1, .35]].forEach(function (q) { var lg = new T.Mesh(new T.BoxGeometry(.06, .8, .06), M2(0x555555)); lg.position.set(TP.x + 5.6 + q[0], ty0 + .4, fz - .6 + q[1]); add(lg); });
     for (var cr = 0; cr < 4; cr++) { var cb = new T.Mesh(new T.BoxGeometry(.5, .6, .36), M2(0x2f6fdb)); cb.position.set(TP.x + 4.6 + cr * .55, ty0 + .3, fz - 1.5); add(cb); }
     obst.push({ t: "b", x: TP.x + 5.6, z: fz - .9, hw: 1.4, hd: .8, rot: 0 });
-    [0, 1].forEach(function (bi) { var bz = fz + bi * 1.4, be = new T.Mesh(new T.BoxGeometry(4.6, .1, .4), M2(0x8a6a44)); be.position.set(TP.x - 1, ty0 + .45, bz); add(be); for (var s3 = 0; s3 < 3; s3++) K2.bench.push({ x: TP.x - 2.6 + s3 * 1.6, z: bz + .1 }); });
+    /* drei Bänke im Halbkreis vor dem Zelt, je zwei Plätze; die Geretteten setzen sich verteilt */
+    [[TP.x - 3.6, fz + 1.6, Math.PI / 2], [TP.x - .6, fz + 3.6, Math.PI], [TP.x + 2.6, fz + 1.8, -Math.PI / 2]].forEach(function (bq) {
+      var bg = new T.Group(), wood = M2(0x8a6a44), legM = M2(0x5a5048); bg.position.set(bq[0], ty0, bq[1]); bg.rotation.y = bq[2]; add(bg);
+      var seatB = new T.Mesh(new T.BoxGeometry(2.2, .08, .42), wood); seatB.position.y = .45; seatB.castShadow = true; bg.add(seatB);
+      var back = new T.Mesh(new T.BoxGeometry(2.2, .3, .06), wood); back.position.set(0, .78, -.22); back.rotation.x = -.12; bg.add(back);
+      [-.95, .95].forEach(function (lx) { var lg2 = new T.Mesh(new T.BoxGeometry(.08, .45, .36), legM); lg2.position.set(lx, .22, 0); bg.add(lg2); var bp = new T.Mesh(new T.BoxGeometry(.06, .4, .06), legM); bp.position.set(lx, .62, -.21); bg.add(bp); });
+      obst.push({ t: "b", x: bq[0], z: bq[1], hw: Math.abs(Math.sin(bq[2])) > .5 ? .3 : 1.15, hd: Math.abs(Math.sin(bq[2])) > .5 ? 1.15 : .3, rot: 0 });
+      [-.5, .5].forEach(function (sx) { var c = Math.cos(bq[2]), sn = Math.sin(bq[2]); K2.bench.push({ x: bq[0] + c * sx + sn * .05, z: bq[1] - sn * sx + c * .05, ry: bq[2], y: ty0 + .49, ax: bq[0] + c * sx + sn * 1.1, az: bq[1] - sn * sx + c * 1.1 }); });
+    });
     // zwei Helfer der Partnerorganisation
     K2.helpers = [0, 1].map(function (i) { var h = buildPerson(0x2b4f7a, null, 1, false, true), v = new T.Mesh(new T.BoxGeometry(.64, .5, .4), M2(0x1f8a8a)); v.position.set(0, 1.4, 0); h.body.add(v); var q = L2(-9 + i * 4, SZ0 - 5.5); h.g.position.set(q.x, rivH(q.x, q.z), q.z); h.g.rotation.y = Math.PI * .9; add(h.g); return h; });
     // Häuser am Hang mit OSB vor den Fenstern, Bäume, Laternen
@@ -2078,7 +2138,7 @@ html:not(.touch) .touchonly{display:none!important}
     busy(1.8, "Igor übernimmt …", function () {
       S.k.aboard.forEach(function (h, i) {
         scene.add(h.g); h.g.scale.setScalar(1); sitPose(h, false); var q = L2(17 + i * 1.2, SZ0 + 1.5); h.g.position.set(q.x, rivH(q.x, q.z), q.z);
-        h.st = 3; var bn = K2.bench[S.k.saved % 6]; h.walk = { x: bn.x, z: bn.z }; S.k.saved++;
+        h.st = 3; var bn = K2.bench[S.k.saved % 6]; h.walk = { x: bn.ax, z: bn.az, bn: bn }; h.seated = false; S.k.saved++;
       });
       S.k.aboard = []; sDeliver();
       if (S.k.saved >= 6) { S.k.st = 4; talk("Igor · Partner", "Alle sechs sind in Sicherheit. Unsere Leute kümmern sich um Decken, Tee und die Weiterfahrt. Zwei Alte im Haus mit dem Balkon wollen nicht weg. Bringt ihnen Trinkwasser.", 10000); }
@@ -2157,7 +2217,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (k.launchT >= 3) { S.boat.x = MOOR.x; S.boat.z = MOOR.z; S.boat.yaw = Math.PI; seat(mates[0], 1); talk("Team", "Ich bin drin und halte das Boot. Steig ein!", 4000); }
     }
     // Wasser bewegt sich, Bojen schaukeln, Treibgut treibt
-    K2.wtex.offset.x -= dt * .03; var now = performance.now() * .001;
+    K2.wtex.offset.x -= dt * .03; K2.wtex.offset.y = Math.sin(performance.now() * .00021) * .06; if (K2.wnor) K2.wnor.offset.copy(K2.wtex.offset); var now = performance.now() * .001;
     K2.buoys.forEach(function (u) { u.g.visible = true; u.g.position.y = Math.sin(now * 1.6 + u.ph) * .08; u.g.rotation.z = Math.sin(now * 1.3 + u.ph) * .08; });
     K2.debris.forEach(function (u) { var c = curAt(u.x, u.z); u.x += c.x * dtW * 1.1; u.z += c.z * dtW; u.yaw += u.spin * dtW; if (u.x > RX + 320) { u.x = RX - 320; } u.m.position.set(u.x, .08 + Math.sin(now * 1.2 + u.yaw) * .05, u.z); u.m.rotation.y = u.yaw; });
     // Wartende winken, Gerettete gehen zur Bank
@@ -2165,7 +2225,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (h.st < 2) { h.armR.rotation.x = 2.8 + Math.sin(now * 5 + h.home.x) * .4; var ty2 = Math.atan2(-(S.boat.x - h.g.position.x), -(S.boat.z - h.g.position.z)); if (!h.sit) h.g.rotation.y += angDiff(h.g.rotation.y, ty2) * .05; }
       else h.armR.rotation.x = 0;
       if (h.cloth) h.cloth.visible = h.st < 2;
-      if (h.st === 3 && h.walk) { if (walkTo(h, h.walk.x, h.walk.z, 2.6, dt) < .3) { h.walk = null; h.g.rotation.y = Math.PI; } }
+      if (h.st === 3 && h.walk) { if (walkTo(h, h.walk.x, h.walk.z, 2.6, dt) < .32) { var bn2 = h.walk.bn; h.walk = null; if (bn2) { /* hinsetzen: Platz auf der Bank, Blick nach vorn, Beine angewinkelt */ h.g.position.set(bn2.x, bn2.y - .45, bn2.z); h.g.rotation.y = bn2.ry + Math.PI; sitPose(h, true); h.armL.rotation.x = h.armR.rotation.x = .35; h.seated = true; } else { h.legL.rotation.x = h.legR.rotation.x = 0; h.armL.rotation.x = 0; h.g.rotation.y = Math.PI; } } }
     });
     K2.elder.ppl.forEach(function (h, i) { h.armR.rotation.x = k.st === 4 && near(S.boat, K2.elder, 40) ? 2.6 + Math.sin(now * 4 + i) * .35 : 0; });
     if (igor && igor.on && !S.inBoat) { var ty3 = Math.atan2(-(S.pl.x - igor.x), -(S.pl.z - igor.z)); igor.g.rotation.y += angDiff(igor.g.rotation.y, ty3) * .05; }
@@ -2472,12 +2532,11 @@ html:not(.touch) .touchonly{display:none!important}
     [-176, -142, -108, -74, -40].forEach(function (z4) { bags(-22, z4, 4, Math.PI / 2); });
     bags(HALL.x0 - 1.2, 39.4, 4, Math.PI / 2); bags(HALL.x0 - 1.2, 50.6, 4, Math.PI / 2); bags(60, 46.6, 5, 0);
     inst(new T.BoxGeometry(1, 1, 1), M2(0xffffff), curb, false); inst(new T.DodecahedronGeometry(.6, 0), M2(0xffffff), deb, true); inst(new T.ConeGeometry(.5, 1, 4), M2(0xffffff), tuft, false); inst(new T.BoxGeometry(1, 1, 1), M2(0xffffff), sand, true);
-    var bc = L3(4.2, -58), burnt = [{ x: bc.x, y: .55, z: bc.z, sx: 1.8, sy: .7, sz: 4.2, ry: .12, c: 0x2a2624 }, { x: bc.x, y: 1.1, z: bc.z + .2, sx: 1.6, sy: .5, sz: 2.2, ry: .12, c: 0x4a3426 }, { x: bc.x - .6, y: .25, z: bc.z - 1.4, sx: .3, sy: .5, sz: .3, c: 0x1a1a1a }];
-    inst(new T.BoxGeometry(1, 1, 1), M2(0xffffff), burnt, true); obst.push({ t: "c", x: bc.x, z: bc.z, r: 2 });
+    var bc = L3(4.2, -58); kCar(bc.x, 0, bc.z, .12, 0x2b2826, "burnt"); var soot = new T.Mesh(new T.CircleGeometry(2.8, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .4, depthWrite: false })); soot.rotation.x = -Math.PI / 2; soot.scale.set(.8, 1.15, 1); soot.position.set(bc.x, .03, bc.z); scene.add(soot); obst.push({ t: "c", x: bc.x, z: bc.z, r: 2 });
     /* Parkplatz, von Büschen überwachsen, alte Autos */
     var bush = [], cars = [];
     for (var b = 0; b < 26; b++) bush.push({ x: RX3 + 15 + r() * 26, y: .5, z: -152 + r() * 36, sx: .9 + r() * 1.2, sy: .7 + r() * .7, sz: .9 + r() * 1.2, c: r() < .5 ? 0x5b7a3a : 0x6d8a42 });
-    [[20, -146, 0x9aa0a6], [27, -138, 0x3a5a7a], [34, -126, 0x8a1f2a], [21, -122, 0xdad6cc]].forEach(function (q) { var p = L3(q[0], q[1]), ry = r() * .4; cars.push({ x: p.x, y: .6, z: p.z, sx: 1.8, sy: .9, sz: 4.2, ry: ry, c: q[2] }); cars.push({ x: p.x, y: 1.25, z: p.z + .2, sx: 1.6, sy: .5, sz: 2.2, ry: ry, c: q[2] }); obst.push({ t: "c", x: p.x, z: p.z, r: 2 }); });
+    [[20, -146, 0x9aa0a6], [27, -138, 0x3a5a7a], [34, -126, 0x8a1f2a], [21, -122, 0xdad6cc]].forEach(function (q) { var p = L3(q[0], q[1]), ry = r() * .4; kCar(p.x, 0, p.z, ry, q[2], "old"); obst.push({ t: "c", x: p.x, z: p.z, r: 2 }); });
     inst(new T.IcosahedronGeometry(1, 0), M2(0xffffff), bush, true); inst(new T.BoxGeometry(1, 1, 1), M2(0xffffff), cars, true);
     /* Schattenbäume am Gehweg rechts, Bushaltestelle, Bäume am Platz und im Hof */
     var trunks = [], crowns = [];
@@ -3258,12 +3317,13 @@ html:not(.touch) .touchonly{display:none!important}
     var ctx = AU.ctx, t = ctx.currentTime;
     if (lvl > 0 && !AU.dr) {
       var o = ctx.createOscillator(), lf = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      o.type = "sawtooth"; o.frequency.value = 700; lf.type = "sine"; lf.frequency.value = .24; lg.gain.value = 270; lf.connect(lg); lg.connect(o.frequency);
-      f.type = "lowpass"; f.frequency.value = 2300; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(AU.master); o.start(); lf.start(); AU.dr = { o: o, lf: lf, g: g };
+      /* Drohne: Rotorsummen aus zwei leicht verstimmten Sägezähnen mit schnellem Flattern, kein Heulton */
+      var o2 = ctx.createOscillator(); o.type = "sawtooth"; o2.type = "sawtooth"; o.frequency.value = 182; o2.frequency.value = 189; lf.type = "sine"; lf.frequency.value = 6.5; lg.gain.value = 6; lf.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+      f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = .8; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(AU.master); o.start(); o2.start(); lf.start(); AU.dr = { o: o, o2: o2, lf: lf, g: g };
     }
     if (AU.dr) {
-      AU.dr.g.gain.setTargetAtTime(lvl > 0 ? .26 : 0, t, lvl > 0 ? .3 : .5);
-      if (lvl <= 0) { try { AU.dr.o.stop(t + 1.8); AU.dr.lf.stop(t + 1.8); } catch (e) {} AU.dr = null; }
+      AU.dr.g.gain.setTargetAtTime(lvl > 0 ? .16 : 0, t, lvl > 0 ? .3 : .5);
+      if (lvl <= 0) { try { AU.dr.o.stop(t + 1.8); AU.dr.o2.stop(t + 1.8); AU.dr.lf.stop(t + 1.8); } catch (e) {} AU.dr = null; }
     }
   }
   function sFocus(on) { tone(on ? 900 : 260, .45, "sine", .14, on ? 110 : 900); noise(.4, .08, on ? 2200 : 300, on ? 200 : 1800); }
