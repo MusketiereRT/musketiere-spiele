@@ -314,10 +314,14 @@ html.touch #joy{display:block}
   gable(31, 2, -.4 + Math.PI / 2, 5.6, 7.5, 3.2, true);
   gable(-21, 8, .9, 2.3, 3.2, 1.8);
   // Lagerfeuer mit Steinring
-  var FIRE = { x: -12, z: 4 }, flames = [];
+  var FIRE = { x: -12, z: 4 }, flames = [], FLP = [], FGLOW = null;
   (function () { for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2; var st = box(.45, .3, .35, i % 2 ? 0x8a8a86 : 0x9a9a94, FIRE.x + Math.sin(a) * .95, .15, FIRE.z + Math.cos(a) * .95); st.rotation.y = a; }
     [0, 1.2, 2.3].forEach(function (a) { var l = new T.Mesh(new T.CylinderGeometry(.09, .1, 1.3, 6), mat(0x4a3424)); l.rotation.z = Math.PI / 2 - .35; l.rotation.y = a; l.position.set(FIRE.x, .3, FIRE.z); scene.add(l); });
-    [[0xff7a1a, .5, 1.0], [0xffc23a, .32, .7]].forEach(function (q) { var f = new T.Mesh(new T.ConeGeometry(q[1], q[2], 6), new T.MeshBasicMaterial({ color: q[0] })); f.position.set(FIRE.x, .3 + q[2] / 2, FIRE.z); scene.add(f); flames.push(f); });
+    /* Flammen als weiche, aufsteigende Leuchtpartikel (wie in Hatay): heller Kern, orange Zungen, rote Spitzen */
+    var fc = document.createElement("canvas"); fc.width = 64; fc.height = 128; var fx = fc.getContext("2d"), gr = fx.createRadialGradient(32, 86, 2, 32, 76, 44); gr.addColorStop(0, "rgba(255,240,190,1)"); gr.addColorStop(.18, "rgba(255,200,90,.9)"); gr.addColorStop(.5, "rgba(255,110,25,.55)"); gr.addColorStop(1, "rgba(220,40,0,0)"); fx.fillStyle = gr; fx.beginPath(); fx.moveTo(32, 4); fx.bezierCurveTo(50, 40, 62, 70, 56, 96); fx.bezierCurveTo(50, 122, 14, 122, 8, 96); fx.bezierCurveTo(2, 70, 14, 40, 32, 4); fx.fill(); var FLAMET = new T.CanvasTexture(fc);
+    for (var k = 0; k < 16; k++) { var sp = new T.Sprite(new T.SpriteMaterial({ map: FLAMET, color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); scene.add(sp); FLP.push({ m: sp, a: k / 16, ox: (Math.random() - .5) * .7, oz: (Math.random() - .5) * .7, sp: .75 + Math.random() * .5 }); }
+    var ec = document.createElement("canvas"); ec.width = ec.height = 64; var ex = ec.getContext("2d"), eg = ex.createRadialGradient(32, 32, 1, 32, 32, 31); eg.addColorStop(0, "rgba(255,190,110,.9)"); eg.addColorStop(1, "rgba(255,120,40,0)"); ex.fillStyle = eg; ex.fillRect(0, 0, 64, 64);
+    FGLOW = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(ec), color: 0xff8a2a, transparent: true, opacity: .35, blending: T.AdditiveBlending, depthWrite: false, fog: false })); FGLOW.scale.set(4, 4, 1); FGLOW.position.set(FIRE.x, .9, FIRE.z); scene.add(FGLOW);
     flat(3.4, 3.4, 0x4a3c2e, FIRE.x, FIRE.z, 0, .015); addB(FIRE.x, FIRE.z, 1.1, 1.1, .6); })();
   var fireL = new T.PointLight(0xff8a3a, 0, 18, 1); fireL.position.set(FIRE.x, 1.4, FIRE.z); scene.add(fireL);
   var lampL = new T.SpotLight(0xfff2d8, 0, 30, .55, .45, 1), lampT = new T.Object3D(); scene.add(lampL); scene.add(lampT); lampL.target = lampT;
@@ -404,13 +408,22 @@ html.touch #joy{display:block}
   }
   var A1 = makeAmb(AMB.x, AMB.z, 0), A2 = makeAmb(17, 22, -.3);
   // Übungsnebel
-  var puffs = [], pGeo = new T.SphereGeometry(1, 7, 5);
-  for (var pi = 0; pi < 40; pi++) { var pm2 = new T.Mesh(pGeo, new T.MeshBasicMaterial({ color: 0xd8d8d4, transparent: true, opacity: 0, depthWrite: false })); pm2.visible = false; scene.add(pm2); puffs.push({ m: pm2, t: 1 }); }
+  /* Rauch als weiche Wolken-Sprites (wie in Hatay) statt eckiger Kugeln */
+  function smokeTex(seed) {
+    var W = 128, c = document.createElement("canvas"); c.width = c.height = W; var x = c.getContext("2d"), s0 = seed * 7919 + 104729; function r() { s0 = (s0 * 9301 + 49297) % 233280; return s0 / 233280; }
+    for (var i = 0; i < 16; i++) { var a = r() * 6.283, d2 = r() * .2 * W, px = W / 2 + Math.cos(a) * d2, py = W / 2 + Math.sin(a) * d2, rd = W * (.16 + r() * .14), gr = x.createRadialGradient(px, py, 0, px, py, rd);
+      gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(.6, "rgba(255,255,255,.25)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, W, W); }
+    return new T.CanvasTexture(c);
+  }
+  var SMT = [31, 32, 33].map(smokeTex), puffs = [];
+  for (var pi = 0; pi < 48; pi++) { var pm2 = new T.Sprite(new T.SpriteMaterial({ map: SMT[pi % 3], color: 0xd8d8d4, transparent: true, opacity: 0, depthWrite: false, rotation: pi * 1.7 })); pm2.visible = false; scene.add(pm2); puffs.push({ m: pm2, t: 1 }); }
   var SMOKE = [{ x: 4, z: -27 }, { x: -3, z: -38 }], smT = 0;
   function stepSmoke(dt) {
-    flames.forEach(function (f, i) { var k = .85 + Math.random() * .3; f.scale.set(k, .8 + Math.random() * .45, k); f.rotation.y += dt * (i ? 3 : -2); });
-    smT += dt; while (smT > .16) { smT -= .16; var s = SMOKE[Math.floor(Math.random() * SMOKE.length)], u = null; for (var i = 0; i < puffs.length; i++) if (puffs[i].t >= 1) { u = puffs[i]; break; } if (!u) break; u.t = 0; u.m.visible = true; u.m.position.set(s.x + (Math.random() - .5), .4, s.z + (Math.random() - .5)); u.vx = .6 + Math.random() * .6; u.vz = (Math.random() - .5) * .6; }
-    puffs.forEach(function (u) { if (u.t >= 1) return; u.t += dt / 6; u.m.position.x += u.vx * dt; u.m.position.z += u.vz * dt; u.m.position.y += .35 * dt; u.m.scale.setScalar(.6 + u.t * 3.4); u.m.material.opacity = .55 * (1 - u.t) * Math.min(1, u.t * 8); if (u.t >= 1) u.m.visible = false; });
+    var t2 = performance.now() * .001;
+    FLP.forEach(function (q) { q.a += dt * 1.25 * q.sp; if (q.a >= 1) { q.a -= 1; q.ox = (Math.random() - .5) * .7; q.oz = (Math.random() - .5) * .7; } var a = q.a, sw = Math.sin(t2 * 6 + q.ox * 9) * .13 * a, h = (.55 + (1 - a) * .75) * .9; q.m.position.set(FIRE.x + q.ox * (1 - a * .7) + sw, .25 + a * 1.6 + h * .35, FIRE.z + q.oz * (1 - a * .7)); q.m.scale.set(h * .5, h * 1.2, 1); q.m.material.opacity = Math.sin(Math.PI * Math.min(1, a * 1.25)) * .7; q.m.material.color.setRGB(1, .82 - a * .5, .45 - a * .42); });
+    if (FGLOW) FGLOW.material.opacity = .3 + .08 * Math.sin(t2 * 17) + .05 * Math.sin(t2 * 7.3);
+    smT += dt; while (smT > .14) { smT -= .14; var s = SMOKE[Math.floor(Math.random() * SMOKE.length)], u = null; for (var i = 0; i < puffs.length; i++) if (puffs[i].t >= 1) { u = puffs[i]; break; } if (!u) break; u.t = 0; u.m.visible = true; u.m.position.set(s.x + (Math.random() - .5), .4, s.z + (Math.random() - .5)); u.vx = .6 + Math.random() * .6; u.vz = (Math.random() - .5) * .6; }
+    puffs.forEach(function (u) { if (u.t >= 1) return; u.t += dt / 6; u.m.position.x += u.vx * dt; u.m.position.z += u.vz * dt; u.m.position.y += .35 * dt; var ss = 2.2 * (.6 + u.t * 3.4); u.m.scale.set(ss, ss, 1); u.m.material.rotation += dt * .15; u.m.material.opacity = .85 * (1 - u.t) * Math.min(1, u.t * 8); if (u.t >= 1) u.m.visible = false; });
   }
   SMOKE.forEach(function (s) { box(.18, .3, .18, 0x2f6a3a, s.x, .15, s.z); }); SMOKE.push({ x: FIRE.x, z: FIRE.z });
 
@@ -875,6 +888,19 @@ html.touch #joy{display:block}
   cv.addEventListener("pointerup", pup); cv.addEventListener("pointercancel", pup);
 
   /* ---------- Bewegung ---------- */
+  /* Umweg um ein Hindernis: Ecke des Hindernisses, die zum Ziel führt (für den Teamkollegen, wenn er festhängt) */
+  function mDetour(p, g, prev, stuck) {
+    var bo = null, bd = 1e9, L = Math.hypot(g.x - p.x, g.z - p.z), n = Math.max(2, Math.ceil(L / .25));
+    OBST.forEach(function (o) { if (o.off) return; for (var k = 1; k <= n; k++) { var t = k / n, x = p.x + (g.x - p.x) * t, z = p.z + (g.z - p.z) * t; if (Math.abs(x - o.x) < o.hw + .55 && Math.abs(z - o.z) < o.hd + .55) { if (t * L < bd) { bd = t * L; bo = o; } break; } } });
+    if (!bo && stuck) { var nb = null, nd = 1e9; OBST.forEach(function (o) { if (o.off) return; var ddx = Math.max(0, Math.abs(p.x - o.x) - o.hw), ddz = Math.max(0, Math.abs(p.z - o.z) - o.hd), dd = Math.hypot(ddx, ddz); if (dd < nd) { nd = dd; nb = o; } }); if (nd < .8) bo = nb; }
+    if (!bo) return null;
+    var r = 1.0, C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) { return { x: bo.x + q[0] * (bo.hw + r), z: bo.z + q[1] * (bo.hd + r) }; });
+    function clear(a, b) { var m = 12; for (var k = 1; k < m; k++) { var x = a.x + (b.x - a.x) * k / m, z = a.z + (b.z - a.z) * k / m; if (Math.abs(x - bo.x) < bo.hw + .35 && Math.abs(z - bo.z) < bo.hd + .35) return false; } return true; }
+    C.sort(function (a, b) { return Math.hypot(a.x - p.x, a.z - p.z) + Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - p.x, b.z - p.z) - Math.hypot(b.x - g.x, b.z - g.z); });
+    for (var i = 0; i < C.length; i++) { var c = C[i]; if (prev && Math.hypot(prev.x - c.x, prev.z - c.z) < .3) continue; if (clear(p, c) && Math.hypot(c.x - p.x, c.z - p.z) > .5) return c; }
+    for (i = 0; i < C.length; i++) if (!prev || Math.hypot(prev.x - C[i].x, prev.z - C[i].z) > .3) return C[i];
+    return null;
+  }
   function collide(p, r) { OBST.forEach(function (o) { if (o.off) return; var dx = p.x - o.x, dz = p.z - o.z, ox = o.hw + r - Math.abs(dx), oz = o.hd + r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += ox * Math.sign(dx || 1); else p.z += oz * Math.sign(dz || 1); } }); p.x = clamp(p.x, -58, 58); p.z = clamp(p.z, -68, 58); }
   var last = performance.now(), dbgFrame = 0, camSlope = .04, camD = 6.5, camP = { x: -1, y: 2.8, z: 28 }, camL = { x: -1, z: 23 };
   function frame(now) {
@@ -963,12 +989,13 @@ html.touch #joy{display:block}
       else if (S.ph === PH.P2) mt = { x: TENT.x + 1.6, z: TENT.z - 1.9 };
       else mt = { x: pl.x + pdx / pdl * 2.3, z: pl.z + pdz / pdl * 2.3 };
       var inZ = function (p) { return p.x > DZ.x0 - .3 && p.x < DZ.x1 + .3 && p.z > DZ.z0 - .3 && p.z < DZ.z1; }, mIn = inZ({ x: mate.position.x, z: mate.position.z }); if (mIn !== inZ(mt)) { var wp = { x: clamp(mate.position.x, -1.8, 1.8), z: mIn ? DZ.z1 - 1.6 : DZ.z1 + 1.6 }; if (Math.hypot(wp.x - mate.position.x, wp.z - mate.position.z) > 1.4) mt = wp; else mt = { x: wp.x, z: mIn ? DZ.z1 + 1.8 : DZ.z1 - 1.8 }; } var WL = { x0: -6.7, x1: 6.7, z: -15 }, mz0 = mate.position.z, mx0 = mate.position.x; if ((mz0 - WL.z) * (mt.z - WL.z) < 0) { var cx = mx0 + (mt.x - mx0) * (WL.z - mz0) / (mt.z - mz0); if (cx > WL.x0 && cx < WL.x1) { var ex = (mx0 + mt.x) / 2 < 0 ? WL.x0 - .9 : WL.x1 + .9, w1 = { x: ex, z: mz0 > WL.z ? WL.z + 1.3 : WL.z - 1.3 }; mt = Math.hypot(w1.x - mx0, w1.z - mz0) > 1.4 ? w1 : { x: ex, z: mz0 > WL.z ? WL.z - 1.6 : WL.z + 1.6 }; } }
+      var goal = mt; if (MS.det) { MS.detT -= dt; if (MS.detT <= 0) MS.det = null; else if (Math.hypot(MS.det.x - mate.position.x, MS.det.z - mate.position.z) < .6) { MS.det = mDetour({ x: mate.position.x, z: mate.position.z }, goal, MS.det, false); MS.detT = 4; } if (!MS.det) {} else { mt = MS.det; MS.mv = true; MS.cool = 0; } }
       var dx = mt.x - mate.position.x, dzz = mt.z - mate.position.z, d = Math.hypot(dx, dzz), msp = 0;
       MS.cool = Math.max(0, MS.cool - dt);
       if (!MS.mv && d > (S.ph === PH.STR ? 1.4 : 2.4) && MS.cool <= 0) MS.mv = true;
       if (MS.mv && d < .7) MS.mv = false;
       if (MS.mv) { var stp = Math.min(d, ms * dt * (d > 6 ? 1.6 : 1)); var np = { x: mate.position.x + dx / d * stp, z: mate.position.z + dzz / d * stp }; collide(np, .45); var mvd = Math.hypot(np.x - mate.position.x, np.z - mate.position.z); mate.position.set(np.x, 0, np.z); msp = mvd / dt;
-        if (mvd < stp * .3) { MS.stuck += dt; if (MS.stuck > .4) { MS.mv = false; MS.stuck = 0; MS.cool = 1.2; msp = 0; } } else MS.stuck = 0;
+        if (mvd < stp * .3) { MS.stuck += dt; if (MS.stuck > .4) { MS.stuck = 0; var dtp = mDetour({ x: mate.position.x, z: mate.position.z }, goal, MS.det, true); if (dtp) { MS.det = dtp; MS.detT = 4; } else { MS.mv = false; MS.cool = 1.2; msp = 0; } } } else MS.stuck = 0;
         if (mvd > .001) { var wy = Math.atan2(-(np.x - mate.position.x + dx / d * .001), -(np.z - mate.position.z + dzz / d * .001)); mate.rotation.y += angDiff(mate.rotation.y, Math.atan2(-dx, -dzz)) * Math.min(1, dt * 8); } }
       else { var lk = ac1 && (S.ph === PH.MARCH || S.ph === PH.P2) ? ac1.position : pl; mate.rotation.y += angDiff(mate.rotation.y, Math.atan2(-(lk.x - mate.position.x), -(lk.z - mate.position.z))) * Math.min(1, dt * 4); }
       walkAnim(mate, msp, dt); if ((S.carry && S.ph === PH.ARR || (S.ph === PH.TENTS && S.mTask >= 0)) && mate.userData.ar) mate.userData.ar[0].rotation.x = mate.userData.ar[1].rotation.x = 1.1;
