@@ -3897,5 +3897,34 @@ html:not(.touch) .touchonly { display: none !important; }
   }, 1500);
 })();
 </script>
+<script id="app-inst">
+/* Als App aufs Handy holen: Knopf am Missionsende unter den Navigationsknöpfen (in allen Missionen gleich).
+   Android/Chrome: Installationsdialog. iPhone, Firefox usw.: kurze Anleitung. Im installierten Spiel unsichtbar. */
+(function () {
+  var app = (window.matchMedia && matchMedia("(display-mode: fullscreen),(display-mode: standalone)").matches) || navigator.standalone; if (app) return;
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), iosO = ios && /FxiOS|CriOS|EdgiOS/.test(ua),
+    touch = ios || /Android/.test(ua) || !!(window.matchMedia && matchMedia("(pointer:coarse)").matches), ev = null, B = [];
+  var M = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "");
+  function cnt(n) { try { if (window.goatcounter && goatcounter.count && !/[?&]dev=1/.test(location.search)) goatcounter.count({ path: M + "/" + n, title: M + " · " + n, event: true }); } catch (e) { } }
+  var T = { de: ["Als App aufs Handy holen", "Tippe in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben) und dann auf „Zum Home-Bildschirm“. Danach startet das Spiel wie eine App, im Vollbild ohne Browserleiste.", "Tippe im Browser-Menü auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Am zuverlässigsten klappt es in Safari.", "Öffne das Browser-Menü (⋮ oben rechts) und tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“."],
+    en: ["Get it as an app on your phone", "In Safari, tap the Share icon (square with an arrow pointing up) and then “Add to Home Screen”. The game then starts like an app, full screen without the browser bar.", "In the browser menu tap “Share” and then “Add to Home Screen”. It works most reliably in Safari.", "Open the browser menu (⋮ top right) and tap “Install app” or “Add to Home screen”."],
+    tr: ["Uygulama olarak telefona ekle", "Safari'de Paylaş simgesine (yukarı oklu kare) ve ardından „Ana Ekrana Ekle“ seçeneğine dokun. Oyun bundan sonra bir uygulama gibi tam ekran açılır.", "Tarayıcı menüsünde „Paylaş“ ve ardından „Ana Ekrana Ekle“ seçeneğine dokun. En güvenilir yol Safari'dir.", "Tarayıcı menüsünü (sağ üstte ⋮) aç ve „Uygulamayı yükle“ ya da „Ana ekrana ekle“ seçeneğine dokun."] };
+  function L() { return T[(document.documentElement.lang || "de").slice(0, 2)] || T.de; }
+  function upd() { var t = L(), show = !!ev || touch; B.forEach(function (x) { x[0].style.display = show ? "" : "none"; var bt = "📲 " + t[0]; if (x[1].textContent !== bt) x[1].textContent = bt; x[2].textContent = ios ? (iosO ? t[2] : t[1]) : t[3]; }); }
+  function mk(row) {
+    if (row.__ai) return; row.__ai = 1;
+    var w = document.createElement("div"), b = document.createElement("button"), p = document.createElement("p");
+    w.className = "appInst"; w.style.cssText = "flex-basis:100%;width:100%;margin-top:10px";
+    b.type = "button"; b.style.cssText = "display:block;width:100%;padding:13px 16px;border-radius:12px;border:2px solid #3ddc84;background:rgba(30,110,64,.6);color:#fff;font:700 1.05rem/1.2 Barlow,system-ui,sans-serif;cursor:pointer";
+    p.hidden = true; p.style.cssText = "margin:8px 2px 0;font:500 .95rem/1.4 Barlow,system-ui,sans-serif;color:#e8eef8;text-align:left";
+    w.appendChild(b); w.appendChild(p); row.parentNode.insertBefore(w, row.nextSibling); B.push([w, b, p]); upd();
+    b.addEventListener("click", function () { cnt("app-klick"); if (ev) { var e2 = ev; e2.prompt(); e2.userChoice.then(function (r) { ev = null; if (r && r.outcome === "accepted") w.style.display = "none"; else upd(); }); } else p.hidden = !p.hidden; });
+  }
+  function find() { var as = document.querySelectorAll('a[href="https://www.3musketiere.org/unterstuetzen/game"]'); for (var i = 0; i < as.length; i++) if (/3MRT/.test(as[i].textContent) && as[i].parentNode) mk(as[i].parentNode); if (B.length) upd(); }
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); ev = e; upd(); });
+  addEventListener("appinstalled", function () { cnt("app-installiert"); ev = null; touch = false; upd(); });
+  find(); setInterval(find, 1000);
+})();
+</script>
 </body>
 </html>
