@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Aktion grün, sobald eine Aktion möglich ist (wie Großübung und Subotica) */
-#bUse.go{border-color:#3ddc84 !important;background:rgba(30,110,64,.9) !important;color:#fff !important}
+#bUse.go,#bRadio.go{border-color:#3ddc84 !important;background:rgba(30,110,64,.9) !important;color:#fff !important}
 
 /* Hochformat auf dem Handy: Hinweis zum Drehen (in allen Missionen gleich) */
 #rotq{display:none;position:fixed;inset:0;z-index:2147483000;background:rgba(5,12,28,.62);align-items:center;justify-content:center;padding:24px}
@@ -3280,7 +3280,7 @@ html:not(.touch) .touchonly{display:none!important}
     if (S.stage === 2 && S.inVeh) txt = "Steige aus (E) und trage " + (S.picked < 3 ? "die Holzöfen" : "die Brikett-Paletten") + " zum Pickup";
     if (S.tow) { txt = S.tow.txt; sub = S.tow.sub; }
     $("objt").textContent = KEYS(txt); $("objs").textContent = "Etappe " + (S.stage >= 5 ? x2Etp() : Math.max(1, S.stage + 1)) + "/9  ·  " + clock + (sub ? "  ·  " + sub : "");
-    $("bRadio").hidden = !canRadio();
+    $("bRadio").hidden = !canRadio(); $("bRadio").classList.toggle("go", canRadio());
     var pt = promptText();
     $("prompt").hidden = !pt; $("bUse").classList.toggle("go", !!pt && /^E\s*[–:-]/.test(pt)); if (pt) $("promptT").textContent = KEYS(pt);
     if (tgt) {
