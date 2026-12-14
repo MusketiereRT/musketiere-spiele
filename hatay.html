@@ -2636,7 +2636,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   requestAnimationFrame(frame);
 })();
 
-</script><script>(function(){var e=document.getElementById("end"),t=document.getElementById("thx"),n=document.getElementById("next");if(!e||!t)return;function u(){t.hidden=!!(n&&!n.hidden)}u();new MutationObserver(u).observe(e,{attributes:true,subtree:true,attributeFilter:["hidden"]});})();</script>
+</script><script>(function(){var e=document.getElementById("end"),t=document.getElementById("thx"),n=document.getElementById("next");if(!e||!t)return;function u(){var h=!!(n&&!n.hidden);if(t.hidden!==h)t.hidden=h}u();new MutationObserver(u).observe(e,{attributes:true,subtree:true,attributeFilter:["hidden"]});})();</script>
 <script>var SH={"de": ["Mit Freunden teilen", "Link kopiert ✓", "Ich habe gerade eine Musketiere Mission gespielt: echte Hilfseinsätze der Drei Musketiere als kostenloses Browserspiel. Spiel mit!"], "en": ["Share with friends", "Link copied ✓", "I just played a Musketeer Mission: real relief missions by Drei Musketiere as a free browser game. Play along!"], "tr": ["Arkadaşlarınla paylaş", "Bağlantı kopyalandı ✓", "Az önce bir Musketiere görevi oynadım: Drei Musketiere'nin gerçek yardım görevleri, ücretsiz tarayıcı oyunu olarak. Sen de oyna!"]};function shL(){var l=(document.documentElement.lang||"de").slice(0,2);return SH[l]?l:"de"}function doShare(btn){var l=shL(),u="https://www.3musketiere.org/unterstuetzen/game",t=SH[l][2];if(navigator.share){navigator.share({title:document.title,text:t,url:u}).catch(function(){});return}var done=function(){btn.textContent=SH[l][1];setTimeout(function(){btn.textContent=SH[l][0]},2500)};try{navigator.clipboard.writeText(t+" "+u).then(done,function(){prompt("Link:",u)})}catch(e){prompt("Link:",u)}};(function(){var b=document.getElementById("share");if(b)b.onclick=function(){doShare(b)}})();</script>
 <script id="mm-fix">/* mm-fix: keine Textauswahl/Firefox-Menü bei langem Tippen, Bildformat nach Drehen/Leistenwechsel nachführen */
 (function () {
@@ -2694,7 +2694,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       try { if (localStorage.getItem("fb-" + M)) fb.innerHTML = "<span>" + T[1] + "</span>"; } catch (e) { }
       fb.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-v]"); if (!b) return; ev("daumen-" + b.getAttribute("data-v")); try { localStorage.setItem("fb-" + M, b.getAttribute("data-v")); } catch (e2) { } fb.innerHTML = "<span>" + T[1] + "</span>"; });
       nr.parentNode.insertBefore(fb, nr); }
-    fb.hidden = nr.hidden;
+    if (fb.hidden !== nr.hidden) fb.hidden = nr.hidden;
   }, 800);
 })();
 </script>

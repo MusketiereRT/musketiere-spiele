@@ -897,7 +897,7 @@ svg.map{width:100%;height:auto;background:#0d2756;border:1px solid var(--line);b
       try { if (localStorage.getItem("fb-" + M)) fb.innerHTML = "<span>" + T[1] + "</span>"; } catch (e) { }
       fb.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-v]"); if (!b) return; ev("daumen-" + b.getAttribute("data-v")); try { localStorage.setItem("fb-" + M, b.getAttribute("data-v")); } catch (e2) { } fb.innerHTML = "<span>" + T[1] + "</span>"; });
       nr.parentNode.insertBefore(fb, nr); }
-    fb.hidden = nr.hidden;
+    if (fb.hidden !== nr.hidden) fb.hidden = nr.hidden;
   }, 800);
 })();
 </script>
