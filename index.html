@@ -87,7 +87,7 @@ footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
 
 <header class="hero">
   <div class="wrap">
-    <div class="kicker">Das Spiel der Drei Musketiere</div>
+    <div class="kicker" id="kick">Das Spiel der Drei Musketiere</div>
     <h1>Spiel den Einsatz.<br><em>Versteh die Hilfe.</em></h1>
     <p class="lead">Fahre Hilfsgüter durch Nepal, über die Pontonbrücke im Donbas, in ein Erdbebencamp in Hatay und über die Grenze nach Syrien. Bring Wasser nach Kherson, begleite Frauen in Izmir, übernimm den Platz im BackOffice und trainiere mit uns bei einer Großübung im Wald. Die Missionen beruhen auf echten Einsätzen unseres Teams. Das Spiel läuft kostenlos im Browser, auch auf dem Handy.</p>
     <div class="cta">
@@ -239,6 +239,11 @@ document.getElementById('copy').addEventListener('click',function(){
     if (done) ev("geschafft");
   }, 1500);
 })();
+</script>
+<script id="nocount">
+/* Team: 5x schnell auf die Zeile ueber der Ueberschrift tippen = dieses Geraet (auch in der App) nicht mehr zaehlen */
+(function(){var k=document.getElementById('kick'),n=0,t=0;if(!k)return;k.addEventListener('click',function(){var now=Date.now();n=now-t<600?n+1:1;t=now;if(n<5)return;n=0;var off;try{off=localStorage.getItem('skipgc')==='t';if(off)localStorage.removeItem('skipgc');else localStorage.setItem('skipgc','t');}catch(e){return}
+var d=document.createElement('div');var en=document.documentElement.lang==='en';d.textContent=off?(en?'This device is counted again.':'Dieses Gerät wird wieder gezählt.'):(en?'This device is no longer counted.':'Dieses Gerät wird nicht mehr gezählt.');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b1f3f;color:#fff;border:2px solid #3ddc84;border-radius:10px;padding:12px 18px;font:600 15px Barlow,system-ui,sans-serif;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.35)';document.body.appendChild(d);setTimeout(function(){d.remove()},3200);});})();
 </script>
 </body>
 </html>
