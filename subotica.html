@@ -2059,6 +2059,7 @@ html.touch #joy{display:block}
     WALLS.forEach(function (w) { var see = ins && ((w.nz > 0 && cz > 3.2) || (w.nz < 0 && cz < -3.2) || (w.nx > 0 && cx > 7.7) || (w.nx < 0 && cx < -7.7)); var o = see ? .16 : 1; if (w.m.material.opacity !== o) { w.m.material.opacity = o; w.m.material.depthWrite = !see; w.m.castShadow = !see; } });
     WIN.forEach(function (g) { var z = g.position.z, x = g.position.x, see = ins && ((z > 3 && cz > 3.2) || (z < -3 && cz < -3.2) || (x > 7.5 && cx > 7.7) || (x < -7.5 && cx < -7.7)); g.visible = !see; });
     tor.visible = doorL.visible = doorR.visible = !(ins && cz > 3.2); roof.visible = !ins; inLight.intensity = ins ? .55 : 0; }
+  window.__mStage = function () { for (var k in PH) if (PH[k] === S.ph) return k; return S.ph; };
   function frame(now) {
     requestAnimationFrame(frame); var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (S && $("ovStart").hidden) step(dt);
@@ -2156,6 +2157,22 @@ html.touch #joy{display:block}
     if (!done && M === "backoffice") done = [].some.call(document.querySelectorAll("#app button"), function (b) { return /Nochmal spielen, anderer Weg|Play again, different path/.test(b.textContent); });
     if (done) ev("geschafft");
   }, 1500);
+  /* Etappen: jede Mission meldet ihren Fortschritt über window.__mStage(). Gezählt wird jede Etappe einmal. */
+  if (M !== "index") { var lastSt = null; setInterval(function () {
+    if (typeof window.__mStage !== "function") return; var v; try { v = String(window.__mStage()); } catch (e) { return; }
+    if (!v || v === "undefined" || v === lastSt) return; var first = lastSt === null; lastSt = v; if (!first || sent.start) ev("etappe-" + v.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+  }, 2500); }
+  /* Daumen-Feedback am Missionsende, über den Navigationsknöpfen. */
+  if (M !== "index") setInterval(function () {
+    var nr = document.getElementById("navRow"); if (!nr) return; var fb = document.getElementById("gcFb");
+    if (!fb) { var L = (document.documentElement.lang || "de").slice(0, 2), T = { de: ["Wie hat dir die Mission gefallen?", "Danke für dein Feedback!"], en: ["Did you enjoy this mission?", "Thanks for your feedback!"], tr: ["Bu görev hoşuna gitti mi?", "Geri bildirimin için teşekkürler!"] }[L] || ["Wie hat dir die Mission gefallen?", "Danke für dein Feedback!"];
+      fb = document.createElement("div"); fb.id = "gcFb"; fb.setAttribute("translate", "no"); fb.style.cssText = "display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px;font-weight:600";
+      fb.innerHTML = '<span>' + T[0] + '</span><button type="button" data-v="hoch" aria-label="gut" style="font-size:24px;line-height:1;padding:6px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:inherit;cursor:pointer">👍</button><button type="button" data-v="runter" aria-label="nicht gut" style="font-size:24px;line-height:1;padding:6px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:inherit;cursor:pointer">👎</button>';
+      try { if (localStorage.getItem("fb-" + M)) fb.innerHTML = "<span>" + T[1] + "</span>"; } catch (e) { }
+      fb.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-v]"); if (!b) return; ev("daumen-" + b.getAttribute("data-v")); try { localStorage.setItem("fb-" + M, b.getAttribute("data-v")); } catch (e2) { } fb.innerHTML = "<span>" + T[1] + "</span>"; });
+      nr.parentNode.insertBefore(fb, nr); }
+    fb.hidden = nr.hidden;
+  }, 800);
 })();
 </script>
 <script id="app-inst">
