@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>3MRT Labor · Prototypen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1a33;--card:#13274a;--line:#2a4573;--ink:#eef2f8;--mut:#9fb0c9;--blue:#2f6fd0;--ok:#3ddc84;--warn:#f0b43c;--bad:#e2574c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif}
+body{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.view{position:fixed;inset:0;display:none;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.view.on{display:flex}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.02em;margin:0}
+.kick{font-family:"Barlow Condensed";font-weight:700;letter-spacing:.18em;font-size:13px;color:var(--mut);text-transform:uppercase}
+.btn{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.pri{background:var(--blue);border-color:#5b93e8}
+.btn.go{background:rgba(30,110,64,.9);border-color:var(--ok)}
+.btn:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;gap:10px;min-height:40px}
+.top h2{font-size:22px;flex:1}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;color:var(--mut);white-space:nowrap}
+.pill b{color:var(--ink)}
+/* Start */
+#home{overflow:auto;align-items:center}
+#home .wrap{max-width:760px;width:100%;margin:auto;padding:10px 0}
+#home h1{font-size:34px;margin:4px 0 6px}
+#home p{color:var(--mut);margin:0 0 16px;line-height:1.45}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:24px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.card .btn{align-self:flex-start;margin-top:6px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+/* Packen */
+#pack .main{flex:1;display:flex;gap:12px;min-height:0;margin-top:8px}
+#bedWrap{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;position:relative}
+#truck{position:relative;display:flex;align-items:stretch}
+#cab{background:linear-gradient(90deg,#c9762a,#e08a35);border-radius:14px 4px 4px 14px;position:relative;box-shadow:inset 0 0 0 3px rgba(0,0,0,.15)}
+#cab::after{content:"";position:absolute;left:16%;top:14%;bottom:14%;width:34%;background:#2c3e57;border-radius:6px}
+#bed{position:relative;background:#8a6a45;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 100%);border:4px solid #5d4127;border-left-width:6px;border-radius:3px}
+.cell{position:absolute;border:1px dashed rgba(255,255,255,.18)}
+.cell.hint{background:rgba(61,220,132,.28)}
+.cell.bad{background:rgba(226,87,76,.35)}
+.pc{position:absolute;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;text-align:center;line-height:1.05;color:#132035;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.25);transition:left .45s ease,top .45s ease,transform .2s;user-select:none}
+.pc .ic{font-size:18px;display:block}
+.pc.moved{box-shadow:inset 0 0 0 3px var(--warn),0 0 12px var(--warn)}
+.pc.broke{box-shadow:inset 0 0 0 3px var(--bad),0 0 14px var(--bad)}
+.strap{position:absolute;top:-8px;bottom:-8px;width:8px;margin-left:-4px;background:repeating-linear-gradient(0deg,#f0b43c 0 6px,#c98b1c 6px 9px);border-radius:3px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.colhit{position:absolute;top:-22px;height:18px;border-radius:4px;background:rgba(240,180,60,.25);border:1px dashed var(--warn);display:none}
+#bed.strapping .colhit{display:block}
+#tray{width:min(320px,38vw);display:flex;flex-direction:column;gap:8px;min-height:0}
+#need{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mut)}
+#need b{color:var(--ink)}
+#items{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.it{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px;display:flex;gap:8px;align-items:center;text-align:left;font-size:13px;line-height:1.15}
+.it.sel{border-color:var(--ok);background:#173b33}
+.it .sw{flex:0 0 auto;display:grid;gap:2px}
+.it .sw i{display:block;width:9px;height:9px;border-radius:2px}
+.it small{color:var(--mut)}
+.it[disabled]{opacity:.35}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row .btn{padding:8px 10px;font-size:15px}
+#msg{min-height:20px;font-size:14px;color:var(--mut)}
+/* Fahrt-Animation beim Packen */
+#road{position:absolute;left:0;right:0;bottom:4%;height:10px;background:repeating-linear-gradient(90deg,#d8d2c4 0 30px,transparent 30px 60px);opacity:0;border-radius:4px}
+#pack.driving #road{opacity:.8;animation:road .5s linear infinite}
+@keyframes road{to{background-position:-60px 0}}
+#pack.driving #truck{animation:bump .35s ease-in-out infinite}
+@keyframes bump{50%{transform:translateY(-3px) rotate(-.4deg)}}
+/* Ergebnis */
+.over{position:fixed;inset:0;background:rgba(5,12,26,.72);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+.over.on{display:flex}
+.res{background:#10223f;border:2px solid var(--line);border-radius:16px;max-width:560px;width:100%;max-height:100%;overflow:auto;padding:16px 18px}
+.res h2{font-size:28px;margin:2px 0 6px}
+.stars{font-size:30px;letter-spacing:4px;margin:2px 0 8px}
+.stars .off{opacity:.22}
+.res ul{margin:6px 0 10px;padding-left:18px;color:var(--mut)}
+.res li{margin:3px 0}
+.res li b{color:var(--ink)}
+.tip{background:#173052;border-left:4px solid var(--blue);padding:8px 10px;border-radius:6px;font-size:14px;color:#cdd8ea;margin:8px 0}
+.fb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;font-weight:600}
+.fb button{font-size:24px;line-height:1;padding:6px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+/* Fahrt mit Ereignissen */
+#trip .main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;margin-top:8px}
+#map{flex:1;position:relative;background:#d9cfb8;border-radius:14px;overflow:hidden;min-height:120px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.15)}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+#hud{display:flex;gap:8px;flex-wrap:wrap}
+.bar{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:13px;color:var(--mut)}
+.bar .t{display:flex;justify-content:space-between}
+.bar .t b{color:var(--ink)}
+.bar .g{height:6px;background:#0a1630;border-radius:4px;margin-top:4px;overflow:hidden}
+.bar .g i{display:block;height:100%;border-radius:4px;transition:width .5s}
+#ev{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(5,12,26,.55);z-index:4}
+#ev.on{display:flex}
+#ev .res h2{font-size:26px}
+#ev .opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#ev .opts button{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+#ev .opts button:hover{border-color:var(--blue)}
+#ev .opts small{display:block;color:var(--mut);margin-top:2px;font-size:13px}
+#ev .out{margin-top:10px}
+/* Reifenwechsel */
+#tire{margin-top:10px;display:none}
+#tire.on{display:block}
+#gauge{position:relative;height:34px;background:#0a1630;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+#zone{position:absolute;top:0;bottom:0;background:rgba(61,220,132,.45);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+#needle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
+#nuts{display:flex;gap:8px;margin:8px 0;font-size:22px}
+#nuts span{opacity:.3}
+#nuts span.ok{opacity:1}
+@media (min-width:1000px) and (min-height:600px){#tray{width:360px}.it{font-size:15px;padding:8px}#need{font-size:15px}}
+@media (max-width:700px) and (orientation:portrait){#pack .main{flex-direction:column}#tray{width:100%;flex:0 0 auto;max-height:44%}}
+@media (max-height:440px){.top h2{font-size:19px}.pill{font-size:12px;padding:3px 8px}#need{font-size:12.5px;padding:5px 8px}.it{font-size:12px;padding:4px}.row .btn{padding:6px 8px;font-size:13.5px}}
+</style>
+</head>
+<body>
+
+<!-- Startseite -->
+<section class="view on" id="home">
+  <div class="wrap">
+    <div class="kick">Musketiere Missionen · Labor</div>
+    <h1>Neue Spielideen zum Ausprobieren</h1>
+    <p>Hier testen wir Ideen, bevor sie in die Missionen kommen. Jeder Prototyp dauert ein bis zwei Minuten. Am Ende kannst du mit Daumen hoch oder runter sagen, ob es Spaß macht.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="kick">Prototyp 1</div>
+        <h3>Ladung packen</h3>
+        <p>Die Ladefläche ist begrenzt. Was nimmst du mit, wie packst du es, und hält alles bei der Fahrt über die Schotterpiste?</p>
+        <button class="btn pri" data-open="pack">Ausprobieren</button>
+      </div>
+      <div class="card">
+        <div class="kick">Prototyp 2</div>
+        <h3>Fahrt ins Camp</h3>
+        <p>Vier Stunden bis zur Ausgabe im Camp. Unterwegs passiert jedes Mal etwas anderes. Du entscheidest, wie das Team reagiert.</p>
+        <button class="btn pri" data-open="trip">Ausprobieren</button>
+      </div>
+    </div>
+    <div class="note">Testversion, nicht in der Missionsübersicht verlinkt. Gezählt wird nur anonym, ob gespielt wurde und welcher Daumen gedrückt wurde.</div>
+  </div>
+</section>
+
+<!-- Prototyp 1: Ladung packen -->
+<section class="view" id="pack">
+  <div class="top">
+    <button class="btn" data-home>←</button>
+    <h2>Ladung packen</h2>
+    <span class="pill">Bedarf an Bord <b id="pNeed">0 %</b></span>
+    <span class="pill">Gurte <b id="pStraps">3</b></span>
+  </div>
+  <div class="main">
+    <div id="bedWrap"><div id="truck"><div id="cab"></div><div id="bed"></div></div><div id="road"></div></div>
+    <div id="tray">
+      <div id="need">Das Camp braucht vor allem <b>Wasser</b> und <b>Medizin</b>, dann <b>Decken</b> und <b>Hygiene-Kits</b>. Nicht alles passt drauf.</div>
+      <div id="items"></div>
+      <div class="row">
+        <button class="btn" id="bRot">↻ Drehen</button>
+        <button class="btn" id="bStrap">Gurt setzen</button>
+        <button class="btn go" id="bDrive">Losfahren</button>
+      </div>
+      <div id="msg">Tippe ein Teil an und dann auf die Ladefläche.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Prototyp 2: Fahrt ins Camp -->
+<section class="view" id="trip">
+  <div class="top">
+    <button class="btn" data-home>←</button>
+    <h2>Fahrt ins Camp</h2>
+    <span class="pill">Uhr <b id="tClock">08:00</b></span>
+    <span class="pill">Ausgabe ab <b>12:00</b></span>
+  </div>
+  <div class="main">
+    <div id="hud">
+      <div class="bar"><div class="t">Diesel <b id="vFuel">100 %</b></div><div class="g"><i id="gFuel" style="background:#3d9adb"></i></div></div>
+      <div class="bar"><div class="t">Ladung <b id="vCargo">100 %</b></div><div class="g"><i id="gCargo" style="background:#e0a040"></i></div></div>
+      <div class="bar"><div class="t">Kraft im Team <b id="vTeam">100 %</b></div><div class="g"><i id="gTeam" style="background:#3ddc84"></i></div></div>
+    </div>
+    <div id="map"></div>
+    <div class="row"><button class="btn go" id="bGoTrip">Losfahren</button><span id="tMsg" style="align-self:center;color:var(--mut);font-size:14px">Fünf Etappen, unterwegs passiert jedes Mal etwas anderes.</span></div>
+  </div>
+</section>
+
+<div id="ev"><div class="res">
+  <div class="kick" id="evKick">Unterwegs</div>
+  <h2 id="evT"></h2>
+  <p id="evX" style="margin:4px 0 0;color:#cdd8ea;line-height:1.45"></p>
+  <div class="opts" id="evO"></div>
+  <div id="tire">
+    <div style="font-size:14px;color:var(--mut)">Tippe auf <b style="color:var(--ink)">Anziehen</b>, wenn die Nadel im grünen Feld ist. Fünf Muttern.</div>
+    <div id="nuts"><span>⬢</span><span>⬢</span><span>⬢</span><span>⬢</span><span>⬢</span></div>
+    <div id="gauge"><div id="zone"></div><div id="needle"></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn go" id="bNut">Anziehen</button></div>
+  </div>
+  <div class="out" id="evR"></div>
+</div></div>
+
+<div class="over" id="over"><div class="res" id="overC"></div></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  /* ---------- Zählung (anonym, wie in den Missionen) ---------- */
+  var DEV = /[?&]dev=1/.test(location.search) || /^file:/.test(location.protocol), q = [], sent = {};
+  function ev(n, rep) { if (DEV) return; if (!rep && sent[n]) return; sent[n] = 1; var o = { path: "labor/" + n, title: "labor · " + n, event: true }; if (window.goatcounter && window.goatcounter.count) { try { window.goatcounter.count(o); } catch (e) { } } else q.push(o); }
+  if (!DEV) { var gs = document.createElement("script"); gs.async = true; gs.src = "https://gc.zgo.at/count.js"; gs.setAttribute("data-goatcounter", "https://3mrt.goatcounter.com/count"); document.body.appendChild(gs);
+    var fl = setInterval(function () { if (window.goatcounter && window.goatcounter.count) { while (q.length) { try { window.goatcounter.count(q.shift()); } catch (e) { } } clearInterval(fl); } }, 1000); }
+
+  /* ---------- Ton ---------- */
+  var AC = null; function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } return AC; }
+  function tone(f, d, type, v, at) { var a = ac(); if (!a) return; var t = a.currentTime + (at || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .08, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02); }
+  function plop() { tone(180, .12, "sine", .12); tone(120, .1, "triangle", .06, .03); }
+  function nope() { tone(140, .14, "square", .05); }
+  function good() { tone(660, .1, "sine", .08); tone(880, .14, "sine", .07, .09); }
+  function bad() { tone(220, .2, "sawtooth", .06); tone(160, .25, "sawtooth", .05, .12); }
+
+  /* ---------- Navigation ---------- */
+  function show(id) { [].forEach.call(document.querySelectorAll(".view"), function (v) { v.classList.toggle("on", v.id === id); }); $("over").classList.remove("on"); $("ev").classList.remove("on"); }
+  [].forEach.call(document.querySelectorAll("[data-open]"), function (b) { b.addEventListener("click", function () { ac(); var w = b.getAttribute("data-open"); show(w); if (w === "pack") packStart(); else tripStart(); }); });
+  [].forEach.call(document.querySelectorAll("[data-home]"), function (b) { b.addEventListener("click", function () { show("home"); }); });
+  function feedback(key) {
+    var d = document.createElement("div"); d.className = "fb";
+    d.innerHTML = '<span>Macht das Spaß?</span><button data-v="hoch" aria-label="ja">👍</button><button data-v="runter" aria-label="nein">👎</button>';
+    d.addEventListener("click", function (e) { var b = e.target.closest("button[data-v]"); if (!b) return; ev(key + "-daumen-" + b.getAttribute("data-v")); d.innerHTML = "<span>Danke! Sag Markus gern, was du ändern würdest.</span>"; good(); });
+    return d;
+  }
+  function overlay(html, key, again) {
+    var c = $("overC"); c.innerHTML = html; c.appendChild(feedback(key));
+    var r = document.createElement("div"); r.className = "row"; r.style.marginTop = "8px";
+    r.innerHTML = '<button class="btn pri">Nochmal</button><button class="btn">Zur Übersicht</button>';
+    r.children[0].onclick = function () { $("over").classList.remove("on"); again(); }; r.children[1].onclick = function () { show("home"); };
+    c.appendChild(r); $("over").classList.add("on");
+  }
+  function starsHtml(n) { var s = ""; for (var i = 0; i < 3; i++) s += i < n ? "★" : '<span class="off">★</span>'; return '<div class="stars">' + s + "</div>"; }
+
+  /* =========================================================
+     Prototyp 1: Ladung packen
+     Ladefläche: 7 Felder lang (x, 0 = am Fahrerhaus), 5 Felder breit (y)
+     ========================================================= */
+  var BL = 7, BW = 5;
+  var DEFS = [
+    { k: "wasser", n: "Wasser", ic: "💧", w: 2, h: 2, c: "#6fa8e8", kg: 3, pr: 3, cnt: 2, fr: false },
+    { k: "medizin", n: "Medizin", ic: "✚", w: 1, h: 1, c: "#f2f2f2", kg: 1, pr: 3, cnt: 3, fr: true },
+    { k: "decken", n: "Decken", ic: "▤", w: 2, h: 1, c: "#b7a6d6", kg: 1, pr: 2, cnt: 4, fr: false },
+    { k: "hygiene", n: "Hygiene-Kit", ic: "🧼", w: 1, h: 2, c: "#9fd3c0", kg: 1, pr: 2, cnt: 2, fr: false },
+    { k: "zelt", n: "Zelt", ic: "⛺", w: 3, h: 1, c: "#c9c08a", kg: 2, pr: 1, cnt: 2, fr: false },
+    { k: "mehl", n: "Mehl", ic: "🌾", w: 2, h: 2, c: "#e8dcb8", kg: 3, pr: 1, cnt: 1, fr: false }
+  ];
+  var P = null, cell = 40;
+  function packStart() {
+    ev("packen-start", true);
+    P = { pieces: [], left: {}, sel: null, rot: false, straps: [], strapMode: false, done: false };
+    DEFS.forEach(function (d) { P.left[d.k] = d.cnt; });
+    $("pack").classList.remove("driving"); $("bDrive").disabled = false; $("bRot").disabled = false; $("bStrap").disabled = false;
+    layoutBed(); renderTray(); renderBed(); msg("Tippe ein Teil an und dann auf die Ladefläche. Schweres gehört nach vorn ans Fahrerhaus.");
+  }
+  function msg(t) { $("msg").textContent = t; }
+  function defOf(k) { return DEFS.filter(function (d) { return d.k === k; })[0]; }
+  function layoutBed() {
+    var wrap = $("bedWrap"), W = wrap.clientWidth, H = wrap.clientHeight;
+    cell = Math.floor(Math.max(24, Math.min((W - 20) / (BL + 1.6), (H - 40) / BW, 96)));
+    var bed = $("bed"); bed.style.width = cell * BL + 10 + "px"; bed.style.height = cell * BW + 8 + "px";
+    var cab = $("cab"); cab.style.width = Math.round(cell * 1.5) + "px"; cab.style.height = cell * BW + 8 + "px";
+  }
+  window.addEventListener("resize", function () { if (P && $("pack").classList.contains("on")) { layoutBed(); renderBed(); } });
+  function occ(except) { var g = []; for (var x = 0; x < BL; x++) { g.push([]); for (var y = 0; y < BW; y++) g[x].push(null); } P.pieces.forEach(function (p) { if (p === except) return; for (var i = 0; i < p.w; i++) for (var j = 0; j < p.h; j++) g[p.x + i][p.y + j] = p; }); return g; }
+  function fits(w, h, x, y, except) { if (x < 0 || y < 0 || x + w > BL || y + h > BW) return false; var g = occ(except); for (var i = 0; i < w; i++) for (var j = 0; j < h; j++) if (g[x + i][y + j]) return false; return true; }
+  function renderTray() {
+    var box = $("items"); box.innerHTML = "";
+    DEFS.forEach(function (d) {
+      var b = document.createElement("button"); b.className = "it" + (P.sel === d.k ? " sel" : ""); if (!P.left[d.k] || P.done) b.setAttribute("disabled", "");
+      var sw = '<span class="sw" style="grid-template-columns:repeat(' + d.w + ',9px)">'; for (var i = 0; i < d.w * d.h; i++) sw += '<i style="background:' + d.c + '"></i>'; sw += "</span>";
+      b.innerHTML = sw + "<span><b>" + d.ic + " " + d.n + "</b><br><small>" + P.left[d.k] + "× · " + (d.kg === 3 ? "schwer" : d.kg === 2 ? "mittel" : "leicht") + (d.fr ? " · zerbrechlich" : "") + "</small></span>";
+      b.onclick = function () { if (P.done || !P.left[d.k]) return; P.sel = P.sel === d.k ? null : d.k; P.strapMode = false; $("bed").classList.remove("strapping"); renderTray(); };
+      box.appendChild(b);
+    });
+    $("pStraps").textContent = 3 - P.straps.length; $("pNeed").textContent = Math.round(needPct(false)) + " %";
+  }
+  function renderBed() {
+    var bed = $("bed"); bed.innerHTML = "";
+    for (var x = 0; x < BL; x++) for (var y = 0; y < BW; y++) { var c = document.createElement("div"); c.className = "cell"; c.style.left = x * cell + 1 + "px"; c.style.top = y * cell + "px"; c.style.width = c.style.height = cell + "px"; c.dataset.x = x; c.dataset.y = y; c.onclick = onCell; c.onmouseenter = hover; bed.appendChild(c); }
+    for (var cx = 0; cx < BL; cx++) { var h = document.createElement("div"); h.className = "colhit"; h.style.left = cx * cell + 3 + "px"; h.style.width = cell - 4 + "px"; h.dataset.x = cx; h.onclick = onStrapCol; bed.appendChild(h); }
+    P.pieces.forEach(function (p) { var d = defOf(p.k), e = document.createElement("div"); e.className = "pc" + (p.moved ? " moved" : "") + (p.broke ? " broke" : ""); e.style.background = d.c; e.style.left = p.x * cell + 3 + "px"; e.style.top = p.y * cell + 2 + "px"; e.style.width = p.w * cell - 4 + "px"; e.style.height = p.h * cell - 4 + "px"; e.innerHTML = '<span><span class="ic">' + d.ic + "</span>" + (cell > 38 ? d.n : "") + "</span>"; p.el = e; e.onclick = function (ev2) { ev2.stopPropagation(); if (P.done) return; if (P.strapMode) { onStrapCol({ currentTarget: { dataset: { x: p.x } } }); return; } P.pieces.splice(P.pieces.indexOf(p), 1); P.left[p.k]++; plop(); renderTray(); renderBed(); msg(d.n + " wieder abgeladen."); }; bed.appendChild(e); });
+    P.straps.forEach(function (sx) { var s = document.createElement("div"); s.className = "strap"; s.style.left = sx * cell + cell / 2 + 1 + "px"; bed.appendChild(s); });
+  }
+  function selDims() { var d = defOf(P.sel); return P.rot ? { w: d.h, h: d.w } : { w: d.w, h: d.h }; }
+  function hover(e) { if (!P.sel || P.done) return; var x = +e.currentTarget.dataset.x, y = +e.currentTarget.dataset.y, s = selDims(), ok = fits(s.w, s.h, x, y);
+    [].forEach.call($("bed").querySelectorAll(".cell"), function (c) { var cx = +c.dataset.x, cy = +c.dataset.y, inn = cx >= x && cx < x + s.w && cy >= y && cy < y + s.h; c.classList.toggle("hint", inn && ok); c.classList.toggle("bad", inn && !ok); }); }
+  function onCell(e) {
+    if (P.done) return; if (P.strapMode) { onStrapCol(e); return; }
+    if (!P.sel) { msg("Erst ein Teil rechts antippen."); return; }
+    var x = +e.currentTarget.dataset.x, y = +e.currentTarget.dataset.y, s = selDims();
+    if (!fits(s.w, s.h, x, y)) { for (var dx = 0; dx >= -(s.w - 1); dx--) for (var dy = 0; dy >= -(s.h - 1); dy--) if (fits(s.w, s.h, x + dx, y + dy)) { x += dx; y += dy; dx = -99; break; } }
+    if (!fits(s.w, s.h, x, y)) { nope(); msg("Passt dort nicht. Drehen oder eine andere Stelle probieren."); return; }
+    var d = defOf(P.sel); P.pieces.push({ k: d.k, x: x, y: y, w: s.w, h: s.h }); P.left[d.k]--; plop(); if (!P.left[d.k]) P.sel = null;
+    renderTray(); renderBed(); msg(freeCells() === 0 ? "Ladefläche voll. Jetzt Gurte setzen und losfahren." : "Noch " + freeCells() + " Felder frei.");
+  }
+  function freeCells() { var n = 0, g = occ(); for (var x = 0; x < BL; x++) for (var y = 0; y < BW; y++) if (!g[x][y]) n++; return n; }
+  $("bRot").onclick = function () { P.rot = !P.rot; msg(P.rot ? "Gedreht: Teile liegen jetzt quer." : "Teile liegen wieder längs."); tone(500, .06); };
+  $("bStrap").onclick = function () { if (P.done) return; if (P.straps.length >= 3) { msg("Alle drei Spanngurte sind schon gesetzt. Tippe einen Gurt-Platz erneut an, um ihn zu lösen."); }
+    P.strapMode = !P.strapMode; P.sel = null; $("bed").classList.toggle("strapping", P.strapMode); renderTray(); msg(P.strapMode ? "Tippe auf eine Spalte der Ladefläche: der Gurt hält alles, was er berührt." : "Gurt-Modus beendet."); };
+  function onStrapCol(e) { var x = +e.currentTarget.dataset.x, i = P.straps.indexOf(x); if (i >= 0) { P.straps.splice(i, 1); msg("Gurt gelöst."); } else if (P.straps.length < 3) { P.straps.push(x); msg("Gurt über Spalte " + (x + 1) + " gespannt."); tone(330, .08, "triangle"); tone(440, .08, "triangle", .06, .06); } else { nope(); msg("Nur drei Gurte an Bord."); } renderTray(); renderBed(); }
+  function needPct(onlyIntact) { var tot = 0, got = 0; DEFS.forEach(function (d) { tot += d.pr * d.cnt * d.w * d.h; }); P.pieces.forEach(function (p) { if (onlyIntact && p.broke) return; var d = defOf(p.k); got += d.pr * d.w * d.h; }); return got / tot * 100; }
+  function strapped(p) { return P.straps.some(function (sx) { return sx >= p.x && sx < p.x + p.w; }); }
+  /* Fahrt: Bremsen schiebt nach vorn (x-), Anfahren und Schlaglöcher nach hinten (x+). Gesicherte Teile bleiben liegen. */
+  function slide(dir) { var any = false, order = P.pieces.slice().sort(function (a, b) { return dir < 0 ? a.x - b.x : b.x - a.x; });
+    order.forEach(function (p) { if (strapped(p)) return; var steps = 0; while (fits(p.w, p.h, p.x + dir, p.y, p)) { p.x += dir; steps++; } if (steps) { p.moved = (p.moved || 0) + steps; any = true; } }); return any; }
+  $("bDrive").onclick = function () {
+    if (P.done) return; if (!P.pieces.length) { msg("Die Ladefläche ist noch leer."); nope(); return; }
+    P.done = true; P.sel = null; P.strapMode = false; $("bed").classList.remove("strapping"); renderTray(); $("bDrive").disabled = $("bRot").disabled = $("bStrap").disabled = true;
+    ev("packen-losfahren", true); $("pack").classList.add("driving"); msg("Schotterpiste ins Camp …");
+    var seq = [[-1, "Vollbremsung vor einer Ziege!"], [1, "Anfahren am Hang …"], [-1, "Schlagloch …"], [1, "Kurve und wieder Gas …"]], i = 0;
+    (function step() {
+      if (i >= seq.length) { setTimeout(finishPack, 600); return; }
+      var s = seq[i++]; msg(s[1]); var moved = slide(s[0]); P.pieces.forEach(function (p) { if (p.el) { p.el.style.left = p.x * cell + 3 + "px"; if (p.moved) p.el.classList.add("moved"); } }); if (moved) tone(90, .25, "sawtooth", .07);
+      setTimeout(step, 1300);
+    })();
+  };
+  function finishPack() {
+    $("pack").classList.remove("driving");
+    var slid = 0, broke = 0;
+    P.pieces.forEach(function (p) { var d = defOf(p.k); if (p.moved) slid++; if (p.moved && (d.fr || p.moved >= 3)) { p.broke = true; broke++; } });
+    renderBed();
+    var g = occ(), front = 0, back = 0; P.pieces.forEach(function (p) { var d = defOf(p.k), m = d.kg * p.w * p.h, cxp = p.x + p.w / 2; if (cxp <= BL / 2) front += m; else back += m; });
+    var bal = front + back ? front / (front + back) : 1, need = needPct(true), free = freeCells();
+    var st = 0, lines = [];
+    var s1 = need >= 70; if (s1) st++; lines.push((s1 ? "★ " : "☆ ") + "<b>Bedarf gedeckt: " + Math.round(need) + " %</b>" + (s1 ? " · das Wichtigste ist an Bord" : " · Wasser und Medizin zählen am meisten"));
+    var s2 = slid === 0; if (s2) st++; lines.push((s2 ? "★ " : "☆ ") + "<b>" + (s2 ? "Nichts verrutscht" : slid + " Teile verrutscht, " + broke + " beschädigt") + "</b>" + (s2 ? "" : " · Lücken füllen und Gurte setzen"));
+    var s3 = bal >= .55; if (s3) st++; lines.push((s3 ? "★ " : "☆ ") + "<b>Gewicht " + Math.round(bal * 100) + " % vorn</b>" + (s3 ? " · der Wagen liegt ruhig" : " · zu viel Gewicht hinten, der Wagen wird hecklastig"));
+    ev("packen-sterne-" + st, true);
+    good();
+    setTimeout(function () {
+      overlay('<div class="kick">Angekommen im Camp</div><h2>' + (st === 3 ? "Perfekt gepackt" : st === 2 ? "Gut gepackt" : "Das geht noch besser") + "</h2>" + starsHtml(st) + "<ul><li>" + lines.join("</li><li>") + "</li>" + (free ? "<li>" + free + " Felder blieben frei</li>" : "") + '</ul><div class="tip">So packen wir in echt: Schweres nach vorn über die Achse, Lücken mit leichten Teilen füllen, über jede Reihe ein Spanngurt, Zerbrechliches gut eingeklemmt.</div>', "packen", packStart);
+    }, 900);
+  }
+
+  /* =========================================================
+     Prototyp 2: Fahrt ins Camp mit Zufallsereignissen
+     ========================================================= */
+  var Tr = null;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function chance(p) { return Math.random() < p; }
+  function fmt(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); if (mm === 60) { h++; mm = 0; } return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm; }
+  /* Jede Option: Text, Hinweis, Wirkung (Zufall erlaubt), Ergebnistext */
+  var EVENTS = [
+    { id: "sperre", t: "Straßensperre", x: "Ein Erdrutsch blockiert die Straße. Ein Bagger ist unterwegs, keiner weiß, wann er kommt.",
+      o: [{ t: "Umweg über den Feldweg", h: "ca. 45 min, kostet Diesel", f: function () { return { min: rnd(38, 52), fuel: -10, txt: "Holprig, aber ihr kommt durch." }; } },
+          { t: "Warten auf die Räumung", h: "20 bis 90 min, ungewiss", f: function () { var m = rnd(20, 90); return { min: m, team: 5, txt: m < 40 ? "Glück gehabt, der Bagger kam schnell." : "Es dauert. Ihr nutzt die Zeit für Tee und Funkcheck." }; } },
+          { t: "Beim Räumen mit anpacken", h: "ca. 30 min, anstrengend", f: function () { Tr.bonus = 15; return { min: rnd(25, 35), team: -20, txt: "Die Arbeiter bedanken sich und verraten euch eine Abkürzung für später." }; } }] },
+    { id: "sturm", t: "Sandsturm", x: "Die Sicht fällt auf wenige Meter. Die Ladeplane flattert.",
+      o: [{ t: "Anhalten, bis es vorbei ist", h: "30 bis 60 min, sicher", f: function () { return { min: rnd(30, 60), txt: "Nach einer Weile legt sich der Wind." }; } },
+          { t: "Langsam weiterfahren", h: "ca. 15 min, Risiko für die Ladung", f: function () { var hit = chance(.4); return { min: 15, cargo: hit ? -12 : 0, txt: hit ? "Die Plane reißt an einer Ecke, etwas Ladung wird nass." : "Mit Warnblinker und Schritttempo geht es gut." }; } }] },
+    { id: "reifen", t: "Reifenpanne", x: "Ein spitzer Stein. Hinten links ist der Reifen platt.",
+      o: [{ t: "Selbst wechseln", h: "Minispiel, 15 bis 35 min", tire: true },
+          { t: "Per Funk Hilfe rufen", h: "ca. 60 min, sicher", f: function () { return { min: rnd(55, 65), txt: "Die Werkstatt aus dem Dorf kommt und wechselt den Reifen." }; } }] },
+    { id: "posten", t: "Lange Schlange am Kontrollpunkt", x: "Vor euch stehen mindestens zwanzig Fahrzeuge.",
+      o: [{ t: "Anstellen", h: "ca. 40 min", f: function () { return { min: rnd(35, 45), txt: "Geduld. Der Posten winkt euch irgendwann durch." }; } },
+          { t: "Partner anfunken, Papiere vorab schicken", h: "ca. 15 min, klappt nicht immer", f: function () { var ok = chance(.55); return { min: ok ? 15 : 50, txt: ok ? "Der Partner kennt den Posten. Ihr dürft vorbei." : "Diesmal klappt es nicht, ihr müsst doch anstehen." }; } }] },
+    { id: "funk", t: "Funkloch", x: "Kein Netz, kein Funk. Das Camp weiß nicht, wann ihr kommt.",
+      o: [{ t: "Weiterfahren ohne Rückmeldung", h: "0 min, das Camp ist evtl. nicht vorbereitet", f: function () { Tr.late = chance(.5) ? 20 : 0; return { min: 0, txt: "Ihr fahrt weiter. Mal sehen, ob im Camp alles bereit ist." }; } },
+          { t: "Auf den Hügel fahren für Empfang", h: "ca. 15 min, Diesel", f: function () { return { min: 15, fuel: -5, txt: "Oben habt ihr Netz. Das Camp bereitet die Ausgabe vor." }; } }] },
+    { id: "bruecke", t: "Beschädigte Brücke", x: "Risse im Beton. Ob sie den beladenen Wagen trägt?",
+      o: [{ t: "Erst zu Fuß prüfen", h: "ca. 15 min", f: function () { return { min: 15, team: -5, txt: "Die Tragbalken sind in Ordnung. Ihr fahrt einzeln und langsam drüber." }; } },
+          { t: "Direkt drüberfahren", h: "0 min, Risiko", f: function () { var r = chance(.35); return { min: r ? 25 : 0, cargo: r ? -15 : 0, txt: r ? "Ein Rad sackt in ein Loch. Beim Rausziehen fällt Ladung herunter." : "Es knackt, aber es hält." }; } }] },
+    { id: "beben", t: "Nachbeben", x: "Der Boden zittert. Neben der Straße stehen beschädigte Häuser.",
+      o: [{ t: "Auf freier Fläche anhalten", h: "ca. 10 min", f: function () { return { min: 10, txt: "Ihr wartet ab, bis es ruhig ist. Niemandem ist etwas passiert." }; } },
+          { t: "Zügig weiterfahren", h: "0 min, Risiko durch Trümmer", f: function () { var r = chance(.25); return { min: 0, cargo: r ? -10 : 0, team: -5, txt: r ? "Ein Mauerstück fällt auf die Ladefläche." : "Ihr kommt gut vorbei, alle sind angespannt." }; } }] },
+    { id: "herde", t: "Schafherde auf der Straße", x: "Hunderte Schafe, ein Hirte und kein Ende in Sicht.",
+      o: [{ t: "Warten", h: "ca. 10 min", f: function () { return { min: rnd(8, 14), team: 5, txt: "Der Hirte winkt freundlich. Kurze Pause für alle." }; } },
+          { t: "Hupen", h: "ca. 5 min", f: function () { return { min: 5, team: -5, txt: "Die Schafe machen Platz, der Hirte schaut grimmig." }; } }] },
+    { id: "diesel", t: "Tankstelle ohne Diesel", x: "Die Zapfsäule ist leer. Die nächste ist weit weg.", cond: function () { return Tr.fuel < 75; },
+      o: [{ t: "Weiterfahren und sparen", h: "0 min, langsamer fahren", f: function () { return { min: 10, fuel: 0, txt: "Ihr fahrt spritsparend. Das kostet etwas Zeit." }; } },
+          { t: "Kanister beim Partner holen", h: "ca. 25 min", f: function () { return { min: 25, fuel: 30, txt: "Der Partner hilft mit zwei Kanistern aus." }; } }] },
+    { id: "ruhe", t: "Ruhige Strecke", x: "Gute Straße, wenig Verkehr. Felix verteilt Tee aus der Thermoskanne.", calm: true,
+      o: [{ t: "Weiter", h: "", f: function () { return { min: 0, team: 10, txt: "Kurz durchatmen." }; } }] }
+  ];
+  var STOPS = [[8, 78], [26, 62], [44, 70], [60, 44], [78, 52], [92, 22]];
+  function tripStart() {
+    ev("fahrt-start", true);
+    Tr = { min: 8 * 60, fuel: 100, cargo: 100, team: 100, seg: 0, log: [], used: {}, bonus: 0, late: 0, busy: false };
+    var pool = EVENTS.filter(function (e) { return !e.calm; }), plan = [];
+    while (plan.length < 4) { var e = pool[Math.floor(Math.random() * pool.length)]; if (plan.indexOf(e) < 0) plan.push(e); }
+    plan.splice(1 + Math.floor(Math.random() * 3), 0, EVENTS.filter(function (e) { return e.calm; })[0]);
+    Tr.plan = plan; drawMap(); hud(); $("bGoTrip").disabled = false; $("bGoTrip").textContent = "Losfahren"; $("tMsg").textContent = "Fünf Etappen, unterwegs passiert jedes Mal etwas anderes.";
+  }
+  function hud() { $("tClock").textContent = fmt(Tr.min); [["Fuel", Tr.fuel], ["Cargo", Tr.cargo], ["Team", Tr.team]].forEach(function (a) { var v = Math.max(0, Math.min(100, Math.round(a[1]))); $("v" + a[0]).textContent = v + " %"; $("g" + a[0]).style.width = v + "%"; }); var late = Tr.min > 12 * 60; $("tClock").style.color = late ? "var(--bad)" : ""; }
+  function drawMap() {
+    var pts = STOPS.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+    var s = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">';
+    s += '<defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".5" fill="#b9ad92"/></pattern></defs><rect width="100" height="100" fill="url(#dots)"/>';
+    s += '<path d="M0,88 C20,80 30,95 50,86 S80,90 100,80" stroke="#8fb3d9" stroke-width="2.2" fill="none" opacity=".7"/>';
+    s += '<polyline points="' + pts + '" fill="none" stroke="#6b5a40" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    s += '<polyline id="done" points="' + STOPS[0].join(",") + '" fill="none" stroke="#2f6fd0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    STOPS.forEach(function (p, i) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.6" fill="' + (i === STOPS.length - 1 ? "#3ddc84" : "#fff") + '" stroke="#132035" stroke-width=".5" vector-effect="non-scaling-stroke"/>'; });
+    s += "</svg>";
+    s += '<div style="position:absolute;left:' + (STOPS[0][0] - 3) + '%;top:' + (STOPS[0][1] + 4) + '%;font-weight:700;color:#132035;font-size:13px">Lager</div>';
+    s += '<div style="position:absolute;right:3%;top:' + (STOPS[5][1] - 13) + '%;font-weight:700;color:#132035;font-size:13px">Camp</div>';
+    s += '<div id="truckI" style="position:absolute;font-size:26px;transform:translate(-50%,-60%) scaleX(-1);transition:left 1.6s ease-in-out,top 1.6s ease-in-out;left:' + STOPS[0][0] + '%;top:' + STOPS[0][1] + '%">🚚</div>';
+    $("map").innerHTML = s;
+  }
+  $("bGoTrip").onclick = function () { if (Tr.busy) return; if (Tr.seg >= 5) { tripStart(); return; } drive(); };
+  function drive() {
+    Tr.busy = true; $("bGoTrip").disabled = true; var i = Tr.seg, a = STOPS[i], b = STOPS[i + 1];
+    var dur = rnd(32, 44) - (Tr.bonus && i >= 2 ? Tr.bonus / 2 : 0); Tr.min += dur; Tr.fuel -= rnd(6, 9) * (Tr.cargo > 0 ? 1 : .8); Tr.team -= 3;
+    var tk = $("truckI"); tk.style.left = b[0] + "%"; tk.style.top = b[1] + "%"; tone(110, 1.4, "sawtooth", .025);
+    var pl = []; for (var k = 0; k <= i + 1; k++) pl.push(STOPS[k].join(",")); setTimeout(function () { var d = document.getElementById("done"); if (d) d.setAttribute("points", pl.join(" ")); }, 1500);
+    $("tMsg").textContent = "Etappe " + (i + 1) + " von 5 …";
+    setTimeout(function () { hud(); Tr.seg++; if (Tr.seg < 5) showEvent(Tr.plan[Tr.seg - 1]); else finishTrip(); }, 1700);
+  }
+  function showEvent(e) {
+    if (e.cond && !e.cond()) e = EVENTS.filter(function (x) { return x.id === "herde"; })[0];
+    $("evKick").textContent = "Etappe " + Tr.seg + " · " + fmt(Tr.min); $("evT").textContent = e.t; $("evX").textContent = e.x; $("evR").innerHTML = ""; $("tire").classList.remove("on");
+    var box = $("evO"); box.innerHTML = ""; box.style.display = "";
+    e.o.forEach(function (o) { var b = document.createElement("button"); b.innerHTML = "<b>" + o.t + "</b>" + (o.h ? "<small>" + o.h + "</small>" : ""); b.onclick = function () { box.style.display = "none"; if (o.tire) tireGame(e, o); else resolve(e, o, o.f()); }; box.appendChild(b); });
+    $("ev").classList.add("on"); if (!e.calm) tone(520, .1, "triangle", .07);
+  }
+  function resolve(e, o, r) {
+    Tr.min += r.min || 0; Tr.fuel = Math.min(100, Tr.fuel + (r.fuel || 0)); Tr.cargo = Math.max(0, Tr.cargo + (r.cargo || 0)); Tr.team = Math.max(0, Math.min(100, Tr.team + (r.team || 0)));
+    if (!e.calm) Tr.log.push({ e: e.t, o: o.t, r: r.txt, min: Math.round(r.min || 0) }); ev("fahrt-" + e.id + "-" + (e.o.indexOf(o) + 1), true);
+    var eff = []; if (r.min) eff.push("+" + Math.round(r.min) + " min"); if (r.cargo) eff.push("Ladung " + r.cargo + " %"); if (r.fuel) eff.push("Diesel " + (r.fuel > 0 ? "+" : "") + r.fuel + " %"); if (r.team) eff.push("Team " + (r.team > 0 ? "+" : "") + r.team + " %");
+    $("evR").innerHTML = '<div class="tip" style="margin-top:0">' + r.txt + (eff.length ? '<br><small style="color:var(--mut)">' + eff.join(" · ") + "</small>" : "") + '</div><div class="row"><button class="btn pri" id="bEvOk">Weiterfahren</button></div>';
+    if (r.cargo < 0) bad(); else good();
+    hud(); $("bEvOk").onclick = function () { $("ev").classList.remove("on"); Tr.busy = false; $("bGoTrip").disabled = false; $("bGoTrip").textContent = "Weiterfahren"; $("tMsg").textContent = Tr.seg < 5 ? "Nächste Etappe: " + (Tr.seg + 1) + " von 5" : ""; };
+  }
+  /* Reifenwechsel: Nadel pendelt, im grünen Feld antippen */
+  function tireGame(e, o) {
+    var T = { n: 0, miss: 0, t: 0, raf: 0 }, tg = $("tire"), z = $("zone"), nd = $("needle"), nuts = $("nuts").children;
+    [].forEach.call(nuts, function (s) { s.classList.remove("ok"); });
+    function newZone() { T.zs = rnd(15, 70); T.zw = Math.max(9, 18 - T.n * 2); z.style.left = T.zs + "%"; z.style.width = T.zw + "%"; T.sp = 1.1 + T.n * .22; }
+    newZone(); tg.classList.add("on"); var t0 = performance.now();
+    (function loop(now) { var u = ((now - t0) / 1000) * T.sp; T.pos = (Math.sin(u * Math.PI) * .5 + .5) * 100; nd.style.left = T.pos + "%"; T.raf = requestAnimationFrame(loop); })(t0);
+    $("bNut").onclick = function () {
+      if (T.pos >= T.zs && T.pos <= T.zs + T.zw) { nuts[T.n].classList.add("ok"); T.n++; tone(700 + T.n * 60, .08, "square", .05); if (T.n >= 5) { cancelAnimationFrame(T.raf); tg.classList.remove("on"); var m = 15 + T.miss * 4; resolve(e, o, { min: Math.min(35, m), team: -10, txt: T.miss === 0 ? "Sauber gewechselt, wie in der Übung." : "Geschafft, mit " + T.miss + " Fehlversuchen. Das Rad sitzt fest." }); return; } newZone(); }
+      else { T.miss++; nope(); }
+    };
+  }
+  function finishTrip() {
+    var arr = Tr.min + Tr.late, onTime = arr <= 12 * 60, st = (onTime ? 1 : 0) + (Tr.cargo >= 90 ? 1 : 0) + (Tr.team >= 50 ? 1 : 0);
+    ev("fahrt-sterne-" + st, true); good();
+    var li = Tr.log.map(function (l) { return "<li><b>" + l.e + ":</b> " + l.o + ". " + l.r + "</li>"; }).join("");
+    overlay('<div class="kick">Ankunft im Camp · ' + fmt(arr) + "</div><h2>" + (onTime ? "Pünktlich zur Ausgabe" : "Die Ausgabe beginnt später") + "</h2>" + starsHtml(st) +
+      "<ul><li>" + (onTime ? "★" : "☆") + " <b>Ankunft " + fmt(arr) + "</b>" + (Tr.late ? " (das Camp war nicht vorbereitet, +20 min)" : "") + (onTime ? "" : " · die Partner haben gewartet") + "</li><li>" + (Tr.cargo >= 90 ? "★" : "☆") + " <b>Ladung " + Math.round(Tr.cargo) + " %</b></li><li>" + (Tr.team >= 50 ? "★" : "☆") + " <b>Kraft im Team " + Math.round(Tr.team) + " %</b></li></ul>" +
+      '<div class="kick" style="margin-top:6px">Eure Entscheidungen</div><ul>' + li + '</ul><div class="tip">Jede Fahrt ist anders: Beim nächsten Mal kommen andere Ereignisse. Im Einsatz gibt es selten die eine richtige Antwort, nur gute Abwägungen.</div>', "fahrt", function () { show("trip"); tripStart(); });
+    $("bGoTrip").disabled = false; $("bGoTrip").textContent = "Neue Fahrt"; Tr.busy = false;
+  }
+})();
+</script>
+</body>
+</html>
