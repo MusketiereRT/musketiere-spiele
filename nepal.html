@@ -480,15 +480,40 @@ html:not(.touch) .touchonly{display:none!important}
   scene.add(sun); scene.add(sun.target);
 
   /* weiche Texturen für Rauch und Wolken */
+  /* weiche Verlaufs-Texturen ohne Canvas: kein Pixelrauschen auf Handys (Rauch, Wolken, Leuchten) */
+  function softCtx(W, H) {
+    var R = new Float32Array(W * H), G = new Float32Array(W * H), B = new Float32Array(W * H), A = new Float32Array(W * H);
+    function col(s) { var m = String(s).match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; }
+    var ctx = { fillStyle: null,
+      createRadialGradient: function (x0, y0, r0, x1, y1, r1) { var g = { x: x1, y: y1, r0: r0, r1: r1, st: [], addColorStop: function (o, s) { var c = col(s); g.st.push([o, c[0], c[1], c[2], c[3]]); g.st.sort(function (a, b) { return a[0] - b[0]; }); } }; return g; },
+      fillRect: function () {
+        var g = ctx.fillStyle; if (!g || !g.st || !g.st.length) return; var st = g.st, n = st.length, dr = (g.r1 - g.r0) || 1;
+        var y0 = Math.max(0, Math.floor(g.y - g.r1 - 1)), y1 = Math.min(H, Math.ceil(g.y + g.r1 + 1)), x0 = Math.max(0, Math.floor(g.x - g.r1 - 1)), x1 = Math.min(W, Math.ceil(g.x + g.r1 + 1));
+        if (st[n - 1][4] > 0) { y0 = 0; y1 = H; x0 = 0; x1 = W; }
+        for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
+          var t = (Math.hypot(x + .5 - g.x, y + .5 - g.y) - g.r0) / dr, a, r, gg, b;
+          if (t <= st[0][0]) { a = st[0][4]; r = st[0][1]; gg = st[0][2]; b = st[0][3]; }
+          else if (t >= st[n - 1][0]) { a = st[n - 1][4]; r = st[n - 1][1]; gg = st[n - 1][2]; b = st[n - 1][3]; }
+          else { var k = 0; while (k < n - 2 && t > st[k + 1][0]) k++; var p = st[k], q = st[k + 1], u = (t - p[0]) / ((q[0] - p[0]) || 1); a = p[4] + (q[4] - p[4]) * u; r = p[1] + (q[1] - p[1]) * u; gg = p[2] + (q[2] - p[2]) * u; b = p[3] + (q[3] - p[3]) * u; }
+          if (a <= 0) continue; var i = y * W + x, da = A[i], oa = a + da * (1 - a);
+          R[i] = (r * a + R[i] * da * (1 - a)) / oa; G[i] = (gg * a + G[i] * da * (1 - a)) / oa; B[i] = (b * a + B[i] * da * (1 - a)) / oa; A[i] = oa;
+        } },
+      tex: function () {
+        var d = new Uint8Array(W * H * 4);
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = y * W + x, o = ((H - 1 - y) * W + x) * 4; d[o] = Math.round(R[i]); d[o + 1] = Math.round(G[i]); d[o + 2] = Math.round(B[i]); d[o + 3] = Math.round(A[i] * 255); }
+        var t = new T.DataTexture(d, W, H, T.RGBAFormat); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; } };
+    return ctx;
+  }
+  function softTex(w, h, fn) { var x = softCtx(w, h); fn(x, w, h); return x.tex(); }
   function puffTex(seed, cloud) {
-    var W = 128, c = document.createElement("canvas"); c.width = c.height = W; var x = c.getContext("2d"), r = rng(seed);
+    var W = 128, x = softCtx(W, W), r = rng(seed);
     for (var i = 0; i < (cloud ? 26 : 16); i++) {
       var a = r() * 6.283, d = r() * (cloud ? .26 : .2) * W, px = W / 2 + Math.cos(a) * d * (cloud ? 1.25 : 1), py = W / 2 + Math.sin(a) * d * (cloud ? .55 : 1), rd = W * (cloud ? .13 + r() * .13 : .16 + r() * .14);
       var lum = cloud ? Math.round(255 - Math.max(0, (py - W * .42) / (W * .3)) * 70) : 255, gr = x.createRadialGradient(px, py, 0, px, py, rd);
       gr.addColorStop(0, "rgba(" + lum + "," + lum + "," + Math.min(255, lum + 6) + ",.55)"); gr.addColorStop(.6, "rgba(" + lum + "," + lum + "," + Math.min(255, lum + 6) + ",.25)"); gr.addColorStop(1, "rgba(" + lum + "," + lum + "," + lum + ",0)");
       x.fillStyle = gr; x.fillRect(0, 0, W, W);
     }
-    return new T.CanvasTexture(c);
+    return x.tex();
   }
   /* Himmel: Farbverlauf mit Sonnenschein (Shader) */
   var sky = (function () {
@@ -906,9 +931,9 @@ html:not(.touch) .touchonly{display:none!important}
     var pim = inst(new T.BoxGeometry(.2, 1.1, .2), pm, posts, false), cim = inst(new T.BoxGeometry(.3, .26, .3), cm, caps, false);
     PSTS.forEach(function (e) { if (e.list === posts) { e.im = pim; e.cim = cim; } });
     setTimeout(function () {
-      var pc = document.createElement("canvas"); pc.width = pc.height = 64; var px = pc.getContext("2d"), gr = px.createRadialGradient(32, 32, 0, 32, 32, 31);
+      var px = softCtx(64, 64), gr = px.createRadialGradient(32, 32, 0, 32, 32, 31);
       gr.addColorStop(0, "rgba(255,220,160,.85)"); gr.addColorStop(.55, "rgba(255,205,135,.42)"); gr.addColorStop(1, "rgba(255,190,120,0)"); px.fillStyle = gr; px.fillRect(0, 0, 64, 64);
-      var poolM = new T.MeshBasicMaterial({ map: cleanTex(pc), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: true });
+      var poolM = new T.MeshBasicMaterial({ map: px.tex(), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: true });
       var tp = [], tc = [];
       TOWNP.forEach(function (q) { var ok = true; for (var i = 0; i < obst.length; i++) { var t0 = { x: q.x, z: q.z }; if (pushOut(t0, 1.1, obst[i])) { ok = false; break; } } if (!ok) return; var y = hAt(q.x, q.z); tp.push({ x: q.x, y: y + .55, z: q.z, s: 1, c: 0x6b4a2c }); tc.push({ x: q.x, y: y + 1.18, z: q.z, s: 1, c: 0xcdbd95 }); regPost(addC(q.x, q.z, .28), tp, tp.length - 1, tc, tc.length - 1, q); NPOOL.push(q); });
       if (tp.length) { var tim = inst(new T.BoxGeometry(.2, 1.1, .2), pm, tp, false), tcm = inst(new T.BoxGeometry(.3, .26, .3), cm, tc, false); PSTS.forEach(function (e) { if (e.list === tp) { e.im = tim; e.cim = tcm; } }); }
@@ -1233,7 +1258,7 @@ html:not(.touch) .touchonly{display:none!important}
 
   var wheelPivots = [];
   var HLG = [], HLTEX = null;
-  function makeVehicle() { if (!HLTEX) HLTEX = (function () { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+  function makeVehicle() { if (!HLTEX) HLTEX = (function () { var x = softCtx(64, 64), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return x.tex(); })();
     var g = new T.Group();
     var white = new T.MeshLambertMaterial({ color: 0xf3f6fb, flatShading: true }), blue = new T.MeshLambertMaterial({ color: 0x2f6fdb, flatShading: true }), dark = new T.MeshLambertMaterial({ color: 0x1c2433, flatShading: true }), glass = new T.MeshLambertMaterial({ color: 0x2a3d5c, flatShading: true });
     function box(w, h, d, x, y, z, m) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; }
@@ -2551,9 +2576,9 @@ html:not(.touch) .touchonly{display:none!important}
   }
   /* ---------- Pfützen: Spritzer zur Seite, Rauschen statt Klacken, Aquaplaning ---------- */
   var DROPN = 160, DR = (function () {
-    var c = document.createElement("canvas"); c.width = c.height = 32; var x = c.getContext("2d"), gr = x.createRadialGradient(16, 16, 1, 16, 16, 15); gr.addColorStop(0, "rgba(235,245,255,1)"); gr.addColorStop(1, "rgba(200,225,245,0)"); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+    var x = softCtx(32, 32), gr = x.createRadialGradient(16, 16, 1, 16, 16, 15); gr.addColorStop(0, "rgba(235,245,255,1)"); gr.addColorStop(1, "rgba(200,225,245,0)"); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
     var geo = new T.BufferGeometry(), pos = new Float32Array(DROPN * 3); for (var i = 0; i < DROPN; i++) pos[i * 3 + 1] = -999; geo.setAttribute("position", new T.BufferAttribute(pos, 3));
-    var pts = new T.Points(geo, new T.PointsMaterial({ size: .55, map: cleanTex(c), transparent: true, depthWrite: false, sizeAttenuation: true, opacity: .9 })); pts.frustumCulled = false; scene.add(pts);
+    var pts = new T.Points(geo, new T.PointsMaterial({ size: .55, map: x.tex(), transparent: true, depthWrite: false, sizeAttenuation: true, opacity: .9 })); pts.frustumCulled = false; scene.add(pts);
     var st = []; for (var j = 0; j < DROPN; j++) st.push({ on: false, x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0, g: 0 });
     return { pts: pts, pos: pos, st: st };
   })();
