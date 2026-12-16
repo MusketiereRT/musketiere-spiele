@@ -496,6 +496,64 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
   (function () { var vg = document.createElement("div"); vg.setAttribute("aria-hidden", "true"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 58%, rgba(14,18,30,.30) 100%)"; stageEl.insertBefore(vg, renderer.domElement.nextSibling); })(); /* leichte Vignette für mehr Tiefe */
   var scene = new T.Scene();
+  /* LFX: Lichtkegel auf dem Boden (Scheinwerfer, Stirn- und Taschenlampen) */
+  var LFX = (function () {
+    function ss(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function mat() { return new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, blending: T.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }); }
+    // Stirn- oder Taschenlampe: Lichtfleck dort, wo der Kegel den Boden trifft
+    function spot(gfn, o) {
+      o = o || {}; var NU = 28, NV = 12, pos = new Float32Array(NU * NV * 3), col = new Float32Array(NU * NV * 3), idx = [];
+      for (var j = 0; j < NV - 1; j++) for (var i = 0; i < NU; i++) { var a = j * NU + i, b = j * NU + (i + 1) % NU; idx.push(a, a + NU, b, b, a + NU, b + NU); }
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("color", new T.BufferAttribute(col, 3)); g.setIndex(idx);
+      var m = new T.Mesh(g, mat()); m.frustumCulled = false; m.renderOrder = 4; m.visible = false; scene.add(m);
+      var C = new T.Color(o.color || 0xfff2d8), half = o.half || .42, reach = o.reach || 16, pw = o.power || 1, R = new T.Vector3(), U = new T.Vector3(), D = new T.Vector3(), Q = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
+      return { m: m, color: C,
+        upd: function (ox, oy, oz, dx, dy, dz, k) {
+          m.visible = k > .01; if (!m.visible) return;
+          D.set(dx, dy, dz).normalize(); R.crossVectors(D, UP); if (R.lengthSq() < 1e-4) R.set(1, 0, 0); R.normalize(); U.crossVectors(R, D).normalize();
+          var n = 0;
+          for (var j = 0; j < NV; j++) {
+            var s = j / (NV - 1), ang = s * half * 1.45, ta = Math.tan(ang);
+            var prof = Math.exp(-Math.pow(s / .38, 2)) * .95 + .42 * (1 - ss(.5, 1, s)) + .12 * (1 - ss(.85, 1, s));
+            for (var i = 0; i < NU; i++) {
+              var ph = i / NU * Math.PI * 2, c = Math.cos(ph), sn = Math.sin(ph);
+              Q.set(D.x + (R.x * c + U.x * sn) * ta, D.y + (R.y * c + U.y * sn) * ta, D.z + (R.z * c + U.z * sn) * ta).normalize();
+              var gy = gfn(ox + Q.x * 4, oz + Q.z * 4), t = Q.y < -.02 ? Math.min(reach, (gy - oy) / Q.y) : reach;
+              var px = ox + Q.x * t, pz = oz + Q.z * t, py = gfn(px, pz) + .045;
+              var inc = Math.min(1, Math.max(.5, -Q.y * 2)), at = 1 / (1 + Math.pow(t / (o.fall || 9), 2)), fe = 1 - ss(reach * .7, reach, t);
+              var e = prof * inc * at * fe * pw * k;
+              pos[n] = px; col[n++] = C.r * e; pos[n] = py; col[n++] = C.g * e; pos[n] = pz; col[n++] = C.b * e;
+            }
+          }
+          g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+        } };
+    }
+    // Autoscheinwerfer: Abblendlicht mit zwei Keulen auf der Fahrbahn
+    function car(gfn, o) {
+      o = o || {}; var NU = 9, NV = 16, pos = new Float32Array(NU * NV * 3), uv = [], idx = [], lift = o.lift || .05, len = o.len || 32, wid = o.wid || 8.5;
+      for (var j = 0; j < NV; j++) for (var i = 0; i < NU; i++) uv.push(i / (NU - 1), j / (NV - 1));
+      for (var j2 = 0; j2 < NV - 1; j2++) for (var i2 = 0; i2 < NU - 1; i2++) { var q = j2 * NU + i2; idx.push(q, q + 1, q + NU, q + 1, q + NU + 1, q + NU); }
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      var cv = document.createElement("canvas"); cv.width = 128; cv.height = 256; var x = cv.getContext("2d"), id = x.createImageData(128, 256);
+      for (var yy = 0; yy < 256; yy++) for (var xx = 0; xx < 128; xx++) {
+        var u = xx / 127 * 2 - 1, v = 1 - yy / 255, lob = Math.max(Math.exp(-Math.pow((u + .32) / .42, 2)), Math.exp(-Math.pow((u - .32) / .42, 2))) * .75 + Math.exp(-Math.pow(u / .7, 2)) * .45;
+        var along = ss(0, .08, v) * (1 - ss(.45, 1, v)) * (1 - .35 * v), a = Math.min(1, Math.max(0, lob * along * (1 - ss(.75, 1, Math.abs(u))))), k2 = (yy * 128 + xx) * 4;
+        id.data[k2] = 255; id.data[k2 + 1] = 238; id.data[k2 + 2] = 200; id.data[k2 + 3] = Math.round(a * 255);
+      }
+      x.putImageData(id, 0, 0);
+      var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
+      m.frustumCulled = false; m.renderOrder = 4; m.visible = false; scene.add(m);
+      return { m: m,
+        upd: function (px0, pz0, fx, fz, k) {
+          m.visible = k > .02; if (!m.visible) return; var fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; var rx = -fz, rz = fx, n = 0;
+          for (var j = 0; j < NV; j++) { var t = j / (NV - 1), d = (o.d0 || 2.8) + t * len, w = 2 + t * wid;
+            for (var i = 0; i < NU; i++) { var u = i / (NU - 1) * 2 - 1, px = px0 + fx * d + rx * u * w, pz = pz0 + fz * d + rz * u * w; pos[n++] = px; pos[n++] = gfn(px, pz) + lift; pos[n++] = pz; } }
+          g.attributes.position.needsUpdate = true; m.material.opacity = (o.op || .85) * k;
+        } };
+    }
+    return { spot: spot, car: car };
+  })();
+  var CARB = LFX.car(function () { return 0; }, { lift: .14, op: .75, d0: 3 }), HDK = 0;
   scene.background = new T.Color(0x9cc3ea); scene.fog = new T.Fog(0xcfdcec, 200, 1000);
   var camera = new T.PerspectiveCamera(68, 1, .8, 2300);
   var hemi = new T.HemisphereLight(0xdbe9ff, 0x9a8a68, .95); scene.add(hemi);
@@ -1595,7 +1653,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     hemi.color.setHex(nc(PAL.mid, u)); hemi.groundColor.setHex(nc(PAL.gnd, u)); hemi.intensity = nv([.85, .62, .34], u);
     sun.color.setHex(nc(PAL.sunc, u)); sun.intensity = nv([1.35, .95, 0], u); moonL.intensity = nv([0, 0, .5], u);
     if (cloudM) { cloudM.color.setHex(nc(PAL.cld, u)); cloudM.opacity = nv([.9, .85, .55], u); }
-    var hd = clamp((u - .35) / .3, 0, 1); headLs.forEach(function (L) { L.intensity = hd * 1.5; }); beamMat.opacity = hd * .07; lampMat.color.setHex(hd > .1 ? 0xffefb8 : 0x6a6558); tailMat.color.setHex(hd > .1 ? 0xff2a1a : 0x501010);
+    var hd = clamp((u - .35) / .3, 0, 1); HDK = hd; headLs.forEach(function (L) { L.intensity = hd * 1.5; }); beamMat.opacity = hd * .03; lampMat.color.setHex(hd > .1 ? 0xffefb8 : 0x6a6558); tailMat.color.setHex(hd > .1 ? 0xff2a1a : 0x501010);
   }
   // Rauch, Feuer, Staub
   var smokeP = [], smokeGeo = new T.SphereGeometry(1, 7, 5), FIRES = [], DUSTP = [], FLAMET = null;
@@ -2526,7 +2584,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     /* Absetzen am Zielort automatisch, wie in Nepal: Vorfilter und Anlage am Tank, Toilette und Handwaschstelle auf der Markierung */
     if (S && S.run && !S.over && !panel && !S.inVeh && !HTW.length && S.stage === ST.BUILD && S.fetched && BCAR) { var at0 = curTask(); if (at0 === "pre" || at0 === "ro") { var tp0 = taskPos(); if (tp0 && Math.hypot(pl.x - tp0.x, pl.z - tp0.z) < 2.8) doTask(); } else if ((at0 === "toilet" || at0 === "hand") && S.plan && S.plan.done && (spotNear(at0, pl, 1.6) || spotNear(at0, ghostPos(), 1.2))) doTask(); }
     player.position.set(pl.x, 0, pl.z); player.rotation.y = pl.yaw;
-    vanG.position.x = VAN.x; vanG.position.z = VAN.z; vanG.rotation.y = VAN.yaw; vanG.position.y += (vanLift() + VANJ - vanG.position.y) * .3;
+    vanG.position.x = VAN.x; vanG.position.z = VAN.z; vanG.rotation.y = VAN.yaw; CARB.upd(VAN.x, VAN.z, -Math.sin(VAN.yaw), -Math.cos(VAN.yaw), HDK); vanG.position.y += (vanLift() + VANJ - vanG.position.y) * .3;
     NPCS.forEach(function (n) { n.ph += dt; n.g.userData.ar[1].rotation.x = Math.sin(n.ph * 1.4) * .12; }); campLife(dt, now);
     GOATS.forEach(function (G) {
       var tt = now * .0004 + G.ph, tgt = G.bz + Math.sin(tt) * .6, sp = 1.2; if (G.flee > 0) { G.flee -= dt; tgt = 430 + G.fs * (G.k % 2 ? 6.1 : 4.5); sp = 5.5; }
