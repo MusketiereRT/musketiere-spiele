@@ -1265,7 +1265,35 @@ html:not(.touch) .touchonly{display:none!important}
     return g;
   }
   var vehModel = makeVehicle(); vehModel.rotation.order = "YXZ"; scene.add(vehModel);
-  var headL = new T.SpotLight(0xfff0cc, 0, 110, .62, .45, 1), headT = new T.Object3D(); headL.position.set(0, 1.2, -2.9); headT.position.set(0, .2, -28); vehModel.add(headL); vehModel.add(headT); headL.target = headT;
+  var headL = new T.SpotLight(0xfff0cc, 0, 150, .48, .5, 1), headT = new T.Object3D(); headL.position.set(0, 1.2, -2.9); headT.position.set(0, -1.4, -24); vehModel.add(headL); vehModel.add(headT); headL.target = headT;
+  /* Abblendlicht: breiter Kegel steil auf die Fahrbahn direkt vor dem Wagen */
+  var headN = new T.SpotLight(0xfff0cc, 0, 40, .95, .7, 1), headNT = new T.Object3D(); headN.position.set(0, 1.3, -2.6); headNT.position.set(0, -2.2, -10); vehModel.add(headN); vehModel.add(headNT); headN.target = headNT;
+  /* Lichtkegel der Scheinwerfer auf dem Boden (das Gelände wird per Vertex beleuchtet, daher als helle Fläche) */
+  var BEAM = (function () {
+    var NU = 9, NV = 16, pos = new Float32Array(NU * NV * 3), uv = [], idx = [];
+    for (var j = 0; j < NV; j++) for (var i = 0; i < NU; i++) uv.push(i / (NU - 1), j / (NV - 1));
+    for (var j2 = 0; j2 < NV - 1; j2++) for (var i2 = 0; i2 < NU - 1; i2++) { var o = j2 * NU + i2; idx.push(o, o + 1, o + NU, o + 1, o + NU + 1, o + NU); }
+    var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    var c = document.createElement("canvas"); c.width = 128; c.height = 256; var x = c.getContext("2d"), id = x.createImageData(128, 256);
+    for (var yy = 0; yy < 256; yy++) for (var xx = 0; xx < 128; xx++) {
+      var u = xx / 127 * 2 - 1, v = 1 - yy / 255, lob = Math.max(Math.exp(-Math.pow((u + .32) / .42, 2)), Math.exp(-Math.pow((u - .32) / .42, 2))) * .75 + Math.exp(-Math.pow(u / .7, 2)) * .45;
+      var along = sstep(0, .08, v) * (1 - sstep(.45, 1, v)) * (1 - .35 * v), a = clamp(lob * along * (1 - sstep(.75, 1, Math.abs(u))), 0, 1), k = (yy * 128 + xx) * 4;
+      id.data[k] = 255; id.data[k + 1] = 238; id.data[k + 2] = 200; id.data[k + 3] = Math.round(a * 255);
+    }
+    x.putImageData(id, 0, 0);
+    var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
+    m.frustumCulled = false; m.renderOrder = 4; m.visible = false; scene.add(m);
+    return { m: m, pos: pos, NU: NU, NV: NV };
+  })();
+  function updBeam() {
+    var k = headL.intensity / 9; BEAM.m.visible = k > .02 && !(S && S.vdead); if (!BEAM.m.visible) return;
+    var v = S.veh, f = dirOf(v.yaw), rx = -f.z, rz = f.x, P = BEAM.pos, n = 0;
+    for (var j = 0; j < BEAM.NV; j++) {
+      var t = j / (BEAM.NV - 1), d = 2.8 + t * 32, w = 2 + t * 8.5;
+      for (var i = 0; i < BEAM.NU; i++) { var u = i / (BEAM.NU - 1) * 2 - 1, px = v.x + f.x * d + rx * u * w, pz = v.z + f.z * d + rz * u * w; P[n++] = px; P[n++] = hAt(px, pz) + .5; P[n++] = pz; }
+    }
+    BEAM.m.geometry.attributes.position.needsUpdate = true; BEAM.m.material.opacity = .85 * k;
+  }
   // Ladefläche: 3 Reihen × 2 Plätze, je Reihe ein Spanngurt
   var BEDY = 1.455, BSC = .85, ROWZ = [.97, 1.69, 2.41], ROWN = ["vorn", "Mitte", "hinten"], BSLOT = [], BIT = [], STRAPS = [];
   ROWZ.forEach(function (z, r) { [-.45, .45].forEach(function (x) { BSLOT.push({ x: x, z: z, r: r, n: ROWN[r] + " " + (x < 0 ? "links" : "rechts") }); }); });
@@ -2301,7 +2329,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (cliffC(S.pl.x, S.pl.z) > .5) { if (CL.d > 5.2) { S.pl.x -= CNX * (CL.d - 5.2); S.pl.z -= CNZ * (CL.d - 5.2); } else if (CL.d < -16) { S.pl.x -= CNX * (CL.d + 16); S.pl.z -= CNZ * (CL.d + 16); } }
     }
     stepTweens(dt);
-    updCargo(dtP); updSimon(dt); updRain(dt); updFlood(dt);
+    updCargo(dtP); updSimon(dt); updRain(dt); updFlood(dt); updBeam();
 
     var A = active();
     updateSlides(dtW, dt); stepPuffs(dtW);
@@ -2821,7 +2849,7 @@ function updateRiver(A, dt) {
     sunDisc.visible = sunHalo.visible = d < .8; sunDisc.material.color.copy(mix3(tmpC, new T.Color(0xfff0cf), new T.Color(0xff9a50), new T.Color(0xff7a40), d));
     if (RAIN.k > .005) { var rg = new T.Color(0x7d858e); sky.material.color.lerp(rg, RAIN.k * .65); cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d).lerp(new T.Color(0x6a7079), RAIN.k * .7)); sun.intensity *= 1 - .7 * RAIN.k; if (RAIN.k > .35) sunDisc.visible = sunHalo.visible = false; if (sky.material.uniforms && sky.material.uniforms.glowK) sky.material.uniforms.glowK.value *= 1 - .8 * RAIN.k; }
     renderer.toneMappingExposure = lerp(1.25, 1.1, d);
-    headL.intensity = sstep(.12, .5, d) * 4.2; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.12, .5, d) * .9; }); goalBeam.material.opacity = .28 + .4 * (d / .78);
+    headL.intensity = sstep(.12, .5, d) * 9; headN.intensity = sstep(.12, .5, d) * 3.2; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.12, .5, d) * .9; }); goalBeam.material.opacity = .28 + .4 * (d / .78);
   }
   function skyFollow(now) {
     sky.position.copy(camera.position);
