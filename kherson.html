@@ -265,6 +265,7 @@ html:not(.touch) .touchonly{display:none!important}
   function trs(s) {
     if (LANG !== "en" || typeof s !== "string" || !/[A-Za-zÄÖÜäöüß]/.test(s)) return s;
     var t = nm(s); if (Object.prototype.hasOwnProperty.call(EX, t)) return s.replace(s.trim(), EX[t]);
+    var pm = t.match(/^([^A-Za-zÄÖÜäöüß]+)(.+)$/); if (pm && Object.prototype.hasOwnProperty.call(EX, pm[2])) return s.replace(pm[2], EX[pm[2]]);
     var r = s; FRL.forEach(function (p) { r = r.replace(p[0], p[1]); }); return r;
   }
   function trh(s) { if (LANG !== "en" || typeof s !== "string") return s; if (s.indexOf("<") < 0) return trs(s); return s.split(/(<[^>]*>)/).map(function (p) { return p.charAt(0) === "<" ? p : trs(p); }).join(""); }
