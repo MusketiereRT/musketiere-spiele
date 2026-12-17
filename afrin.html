@@ -798,9 +798,9 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     }
     // Bei Regen: Sonne schwächer, Himmel und Nebel grauer (nur für dieses Bild, die Mission stellt ihre Werte jedes Bild selbst)
     var LGT = null, GREY = new T.Color(0x8a939c);
-    function gloom() { var k = R * (C.gloom == null ? .5 : C.gloom); if (k < .01) return null; if (!LGT || gameClock - LGT.t > 5) { LGT = { t: gameClock, l: [] }; sc.traverse(function (o) { if (o.isDirectionalLight || o.isHemisphereLight) LGT.l.push(o); }); }
+    function gloom() { var k = R * (C.gloom == null ? (C.ownRain ? 0 : .5) : C.gloom); if (k < .01) return null; if (!LGT || gameClock - LGT.t > 5) { LGT = { t: gameClock, l: [] }; sc.traverse(function (o) { if (o.isDirectionalLight || o.isHemisphereLight) LGT.l.push(o); }); }
       var st = { k: k, li: LGT.l.map(function (o) { return o.intensity; }), bg: sc.background && sc.background.isColor ? sc.background.clone() : null, fog: sc.fog ? sc.fog.color.clone() : null };
-      LGT.l.forEach(function (o) { o.intensity *= o.isDirectionalLight ? 1 - k * .9 : 1 - k * .25; }); if (st.bg) sc.background.lerp(GREY, k * .8); if (st.fog) sc.fog.color.lerp(GREY, k * .8); return st; }
+      LGT.l.forEach(function (o) { o.intensity *= o.isDirectionalLight ? 1 - k * .9 : 1 - k * .25; }); if (st.bg) sc.background.lerp(GREY, k * .6); if (st.fog) sc.fog.color.lerp(GREY, k * .4); return st; }
     function unGloom(st) { LGT.l.forEach(function (o, i) { o.intensity = st.li[i]; }); if (st.bg) sc.background.copy(st.bg); if (st.fog) sc.fog.color.copy(st.fog); }
     function init(c) {
       C = c; sc = c.scene; cam = c.cam; SOFT = SOFT || softTexG(64); fxg = new T.Group(); fxg.userData.noCam = true; fxg.name = "gimx"; sc.add(fxg);

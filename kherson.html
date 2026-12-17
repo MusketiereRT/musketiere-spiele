@@ -810,9 +810,9 @@ html:not(.touch) .touchonly{display:none!important}
     }
     // Bei Regen: Sonne schwächer, Himmel und Nebel grauer (nur für dieses Bild, die Mission stellt ihre Werte jedes Bild selbst)
     var LGT = null, GREY = new T.Color(0x8a939c);
-    function gloom() { var k = R * (C.gloom == null ? .5 : C.gloom); if (k < .01) return null; if (!LGT || gameClock - LGT.t > 5) { LGT = { t: gameClock, l: [] }; sc.traverse(function (o) { if (o.isDirectionalLight || o.isHemisphereLight) LGT.l.push(o); }); }
+    function gloom() { var k = R * (C.gloom == null ? (C.ownRain ? 0 : .5) : C.gloom); if (k < .01) return null; if (!LGT || gameClock - LGT.t > 5) { LGT = { t: gameClock, l: [] }; sc.traverse(function (o) { if (o.isDirectionalLight || o.isHemisphereLight) LGT.l.push(o); }); }
       var st = { k: k, li: LGT.l.map(function (o) { return o.intensity; }), bg: sc.background && sc.background.isColor ? sc.background.clone() : null, fog: sc.fog ? sc.fog.color.clone() : null };
-      LGT.l.forEach(function (o) { o.intensity *= o.isDirectionalLight ? 1 - k * .9 : 1 - k * .25; }); if (st.bg) sc.background.lerp(GREY, k * .8); if (st.fog) sc.fog.color.lerp(GREY, k * .8); return st; }
+      LGT.l.forEach(function (o) { o.intensity *= o.isDirectionalLight ? 1 - k * .9 : 1 - k * .25; }); if (st.bg) sc.background.lerp(GREY, k * .6); if (st.fog) sc.fog.color.lerp(GREY, k * .4); return st; }
     function unGloom(st) { LGT.l.forEach(function (o, i) { o.intensity = st.li[i]; }); if (st.bg) sc.background.copy(st.bg); if (st.fog) sc.fog.color.copy(st.fog); }
     function init(c) {
       C = c; sc = c.scene; cam = c.cam; SOFT = SOFT || softTexG(64); fxg = new T.Group(); fxg.userData.noCam = true; fxg.name = "gimx"; sc.add(fxg);
@@ -3782,7 +3782,7 @@ html:not(.touch) .touchonly{display:none!important}
     if (!AU) return;
     var t = AU.ctx.currentTime, v = S.inBoat ? { speed: S.boat.speed * 2.2 } : S.veh;
     var th = Math.min(1, Math.abs(v.speed) / 26);
-    var mot = S.inVeh || S.inBoat; if (mot && !AU.eng) engineOn(); else if (!mot && AU.eng) engineOff();
+    var mot = (S.inVeh || S.inBoat) && !S.over; if (mot && !AU.eng) engineOn(); else if (!mot && AU.eng) engineOff();
     if (AU.eng) {
       var spd = Math.abs(v.speed); AU.engG.gain.setTargetAtTime(2 * (.09 + Math.min(spd / 22, 1) * .08), t, .12);
       if (AU.engBoat) { var bf = 58 + spd * 5.5; AU.eng.frequency.setTargetAtTime(bf, t, .1); AU.eng2.frequency.setTargetAtTime(bf * 2.01, t, .1); AU.engF.frequency.setTargetAtTime(520 + spd * 50, t, .12); AU.engL.frequency.setTargetAtTime(8 + spd * 1.3, t, .1); }
