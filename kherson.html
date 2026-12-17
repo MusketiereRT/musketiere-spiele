@@ -491,7 +491,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (s.radius > 22 && !o.isMesh && o.children.length && dep < 4) { o.children.forEach(function (k) { add(k, dep + 1); }); return; }
       if (s.radius > 70) return;
       var sz = B.getSize(new T.Vector3());
-      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
+      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25, hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
     }
     var rmap = new Map(), solidFn = null;
     function isSolid(m) { var L = solidFn ? solidFn() : null; if (!L) return false; for (var i = 0; i < L.length; i++) { var a = L[i]; if (!a) continue; var n = m; while (n) { if (n === a) return true; n = n.parent; } } return false; }
@@ -537,6 +537,8 @@ html:not(.touch) .touchonly{display:none!important}
       var CP = cam.position;
       for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
         var was = fade.has(o2), k2 = was ? 1.25 : 1, dc = c.distanceTo(CP);
+        // Menschen nie wegen der Sichtlinie ausblenden (sie wirkten sonst, als würden sie verschwinden), nur wenn die Kamera wirklich in ihnen steckt
+        if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400); continue; }
         if (q2.small && dc < (q2.r * .9 + .25) * k2) { fade.set(o2, now + 400); continue; }
         if (q2.pole) { var bx = q2.box, hx = Math.max(bx.min.x - CP.x, 0, CP.x - bx.max.x), hz = Math.max(bx.min.z - CP.z, 0, CP.z - bx.max.z); if (Math.hypot(hx, hz) < .7 * k2 && CP.y < bx.max.y + .4) { fade.set(o2, now + 400); continue; } }
         if (dc > 3.5 || c.distanceTo(P) < 2.2) continue; if (segDist(c, CP, P) > q2.r * .85 * k2) continue; fade.set(o2, now + 400); }
@@ -577,20 +579,20 @@ html:not(.touch) .touchonly{display:none!important}
     function hornSound() { var a = audio(); if (!a || muted()) return; try { var t0 = a.currentTime; [[0, .32], [.42, .55]].forEach(function (p) { [370, 466].forEach(function (f) { var o = a.createOscillator(), o2 = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain(), g2 = a.createGain(); o.type = "sawtooth"; o2.type = "square"; o.frequency.value = f; o2.frequency.value = f * 2; lp.type = "lowpass"; lp.frequency.value = 2200; g2.gain.value = .25; o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(AM); g.gain.setValueAtTime(.0001, t0 + p[0]); g.gain.linearRampToValueAtTime(.09, t0 + p[0] + .02); g.gain.setValueAtTime(.09, t0 + p[0] + p[1] - .04); g.gain.linearRampToValueAtTime(.0001, t0 + p[0] + p[1]); o.start(t0 + p[0]); o2.start(t0 + p[0]); o.stop(t0 + p[0] + p[1] + .02); o2.stop(t0 + p[0] + p[1] + .02); }); }); } catch (e) { } }
     function tick(vol) { var a = audio(), b = noiseBuf(); if (!a || !b || muted()) return; try { var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime; s.buffer = b; f.type = "bandpass"; f.frequency.value = 3200; f.Q.value = 2; g.gain.setValueAtTime(vol || .05, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .03); s.connect(f); f.connect(g); g.connect(AM); s.start(t0, Math.random()); s.stop(t0 + .04); } catch (e) { } }
     function chime() { var a = audio(); if (!a || muted()) return; try { var t0 = a.currentTime; [[0, 784], [.11, 1046.5], [.22, 1318.5]].forEach(function (p) { var o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = p[1]; g.gain.setValueAtTime(.0001, t0 + p[0]); g.gain.linearRampToValueAtTime(.12, t0 + p[0] + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + p[0] + .7); o.connect(g); g.connect(AM); o.start(t0 + p[0]); o.stop(t0 + p[0] + .75); }); } catch (e) { } }
-    function rainSound(k) { var a = A; if (!a) return; if (!rainG) { if (k < .02) return; var b = noiseBuf(); if (!b) return; try { var s = a.createBufferSource(), f = a.createBiquadFilter(); rainG = a.createGain(); s.buffer = b; s.loop = true; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = .5; rainG.gain.value = 0; s.connect(f); f.connect(rainG); rainG.connect(AM); s.start(); } catch (e) { rainG = null; return; } } rainG.gain.value = muted() ? 0 : k * .2; }
+    function rainSound(k) { var a = A; if (!a) return; if (!rainG) { if (k < .02) return; var b = noiseBuf(); if (!b) return; try { var s = a.createBufferSource(), f = a.createBiquadFilter(); rainG = a.createGain(); s.buffer = b; s.loop = true; f.type = "lowpass"; f.frequency.value = 1300; f.Q.value = .3; var hp = a.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 260; rainG.gain.value = 0; s.connect(f); f.connect(hp); hp.connect(rainG); rainG.connect(AM); s.start(); } catch (e) { rainG = null; return; } } rainG.gain.value = muted() ? 0 : k * k * .09; }
     /* ---------- Regen ---------- */
     var RN = 1400, rain = null, spl = null, SPN = 90;
     function mkRain() {
       var g = new T.BufferGeometry(), p = new Float32Array(RN * 6); g.setAttribute("position", new T.BufferAttribute(p, 3));
       for (var i = 0; i < RN; i++) { p[i * 6] = (Math.random() - .5) * 56; p[i * 6 + 1] = Math.random() * 28; p[i * 6 + 2] = (Math.random() - .5) * 56; }
-      rain = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xaeb9c6, transparent: true, opacity: 0, depthWrite: false })); rain.frustumCulled = false; rain.visible = false; fxg.add(rain); rain.userData.p = p;
+      rain = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0x748292, transparent: true, opacity: 0, depthWrite: false })); rain.frustumCulled = false; rain.visible = false; fxg.add(rain); rain.userData.p = p;
       var sg = new T.BufferGeometry(), sp = new Float32Array(SPN * 3); sg.setAttribute("position", new T.BufferAttribute(sp, 3));
       spl = new T.Points(sg, new T.PointsMaterial({ color: 0xdfe8f2, size: .06, transparent: true, opacity: 0, depthWrite: false, map: SOFT })); spl.frustumCulled = false; spl.visible = false; fxg.add(spl); spl.userData.p = sp; spl.userData.t = new Float32Array(SPN);
     }
     function showers(dt) { var S0 = C.showers; if (!S0) return 0; if (running()) gameT += dt; var t = gameT - (S0.first || 90); if (t < 0) return 0; var cyc = (S0.dry || 150) + (S0.wet || 70), u = t % cyc, w = S0.wet || 70; return u < w ? (S0.max || .8) * Math.min(1, u / 12, (w - u) / 12) : 0; }
     function updRain(dt) {
-      var tg = 0; try { tg = C.rain ? +C.rain() || 0 : showers(dt); } catch (e) { tg = 0; }
-      R += Math.max(-dt * .2, Math.min(dt * .25, tg - R)); if (R < .002 && tg === 0) R = 0;
+      var tg = 0; try { tg = C.rain ? +C.rain() || 0 : showers(dt); } catch (e) { tg = 0; } var live = running(); if (!live) tg = 0;
+      R += Math.max(-dt * (live ? .2 : 1.5), Math.min(dt * .25, tg - R)); if (R < .002 && tg === 0) R = 0;
       W = Math.max(0, Math.min(1, W + (R > .05 ? R * dt / 25 : -dt / 160)));
       DBG.R = R; DBG.W = W;
       if (C.ownRain) return;
@@ -598,8 +600,8 @@ html:not(.touch) .touchonly{display:none!important}
       rainSound(R);
       var on = R > .01; rain.visible = spl.visible = on; if (!on) return;
       var c = cam.position, P = rain.userData.p, n = Math.round(RN * Math.max(.15, Math.min(1, R * 1.2))), fall = 23 * dt, wx = 2.2 * dt;
-      rain.position.set(c.x, c.y - 11, c.z); rain.material.opacity = .45 * R;
-      for (var i = 0; i < RN; i++) { var o = i * 6; if (i >= n) { P[o + 1] = P[o + 4] = -999; continue; } if (P[o + 1] < -900) P[o + 1] = Math.random() * 28; P[o + 1] -= fall; P[o] += wx; if (P[o + 1] < 0 || P[o + 1] > 40) { P[o] = (Math.random() - .5) * 56; P[o + 1] = 22 + Math.random() * 6; P[o + 2] = (Math.random() - .5) * 56; } P[o + 3] = P[o] - .1; P[o + 4] = P[o + 1] + 1; P[o + 5] = P[o + 2]; }
+      rain.position.set(c.x, c.y - 11, c.z); rain.material.opacity = Math.min(.75, .7 * R + .1);
+      for (var i = 0; i < RN; i++) { var o = i * 6; if (i >= n) { P[o + 1] = P[o + 4] = -999; continue; } if (P[o + 1] < -900) P[o + 1] = Math.random() * 28; P[o + 1] -= fall; P[o] += wx; if (P[o + 1] < 0 || P[o + 1] > 40) { P[o] = (Math.random() - .5) * 56; P[o + 1] = 22 + Math.random() * 6; P[o + 2] = (Math.random() - .5) * 56; } P[o + 3] = P[o] - .12; P[o + 4] = P[o + 1] + 1.3; P[o + 5] = P[o + 2]; }
       rain.geometry.attributes.position.needsUpdate = true;
       if (focus.ok) { var sp = spl.userData.p, st = spl.userData.t, ns = Math.round(SPN * R); for (var j = 0; j < SPN; j++) { st[j] -= dt; if (j >= ns) { sp[j * 3 + 1] = -999; continue; } if (st[j] <= 0) { st[j] = .08 + Math.random() * .12; var a = Math.random() * 6.283, r = 1.5 + Math.random() * 13, x = focus.x + Math.cos(a) * r, z = focus.z + Math.sin(a) * r; if (Math.hypot(x - cam.position.x, z - cam.position.z) < 5) { sp[j * 3 + 1] = -999; continue; } sp[j * 3] = x; sp[j * 3 + 1] = gnd(x, z) + .04; sp[j * 3 + 2] = z; } } spl.geometry.attributes.position.needsUpdate = true; spl.material.opacity = .7 * R; }
     }
@@ -607,8 +609,8 @@ html:not(.touch) .touchonly{display:none!important}
     var PUD = [], pudM = null, rip = [], ripM = null;
     function updPud(dt) {
       if (C.ownRain && !C.puddles) return; if (!C.puddles && !C.showers && !C.rain) return;
-      if (!pudM) { pudM = new T.MeshPhongMaterial({ color: 0x262d35, specular: 0xb8c6d4, shininess: 160, emissive: 0x0c1218, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); ripM = new T.MeshBasicMaterial({ color: 0xe6eef6, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); }
-      pudM.opacity = .62 * W; if (!pudM.userData.rim) pudM.userData.rim = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); pudM.userData.rim.opacity = .16 * W; DBG.pud = 0;
+      if (!pudM) { pudM = new T.MeshPhongMaterial({ color: 0x1c2228, specular: 0xe8eef4, shininess: 220, emissive: 0x5a6470, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); ripM = new T.MeshBasicMaterial({ color: 0xe6eef6, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); }
+      pudM.opacity = .7 * W; var skyC = sc.background && sc.background.isColor ? sc.background : (sc.fog ? sc.fog.color : null); if (skyC) pudM.emissive.copy(skyC).multiplyScalar(.62); if (!pudM.userData.rim) pudM.userData.rim = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); pudM.userData.rim.opacity = .22 * W; DBG.pud = 0;
       if (W < .02 || !focus.ok) { PUD.forEach(function (p) { p.visible = false; }); rip.forEach(function (r) { r.visible = false; }); return; }
       var tries = 2;
       for (var i = 0; i < 26; i++) {
