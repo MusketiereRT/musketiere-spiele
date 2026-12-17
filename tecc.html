@@ -256,6 +256,65 @@ html.touch #joy{display:block}
     return { spot: spot, car: car };
   })();
   var cam = new T.PerspectiveCamera(68, 1, .1, 400);
+  /* CAMKOL: Kamera-Kollision für alle Kameraführungen. Die Kamera wird vor dem Zeichnen auf der Linie
+     Blickziel → Kamera nach vorn gezogen, wenn Wände, Dächer, Fahrzeuge oder Stapel dazwischen liegen.
+     Kleine Dinge (Personen, Kisten), in denen die Kamera steckt, werden für dieses Bild ausgeblendet. */
+  var CAMKOL = (function () {
+    var roots = [], tBuild = -1e9, ray = new T.Raycaster(), P = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3(), V = new T.Vector3(), W = new T.Vector3(), B = new T.Box3(), hidden = [], has = false, on = true, mainCam = null, skipFn = null, selfFn = null, la0 = null, DBG = null;
+    function add(o, dep) {
+      if (o.isLight || o.isCamera || o.isSprite || o.isPoints || o.isLine || o.userData.noCam) return;
+      B.setFromObject(o); if (B.isEmpty()) return; var s = B.getBoundingSphere(new T.Sphere()); if (!isFinite(s.radius) || s.radius < .12) return;
+      if (s.radius > 22 && !o.isMesh && o.children.length && dep < 4) { o.children.forEach(function (k) { add(k, dep + 1); }); return; }
+      if (s.radius > 70) return;
+      var sz = B.getSize(new T.Vector3()); roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B.clone(), me: o.matrixWorld.elements.slice(12, 15) });
+    }
+    function build() { roots = []; scene.updateMatrixWorld(); scene.children.forEach(function (o) { add(o, 0); }); tBuild = performance.now(); }
+    function isIn(o, a) { while (o) { if (o === a) return true; o = o.parent; } var q = a; while (q) { if (q === o) return true; q = q.parent; } return false; }
+    function vis(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+    function okHit(h) { var m = h.object, mt = m.material; if (!m.isMesh || m.isSkinnedMesh) return false; if (Array.isArray(mt)) mt = mt[0]; if (mt && ((mt.transparent && mt.opacity < .6) || mt.blending === T.AdditiveBlending || mt.visible === false)) return false; return vis(m); }
+    function segDist(c) { V.copy(c).sub(P); var t = Math.max(0, Math.min(1, V.dot(D) / D.lengthSq())); W.copy(P).addScaledVector(D, t); return W.distanceTo(c); }
+    function fix(cam) {
+      if (!on || !has) return; has = false; if (skipFn && skipFn()) return;
+      C.copy(cam.position); D.copy(C).sub(P); var L = D.length(); if (L < 1.5 || L > 15) return;
+      if (performance.now() - tBuild > 4000) build();
+      var blk = [], c = new T.Vector3(), self = selfFn ? selfFn() : null;
+      for (var i0 = 0; i0 < roots.length; i0++) { var q0 = roots[i0], o0 = q0.o; if (!(q0.small || q0.pole) || !o0.visible || !o0.parent) continue; c.copy(q0.lc).applyMatrix4(o0.matrixWorld); var dc = c.distanceTo(C); if (dc > 1.3 + q0.r * 2.2 || c.distanceTo(P) < 3.2) continue; V.copy(c).sub(C); if (V.dot(D) > 0) continue; if (vis(o0)) { o0.visible = false; hidden.push(o0); } }
+      for (var i = 0; i < roots.length; i++) { var q = roots[i], o = q.o; if (!o.visible || !o.parent) continue; c.copy(q.lc).applyMatrix4(o.matrixWorld);
+        if (segDist(c) > q.r + .35) continue;
+        if (q.small) { if (c.distanceTo(C) < q.r * .9 + .25 && vis(o)) { o.visible = false; hidden.push(o); } continue; }
+        if (q.flat && c.y < .3) continue; if (!vis(o)) continue;
+        if (q.pole) { var bx = q.box, hx = Math.max(bx.min.x - C.x, 0, C.x - bx.max.x), hz = Math.max(bx.min.z - C.z, 0, C.z - bx.max.z); if (Math.hypot(hx, hz) < 1.1 && C.y < bx.max.y + .6) { o.visible = false; hidden.push(o); } continue; }
+        if (self && (o === self || isIn(o, self))) continue; var me = o.matrixWorld.elements; if (me[12] !== q.me[0] || me[13] !== q.me[1] || me[14] !== q.me[2]) { q.box.setFromObject(o); q.me = me.slice(12, 15); } if (q.box.containsPoint(C)) continue; blk.push(o); }
+      DBG = { L: L, roots: roots.length, blk: blk.length, P: [P.x, P.y, P.z].map(Math.round), C: [C.x, C.y, C.z].map(Math.round) };
+      if (!blk.length) return;
+      var dy = C.y - P.y, best = null, cand = [1, .55, .2, -.12], H = P.clone(), Q = new T.Vector3(), E = new T.Vector3(); H.y += .4;
+      for (var f = 0; f < cand.length; f++) {
+        Q.set(P.x + D.x, P.y + dy * cand[f], P.z + D.z); E.copy(Q).sub(H); var L2 = E.length(); if (L2 < .5) continue; ray.set(H, E.clone().normalize()); ray.near = .25; ray.far = L2; ray.camera = cam;
+        var hs = ray.intersectObjects(blk, true), t = L2; for (var k = 0; k < hs.length; k++) { if (okHit(hs[k])) { t = hs[k].distance; break; } }
+        if (t >= L2 - .01) { E.copy(Q).sub(P); var L4 = E.length(); ray.set(P, E.clone().normalize()); ray.near = .25; ray.far = L4; var h4 = ray.intersectObjects(blk, true); for (var k4 = 0; k4 < h4.length; k4++) { if (okHit(h4[k4])) { t = Math.min(t, h4[k4].distance); break; } } E.copy(Q).sub(H); }
+        var clr = t >= L2 - .01, sc = clr ? 1e9 - f : t; if (!best || sc > best.sc) best = { sc: sc, q: Q.clone(), e: E.clone(), L: L2, t: t, clr: clr, f: f };
+        if (clr) break;
+      }
+      if (best && !best.clr && best.t < 2.4) { var yo = [.45, -.45, .9, -.9, 1.35, -1.35];
+        for (var g = 0; g < yo.length; g++) { var cs = Math.cos(yo[g]), sn = Math.sin(yo[g]), dx = D.x * cs - D.z * sn, dz = D.x * sn + D.z * cs;
+          Q.set(P.x + dx, P.y + dy * .55, P.z + dz); E.copy(Q).sub(H); var L3 = E.length(); ray.set(H, E.clone().normalize()); ray.near = .25; ray.far = L3;
+          var hs3 = ray.intersectObjects(blk, true), t3 = L3; for (var k3 = 0; k3 < hs3.length; k3++) { if (okHit(hs3[k3])) { t3 = hs3[k3].distance; break; } }
+          if (t3 >= L3 - .01) { var E5 = Q.clone().sub(P), L5 = E5.length(); ray.set(P, E5.normalize()); ray.near = .25; ray.far = L5; var h5 = ray.intersectObjects(blk, true); for (var k5 = 0; k5 < h5.length; k5++) { if (okHit(h5[k5])) { t3 = Math.min(t3, h5[k5].distance); break; } } }
+          if (t3 >= L3 - .01) { best = { sc: 1e9, q: Q.clone(), e: E.clone(), L: L3, t: t3, clr: true, f: 9 }; break; } if (t3 > best.t + .8) best = { sc: t3, q: Q.clone(), e: E.clone(), L: L3, t: t3, clr: false, f: 9 }; } }
+      DBG.best = best && { t: best.t, L: best.L, clr: best.clr, f: best.f };
+      if (!best || (best.f === 0 && best.clr)) return;
+      if (best.clr) cam.position.copy(best.q); else cam.position.copy(H).addScaledVector(best.e, Math.max(.9, best.t - .3) / best.L);
+      la0.call(cam, P.x, P.y, P.z); cam.updateMatrixWorld();
+      for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!q2.small || !o2.visible) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld); if (c.distanceTo(cam.position) < q2.r * .9 + .25 && vis(o2)) { o2.visible = false; hidden.push(o2); } }
+    }
+    function restore() { for (var i = 0; i < hidden.length; i++) hidden[i].visible = true; hidden.length = 0; }
+    return {
+      hook: function (rend, cam, skip, selfF) { mainCam = cam; skipFn = skip || null; selfFn = selfF || null; var la = cam.lookAt; la0 = la;
+        cam.lookAt = function (x, y, z) { if (x && x.isVector3) P.copy(x); else P.set(x, y, z); has = true; return la.apply(this, arguments); };
+        var rr = rend.render; rend.render = function (s, c) { if (c === mainCam) { try { fix(c); } catch (e) { window.__camxErr = String(e && e.stack || e).slice(0, 300); } } var out = rr.apply(this, arguments); if (hidden.length) restore(); return out; }; },
+      rebuild: function () { tBuild = -1e9; }, dbg: function () { return DBG; }, self: function (f) { selfFn = f; }, set on(v) { on = !!v; }, get on() { return on; } };
+  })();
+  CAMKOL.hook(R, cam, null, function () { return VAN && VAN.g; });
   var HEMI = new T.HemisphereLight(0xe4ebec, 0x4f5f3c, .85); scene.add(HEMI);
   var sun = new T.DirectionalLight(0xf4f2ea, .55); sun.position.set(-30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); var sc = sun.shadow.camera; sc.left = -50; sc.right = 50; sc.top = 50; sc.bottom = -50; sc.far = 140; scene.add(sun); scene.add(sun.target);
   /* Himmelskuppel mit Verlauf, Sonnenschein und weichen Wolken; Farben folgen scene.background (Tageszeit, Nacht, Wetter) */
@@ -1012,7 +1071,7 @@ html.touch #joy{display:block}
     var cd = S && S.ph === PH.CARRY ? 8 : 6.5, h = Math.max(1.2, 2.7 + Math.sin(look.pitch) * cd * .7);
     if (S && Math.abs(pl.x - TENT.x) < 3.4 && Math.abs(pl.z - TENT.z) < 2.9) h = Math.min(h, 1.95); /* unter dem Zeltdach: Kamera bleibt unter Dach und Schild */
     var fx = Math.sin(look.yaw), fz = Math.cos(look.yaw);
-    function rayD(dist, hx) { for (var ci = 1; ci <= 24; ci++) { var tt = ci / 24 * dist, px = pl.x + fx * tt, pz = pl.z + fz * tt, py = 1.4 + (hx - 1.4) * tt / dist;
+    function rayD(dist, hx) { if (typeof CAMKOL !== "undefined" && CAMKOL.on) return dist; for (var ci = 1; ci <= 24; ci++) { var tt = ci / 24 * dist, px = pl.x + fx * tt, pz = pl.z + fz * tt, py = 1.4 + (hx - 1.4) * tt / dist;
       for (var oi = 0; oi < CAMOB.length; oi++) { var o = CAMOB[oi]; if (o.off) continue; if (py < o.h + .3 && py > (o.y0 || -1) && Math.abs(px - o.x) < o.hw + .25 && Math.abs(pz - o.z) < o.hd + .25) return Math.max(1.1, tt - .35); } } return dist; }
     var CANDS = [[cd, h], [cd, h + 1.5], [cd, h + 3], [cd, h + 4.5], [4.2, h + 5], [3.4, h + 6.5], [2.8, h + 8]], dd = 0, slope = (h - 1.4) / cd;
     for (var cj = 0; cj < CANDS.length; cj++) { var r0 = rayD(CANDS[cj][0], CANDS[cj][1]); if (cj === 0) { dd = r0; } if (r0 >= Math.min(2.6, CANDS[cj][0] - .01)) { dd = r0; slope = (CANDS[cj][1] - 1.4) / CANDS[cj][0]; break; } }
