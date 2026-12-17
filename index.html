@@ -261,5 +261,12 @@ document.getElementById('copy').addEventListener('click',function(){
 (function(){var k=document.getElementById('kick'),n=0,t=0;if(!k)return;k.addEventListener('click',function(){var now=Date.now();n=now-t<600?n+1:1;t=now;if(n<5)return;n=0;var off;try{off=localStorage.getItem('skipgc')==='t';if(off)localStorage.removeItem('skipgc');else localStorage.setItem('skipgc','t');}catch(e){return}
 var d=document.createElement('div');var en=document.documentElement.lang==='en';d.textContent=off?(en?'This device is counted again.':'Dieses Gerät wird wieder gezählt.'):(en?'This device is no longer counted.':'Dieses Gerät wird nicht mehr gezählt.');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b1f3f;color:#fff;border:2px solid #3ddc84;border-radius:10px;padding:12px 18px;font:600 15px Barlow,system-ui,sans-serif;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.35)';document.body.appendChild(d);setTimeout(function(){d.remove()},3200);});})();
 </script>
+<script>
+/* Gefundene 3MRT-Patches pro Mission auf der Kachel anzeigen */
+(function(){var N=4,K=['nepal','ukraine','kherson','hatay','afrin','tecc','subotica'],els=[];
+function txt(n){return (document.documentElement.lang==='en'?'3MRT patches found: ':'3MRT-Patches gefunden: ')+n+'/'+N}
+K.forEach(function(k){var a=document.querySelector('a.btn.p[href="'+k+'.html"]');if(!a)return;var n=0;try{n=(JSON.parse(localStorage.getItem('gimx_patch_'+k)||'[]')||[]).length}catch(e){}if(!n)return;var d=document.createElement('small');d.className='gpatch';d.setAttribute('translate','no');d.style.cssText='display:block;color:#b8860b;font-weight:800;margin:-2px 0 8px';d.textContent=txt(n);a.parentNode.insertBefore(d,a);els.push([d,n])});
+try{new MutationObserver(function(){els.forEach(function(e){e[0].textContent=txt(e[1])})}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(e){}})();
+</script>
 </body>
 </html>
