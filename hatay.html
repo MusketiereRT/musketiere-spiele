@@ -743,13 +743,13 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       var BU = new T.Box3(); g.traverse(function (o) { if (!o.isMesh || !o.geometry || o.userData.gimx || !solidMesh(o) || o.geometry.type === "CylinderGeometry") return; mb.copy(o.geometry.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(M4, o.matrixWorld)); if ((mb.min.y + mb.max.y) / 2 > B.min.y + d.size.y * .3 && isFinite(mb.min.x)) BU.union(mb); }); d.body = BU.isEmpty() ? B : BU;
       var mud = new T.Color(C.mudColor || 0x7a6a52);
       g.traverse(function (o) {
-        if (!o.isMesh || o.userData.gimx || Array.isArray(o.material) || !o.material || !o.material.color || o.material.isMeshBasicMaterial || o.material.transparent) return;
+        if (!o.isMesh || o.userData.gimx || Array.isArray(o.material) || !o.material || !o.material.color || (o.material.isMeshBasicMaterial && !C.dust) || (o.material.transparent && !(C.dust && o.material.map && o.material.depthWrite !== false && o.material.blending !== T.AdditiveBlending))) return;
         var mt = o.material; if (GLASS.indexOf(mt.color.getHex()) >= 0) return; if (mt.emissive && mt.emissive.getHex() !== 0) return;
         mb.copy(o.geometry.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(M4, o.matrixWorld)); var sz = mb.getSize(V1); if (Math.max(sz.x, sz.y, sz.z) < .5) return;
         var cy = (mb.min.y + mb.max.y) / 2, h = Math.max(0, Math.min(1, (cy - B.min.y) / Math.max(.5, d.size.y)));
         o.material = mt.clone(); d.mats.push({ m: o.material, base: mt.color.clone(), h: h });
       });
-      d.mud = mud; VD.set(g, d); return d;
+      d.mud = mud; if (C.dust) d.dirt = C.dust.start || 0; d.applied = -1; VD.set(g, d); return d;
     }
     function solidMesh(o) { var mt = Array.isArray(o.material) ? o.material[0] : o.material; if (!mt || mt.transparent || mt.blending === T.AdditiveBlending || mt.depthWrite === false) return false; return o.visible !== false; }
     function axisVec(d, out) { out.set(0, 0, 0); if (d.ax === 0) out.x = d.sg; else out.z = d.sg; return out; }
@@ -801,6 +801,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       d.wip = [-.36, .04].map(function (k) { var pv = new T.Object3D(); pv.position.copy(base).addScaledVector(uW, wLen * k); pv.quaternion.copy(q); var arm = new T.Mesh(new T.BoxGeometry(L, .028, .03), am); arm.position.x = L / 2; arm.userData.gimx = true; arm.userData.noCam = true; pv.add(arm); pv.userData.gimx = true; pv.userData.q0 = q.clone(); d.g.add(pv); return pv; });
       d.wipInfo = { L: L, wLen: wLen, hLen: hLen };
     }
+    function applyDirt(d) { d.applied = d.dirt; var DU = C.dust, k2 = DU ? Math.min(DU.max || .5, d.dirt * (DU.max || .5)) : Math.min(.55, d.dirt * .6), top = DU ? (DU.top == null ? .55 : DU.top) : 0; d.mats.forEach(function (m) { var f = DU ? top + (1 - top) * Math.pow(1 - m.h, 1.2) : Math.pow(1 - m.h, 1.4); m.m.color.copy(m.base).lerp(d.mud, k2 * f); }); }
     var hornBtn = null, hornT = 0;
     function horn() { if (!cur || hornT > 0) return; hornT = 1; wake(); hornSound(); try { if (C.onHorn) C.onHorn(); } catch (e) { } }
     function updVeh(dt, g) {
@@ -826,7 +827,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       d.lights.forEach(function (l) { var on = d.bOn && l.lat === d.bSide; l.m.material.color.setHex(on ? 0xffb02e : 0x6b3a0c); l.gl.material.opacity = on ? .85 : 0; });
       if (d.wip || d.pane) { V3.copy(d.cen).applyMatrix4(g.matrixWorld); var fp = cam.position.distanceTo(V3) < Math.max(d.size.x, d.size.z) * .55; if (d.pane) d.pane.visible = !fp; if (d.wip) d.wip.forEach(function (w) { w.visible = !fp; }); }
       if (d.wip) { var want = R > .04 || d.phase % 1 > .02; if (want) d.phase += dt * (.75 + R * .9); var ph = d.phase % 1, an = (1 - Math.cos(ph * 6.2832)) / 2 * 1.75; d.wip.forEach(function (w) { w.quaternion.copy(w.userData.q0); w.rotateZ(an); }); }
-      d.km += sp * dt; if (d.mats.length) { d.dirt = Math.min(1, d.dirt + sp * dt * .00045 * (1 + 2.5 * W)); if ((d.mt = (d.mt || 0) + dt) > .3) { d.mt = 0; var k2 = Math.min(.55, d.dirt * .6); d.mats.forEach(function (m) { m.m.color.copy(m.base).lerp(d.mud, k2 * Math.pow(1 - m.h, 1.4)); }); } }
+      d.km += sp * dt; if (d.mats.length) { d.dirt = Math.min(1, d.dirt + sp * dt * .00045 * (1 + 2.5 * W)); if ((d.mt = (d.mt || 0) + dt) > .3 && Math.abs(d.applied - d.dirt) > .002) { d.mt = 0; applyDirt(d); } }
       DBG.veh = { ax: d.ax, sg: d.sg, sp: +sp.toFixed(1), rate: +d.rate.toFixed(2), side: d.bSide, wip: d.wip ? 1 : (d.wipInfo && d.wipInfo.hidden ? 'hidden' : 0), dirt: +d.dirt.toFixed(3), mats: d.mats.length };
     }
     /* ---------- Patches ---------- */
@@ -887,6 +888,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       var plo = null, g = null; try { g = C.veh ? C.veh() : null; } catch (e) { g = null; } try { plo = g ? null : (C.pl ? C.pl() : null); } catch (e) { plo = null; }
       var fo = g || plo; if (fo) { fo.getWorldPosition(V1); focus.x = V1.x; focus.y = V1.y; focus.z = V1.z; focus.ok = true; } else { focus.x = cam.position.x; focus.z = cam.position.z; focus.y = gnd(focus.x, focus.z); focus.ok = true; }
       if ((gxFrame.e = (gxFrame.e || 0) + dt) > 2) { gxFrame.e = 0; updEnd(); }
+      if (C.dustVeh && !gxFrame.dv) { try { var dg = C.dustVeh(); if (dg) { var dd = VD.get(dg) || vInit(dg); applyDirt(dd); gxFrame.dv = 1; } } catch (e) { gxFrame.dv = 1; } }
       updRain(dt); updPud(dt); updCold(dt, plo); updVeh(dt, g); updPatches(dt, plo, g);
     }
     // Bei Regen: Sonne schwächer, Himmel und Nebel grauer (nur für dieses Bild, die Mission stellt ihre Werte jedes Bild selbst)
@@ -909,7 +911,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     return { init: init, horn: horn, dbg: function () { return DBG; }, rainK: function () { return R; }, wet: function () { return W; }, patches: function () { return PT.map(function (p) { return { i: p.i, x: +p.g.position.x.toFixed(1), z: +p.g.position.z.toFixed(1), placed: p.placed, gone: p.gone }; }); }, setRain: function (k) { C.rain = function () { return k; }; R = k; }, setWet: function (w) { W = w; }, card: showCard };
   })();
   /* GIMX-END */
-  GIMX.init({ key: "hatay", scene: scene, cam: camera, rend: renderer, pl: function () { return S && !S.inVeh ? player : null; }, veh: function () { return S && S.inVeh ? vanG : null; }, lang: function () { return LANG; }, muted: function () { return S && S.mute; }, run: function () { return S && S.run; }, showers: { first: 260, dry: 480, wet: 55, max: .65 }, ground: gLift, puddleOk: function (x, z) { return roadDist(x, z) < 2.6 && !onPad(x, z); }, patches: { anchors: [[15.8, -23.4], [-285.3, 628.4], [0.8, 61.1], [-16.3, 39.8]], info: [["Camp Kirikhan", "Im Camp Kirikhan lebten rund 1000 Menschen. Es gab viel zu wenige Toiletten, das Abwasser war schlecht und es drohten Coli-Bakterien.", "Camp Kirikhan", "About 1000 people lived in Camp Kirikhan. There were far too few toilets, the wastewater situation was bad and coliform bacteria were a threat."], ["Toiletten und Leitungen", "3MRT hat im Camp weitere Toiletten aufgestellt und das Abwasser mit neuen Leitungen besser abgeleitet. Sauberes Wasser beginnt beim Abwasser.", "Toilets and pipes", "3MRT set up more toilets in the camp and improved drainage with new pipes. Clean water starts with wastewater."], ["Filter fürs Trinkwasser", "Für Trinkwasser setzt 3MRT Umkehrosmose-Filter ein. Sie holen Keime und Schmutz aus dem Wasser.", "Filters for drinking water", "For drinking water 3MRT uses reverse-osmosis filters. They remove germs and dirt from the water."], ["Bewusst später", "Nach einem Erdbeben kommt 3MRT bewusst etwas später. Zuerst sollen die Such- und Rettungsteams ungestört arbeiten können.", "Deliberately later", "After an earthquake 3MRT arrives deliberately a little later. First the search and rescue teams must be able to work undisturbed."]] } });
+  GIMX.init({ key: "hatay", scene: scene, cam: camera, rend: renderer, pl: function () { return S && !S.inVeh ? player : null; }, veh: function () { return S && S.inVeh ? vanG : null; }, lang: function () { return LANG; }, muted: function () { return S && S.mute; }, run: function () { return S && S.run; }, showers: { first: 260, dry: 480, wet: 55, max: .65 }, ground: gLift, puddleOk: function (x, z) { return roadDist(x, z) < 2.6 && !onPad(x, z); }, mudColor: 0xb8a07a, dust: { start: 1, max: .55, top: .72 }, dustVeh: function () { return vanG; }, patches: { anchors: [[15.8, -23.4], [-285.3, 628.4], [0.8, 61.1], [-16.3, 39.8]], info: [["Camp Kirikhan", "Im Camp Kirikhan lebten rund 1000 Menschen. Es gab viel zu wenige Toiletten, das Abwasser war schlecht und es drohten Coli-Bakterien.", "Camp Kirikhan", "About 1000 people lived in Camp Kirikhan. There were far too few toilets, the wastewater situation was bad and coliform bacteria were a threat."], ["Toiletten und Leitungen", "3MRT hat im Camp weitere Toiletten aufgestellt und das Abwasser mit neuen Leitungen besser abgeleitet. Sauberes Wasser beginnt beim Abwasser.", "Toilets and pipes", "3MRT set up more toilets in the camp and improved drainage with new pipes. Clean water starts with wastewater."], ["Filter fürs Trinkwasser", "Für Trinkwasser setzt 3MRT Umkehrosmose-Filter ein. Sie holen Keime und Schmutz aus dem Wasser.", "Filters for drinking water", "For drinking water 3MRT uses reverse-osmosis filters. They remove germs and dirt from the water."], ["Bewusst später", "Nach einem Erdbeben kommt 3MRT bewusst etwas später. Zuerst sollen die Such- und Rettungsteams ungestört arbeiten können.", "Deliberately later", "After an earthquake 3MRT arrives deliberately a little later. First the search and rescue teams must be able to work undisturbed."]] } });
   var hemi = new T.HemisphereLight(0xdbe9ff, 0x9a8a68, .95); scene.add(hemi);
   var sun = new T.DirectionalLight(0xfff0d2, 1.6); sun.position.set(70, 90, 50); sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096); var sc = sun.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 10; sc.far = 260; sun.shadow.bias = -.002; sun.shadow.normalBias = .2;
@@ -1374,7 +1376,10 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   /* Füße stehen auf Parkfeld und Straße statt darin */
   function onPad(x, z) { for (var i = 0; i < PSPOTS.length; i++) if (Math.abs(x - PSPOTS[i].x) < 3.2 && Math.abs(z - PSPOTS[i].z) < 5.5) return true; return false; }
   function gLift(x, z) { if (onPad(x, z)) return .17; var d = roadDist(x, z); return d < 3.6 ? .1 : d < 5.3 ? .06 : 0; }
-  function plLift(x, z) { return onPad(x, z) ? .17 : 0; }
+  /* Figur steht auf der Fläche, die man sieht (Straße, Parkfeld, Platz, Plane), statt darin zu versinken oder darüber zu schweben */
+  var GRND = null, grndT = -99, grndRay = new T.Raycaster(), grndO = new T.Vector3(), grndD = new T.Vector3(0, -1, 0);
+  function grndList() { GRND = []; scene.traverse(function (o) { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; var m = o.material; if (!m.polygonOffset || m.depthWrite === false || m.blending === T.AdditiveBlending) return; var bb = new T.Box3().setFromObject(o); if (bb.isEmpty() || bb.max.y - bb.min.y > .04 || bb.max.y > .45 || bb.min.y < -.05) return; var p = o.parent; while (p) { if (p === vanG || p.name === "gimx") return; p = p.parent; } GRND.push(o); }); }
+  function plLift(x, z) { var now = performance.now(); if (!GRND || now - grndT > 5000) { grndT = now; grndList(); } grndO.set(x, 2, z); grndRay.set(grndO, grndD); grndRay.far = 2.2; var hs = grndRay.intersectObjects(GRND, false), best = null, bp = -1e9; for (var i = 0; i < hs.length; i++) { var o = hs[i].object; if (!o.visible) continue; var pr = -(o.material.polygonOffsetFactor || 0) * 10 + hs[i].point.y; if (pr > bp) { bp = pr; best = hs[i]; } } return best ? Math.max(0, best.point.y) : 0; }
   function vanLift() { for (var i = 0; i < PSPOTS.length; i++) if (Math.abs(VAN.x - PSPOTS[i].x) < 3.3 && Math.abs(VAN.z - PSPOTS[i].z) < 5.6) return .17; var d = roadDist(VAN.x, VAN.z); return d < 3.6 ? .1 : d < 5.3 ? .06 : 0; }
   function parkField(cx, cz) {
     var c = document.createElement("canvas"); c.width = 128; c.height = 220; var x = c.getContext("2d");
