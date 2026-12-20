@@ -458,7 +458,7 @@ html:not(.touch) .touchonly { display: none !important; }
       if (s.radius > 22 && !o.isMesh && o.children.length && dep < 4) { o.children.forEach(function (k) { add(k, dep + 1); }); return; }
       if (s.radius > 70) return;
       var sz = B.getSize(new T.Vector3());
-      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: hasFig(o) || (sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25), hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
+      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: hasFig(o) || (sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25), hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, board: s.radius < 3.4 && Math.min(sz.x, sz.z) < .4 && sz.y > .5 && sz.y < 3, box: B, me: o.matrixWorld.elements.slice(12, 15) });
     }
     var rmap = new Map(), solidFn = null;
     function hasFig(o) { if (o.userData && o.userData.fig) return true; var f = false, n = 0; o.traverse(function (q) { if (n++ < 400 && q.userData && q.userData.fig) f = true; }); return f; }
@@ -503,12 +503,16 @@ html:not(.touch) .touchonly { display: none !important; }
       if (st.d > .999 && st.dt >= 1 && st.f < 1.001 && st.ft <= 1) { st.d = 1; st.v = 0; st.f = 1; st.vf = 0; } else { qOf(st.f, Q); cam.position.copy(P).addScaledVector(Q.sub(P), st.d); la0.call(cam, P.x, P.y, P.z); cam.updateMatrixWorld(); }
       // Dinge direkt vor der Linse ausblenden (mit Hysterese gegen Flackern)
       var CP = cam.position;
-      for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
+      for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole || q2.board || q2.fig) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
         var was = fade.has(o2), k2 = was ? 1.25 : 1, dc = c.distanceTo(CP);
         // Menschen nie wegen der Sichtlinie ausblenden (sie wirkten sonst, als würden sie verschwinden), nur wenn die Kamera wirklich in ihnen steckt
         if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400);
           /* eine andere Figur direkt vor der Linse (z. B. Betül hinter Andy) verdeckt sonst das ganze Bild */
-          else if (dc < 1.7 * k2 && c.distanceTo(P) > 1.1 && segDist(c, CP, P) < .75 * k2) fade.set(o2, now + 400); continue; }
+          else if (dc < 2.8 * k2 && Math.hypot(c.x - P.x, c.z - P.z) > .4) { /* steht zwischen Linse und Spieler (nicht der Spieler selbst) */
+            var vx = P.x - CP.x, vz = P.z - CP.z, vl = Math.hypot(vx, vz) || 1, t2 = ((c.x - CP.x) * vx + (c.z - CP.z) * vz) / vl, lat = Math.abs((c.x - CP.x) * vz - (c.z - CP.z) * vx) / vl;
+            if (t2 > -.3 && t2 < vl - .25 && lat < q2.hw + .35 * k2) fade.set(o2, now + 400); }
+          continue; }
+        if (q2.board) { var bb = q2.box, ex = Math.max(bb.min.x - CP.x, 0, CP.x - bb.max.x), ey = Math.max(bb.min.y - CP.y, 0, CP.y - bb.max.y), ez = Math.max(bb.min.z - CP.z, 0, CP.z - bb.max.z); if (Math.hypot(ex, ey, ez) < 1.1 * k2) { fade.set(o2, now + 400); continue; } }
         if (q2.small && dc < (q2.r * .9 + .25) * k2) { fade.set(o2, now + 400); continue; }
         if (q2.pole) { var bx = q2.box, hx = Math.max(bx.min.x - CP.x, 0, CP.x - bx.max.x), hz = Math.max(bx.min.z - CP.z, 0, CP.z - bx.max.z); if (Math.hypot(hx, hz) < .7 * k2 && CP.y < bx.max.y + .4) { fade.set(o2, now + 400); continue; } }
         if (dc > 3.5 || c.distanceTo(P) < 2.2) continue; if (segDist(c, CP, P) > q2.r * .85 * k2) continue; fade.set(o2, now + 400); }

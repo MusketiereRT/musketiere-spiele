@@ -229,6 +229,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
 .bs-card span{display:block;font-size:14px;margin-top:8px;color:#dbe5f1}
 .bs-card i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
 .bs-card em{display:block;height:100%;width:0;background:#3ddc84;animation:bsBar 4.6s linear forwards}
+.bs-fail em{animation:bsBar 4.6s linear forwards,bsRed 4.6s steps(1) forwards}
+@keyframes bsRed{0%{background:#3ddc84}66%,100%{background:#e53935}}
 .bs-sweep{animation:bsSweep 1.5s ease-in-out infinite alternate}
 .bs-stamp{opacity:0;transform-origin:166px 96px;animation:bsStamp 4.6s ease-out forwards}
 .bs-line{animation:bsLine 1.3s ease-in-out infinite alternate}
@@ -479,7 +481,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       if (s.radius > 22 && !o.isMesh && o.children.length && dep < 4) { o.children.forEach(function (k) { add(k, dep + 1); }); return; }
       if (s.radius > 70) return;
       var sz = B.getSize(new T.Vector3());
-      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: hasFig(o) || (sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25), hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
+      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: hasFig(o) || (sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25), hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, board: s.radius < 3.4 && Math.min(sz.x, sz.z) < .4 && sz.y > .5 && sz.y < 3, box: B, me: o.matrixWorld.elements.slice(12, 15) });
     }
     var rmap = new Map(), solidFn = null;
     function hasFig(o) { if (o.userData && o.userData.fig) return true; var f = false, n = 0; o.traverse(function (q) { if (n++ < 400 && q.userData && q.userData.fig) f = true; }); return f; }
@@ -524,12 +526,16 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       if (st.d > .999 && st.dt >= 1 && st.f < 1.001 && st.ft <= 1) { st.d = 1; st.v = 0; st.f = 1; st.vf = 0; } else { qOf(st.f, Q); cam.position.copy(P).addScaledVector(Q.sub(P), st.d); la0.call(cam, P.x, P.y, P.z); cam.updateMatrixWorld(); }
       // Dinge direkt vor der Linse ausblenden (mit Hysterese gegen Flackern)
       var CP = cam.position;
-      for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
+      for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole || q2.board || q2.fig) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
         var was = fade.has(o2), k2 = was ? 1.25 : 1, dc = c.distanceTo(CP);
         // Menschen nie wegen der Sichtlinie ausblenden (sie wirkten sonst, als würden sie verschwinden), nur wenn die Kamera wirklich in ihnen steckt
         if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400);
           /* eine andere Figur direkt vor der Linse (z. B. Betül hinter Andy) verdeckt sonst das ganze Bild */
-          else if (dc < 1.7 * k2 && c.distanceTo(P) > 1.1 && segDist(c, CP, P) < .75 * k2) fade.set(o2, now + 400); continue; }
+          else if (dc < 2.8 * k2 && Math.hypot(c.x - P.x, c.z - P.z) > .4) { /* steht zwischen Linse und Spieler (nicht der Spieler selbst) */
+            var vx = P.x - CP.x, vz = P.z - CP.z, vl = Math.hypot(vx, vz) || 1, t2 = ((c.x - CP.x) * vx + (c.z - CP.z) * vz) / vl, lat = Math.abs((c.x - CP.x) * vz - (c.z - CP.z) * vx) / vl;
+            if (t2 > -.3 && t2 < vl - .25 && lat < q2.hw + .35 * k2) fade.set(o2, now + 400); }
+          continue; }
+        if (q2.board) { var bb = q2.box, ex = Math.max(bb.min.x - CP.x, 0, CP.x - bb.max.x), ey = Math.max(bb.min.y - CP.y, 0, CP.y - bb.max.y), ez = Math.max(bb.min.z - CP.z, 0, CP.z - bb.max.z); if (Math.hypot(ex, ey, ez) < 1.1 * k2) { fade.set(o2, now + 400); continue; } }
         if (q2.small && dc < (q2.r * .9 + .25) * k2) { fade.set(o2, now + 400); continue; }
         if (q2.pole) { var bx = q2.box, hx = Math.max(bx.min.x - CP.x, 0, CP.x - bx.max.x), hz = Math.max(bx.min.z - CP.z, 0, CP.z - bx.max.z); if (Math.hypot(hx, hz) < .7 * k2 && CP.y < bx.max.y + .4) { fade.set(o2, now + 400); continue; } }
         if (dc > 3.5 || c.distanceTo(P) < 2.2) continue; if (segDist(c, CP, P) > q2.r * .85 * k2) continue; fade.set(o2, now + 400); }
@@ -1888,8 +1894,11 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     /* Pass und Foto zeigen den gewählten Avatar */
     if (pic && i === 0) svg = svg.replace('<circle cx="61" cy="52" r="11" fill="#b98a60"/><path d="M45 84c2-14 30-14 32 0z" fill="#2b4a6a"/>', '<defs><clipPath id="bsc0"><rect x="40" y="32" width="42" height="52" rx="3"/></clipPath></defs><image href="' + pic + '" x="34" y="30" width="54" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#bsc0)"/>');
     if (pic && i === 2) svg = svg.replace('<circle cx="120" cy="62" r="24" fill="#b98a60"/><path d="M98 54c2-20 42-20 44 0c-6-8-38-8-44 0z" fill="#2a1e16"/><path d="M80 144c4-34 76-34 80 0z" fill="#3a4f6a"/>', '<defs><clipPath id="bsc2"><rect x="62" y="8" width="116" height="136" rx="6"/></clipPath></defs><image href="' + pic + '" x="48" y="8" width="144" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#bsc2)"/>');
-    el.innerHTML = '<div class="bs-card"><b>' + STN[i].n + '</b>' + svg + '<span>' + SCAN_TXT[i] + '</span><i><em></em></i></div>';
+    var fail = i === 0 && !S.passDone; /* Pass hat keine sechs Monate mehr: rotes X statt grünem Haken */
+    if (fail) { svg = svg.replace(/<g class="bs-stamp">[\s\S]*?<\/g>/, '<g class="bs-stamp"><circle cx="166" cy="96" r="22" fill="none" stroke="#c62828" stroke-width="4"/><path d="M156 86l20 20M176 86l-20 20" fill="none" stroke="#c62828" stroke-width="5" stroke-linecap="round"/></g>'); hTone(440, .42, "square", .32, null, 3.05); hTone(330, .85, "square", .32, 300, 3.5); }
+    el.innerHTML = '<div class="bs-card' + (fail ? ' bs-fail' : '') + '"><b>' + STN[i].n + '</b>' + svg + '<span>' + SCAN_TXT[i] + '</span><i><em></em></i></div>';
     el.hidden = false; SCAN_ON = true;
+    if (fail) setTimeout(function () { var sp = el.querySelector('.bs-fail span'); if (sp) { sp.textContent = L2('Pass abgelehnt', 'Passport refused'); sp.style.color = '#ff8a80'; } }, 3050);
   }
   function avPic() { try { var P = window.__AVPIC; if (!P) return ""; for (var k in AVS) if (AVS[k] === AV) return P[k] || ""; } catch (e) { } return ""; }
   function hideScan() { var el = $("bscan"); if (el) { el.hidden = true; el.innerHTML = ""; } SCAN_ON = false; }
@@ -2200,12 +2209,16 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     } else {
       var tt = F.t - F.boarded;
       if (tt > 1.2) { /* wenden und zurück Richtung Kilis */
-        var want = Math.PI; realPick.rotation.y += angDiff(realPick.rotation.y, want) * Math.min(1, dt * .9);
-        F.v = Math.min(9, F.v + dt * 2.2); var fw = dirOf(realPick.rotation.y); pk.x += fw.x * F.v * dt; pk.z += fw.z * F.v * dt;
+        /* richtig wenden: durch die Lücke im Mittelstreifen (z -104 bis -132), dann rechte Spur Richtung Kilis */
+        if (!F.path) { F.path = [[5.6, -116], [3, -121], [-1, -123], [-4.6, -120.5], [-6.6, -114], [-6.75, -100], [-6.75, -40], [-6.75, 30]]; F.pi = 0; }
+        var wp = F.path[F.pi]; while (wp && Math.hypot(wp[0] - pk.x, wp[1] - pk.z) < 3.2 && F.pi < F.path.length - 1) wp = F.path[++F.pi];
+        var want = Math.atan2(-(wp[0] - pk.x), -(wp[1] - pk.z)), dy = angDiff(realPick.rotation.y, want), turnR = 4.6, maxR = Math.max(.35, F.v / turnR);
+        realPick.rotation.y += clamp(dy, -maxR * dt, maxR * dt);
+        F.v += ((Math.abs(dy) > .3 || F.pi < 5 ? 4.2 : 10) - F.v) * Math.min(1, dt * .8); var fw = dirOf(realPick.rotation.y); pk.x += fw.x * F.v * dt; pk.z += fw.z * F.v * dt;
         PK.x = pk.x; PK.z = pk.z; PK.yaw = realPick.rotation.y; if (realPickW) realPickW.forEach(function (w) { w.rotation.x -= F.v * dt / .4; });
         F.M.x += (pk.x - F.M.x) * Math.min(1, dt * 1.5); F.M.z += (pk.z - F.M.z) * Math.min(1, dt * 1.5);
       }
-      if (tt > 9 && !S.over) { var kk = F.sad; S.fin = null; abortEnd(kk); }
+      if (tt > 15 && !S.over) { var kk = F.sad; S.fin = null; abortEnd(kk); }
     }
   }
   /* Passkontrolle: nur einer darf rein. Niemand geht allein, also Abbruch (ohne Jubel zurück nach Kilis) */
@@ -2738,6 +2751,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
           if (!pud.cr0) { pud.ar[0].rotation.x = -swp * .9; pud.ar[1].rotation.x = swp * .9; pud.ar[0].rotation.z = pud.ar[1].rotation.z = 0; }
         }
         // Begleiter
+        /* Niemand läuft durch Betül und Pervin hindurch (sonst stehen zwei Figuren ineinander und verdecken die Kamera) */
+        if (!S.inVeh && !S.fin) [betul, pervin, mate].forEach(function (f) { if (!f || !f.visible || f === player) return; var dx = pl.x - f.position.x, dz = pl.z - f.position.z, d = Math.hypot(dx, dz); if (d < .75 && d > 1e-4) { pl.x = f.position.x + dx / d * .75; pl.z = f.position.z + dz / d * .75; } });
         if (!S.inVeh && !S.auto && !S.fin) [[mate, 1.5, 2.6], [betul, -1.5, 2.6], [pervin, 0, 4.6]].forEach(function (c) { var f = c[0]; if (!f || !f.visible || helpBusy(f)) return; if (f === pervin && S.stage > 2) return; if (f === betul && S.stage > 2) return; var hy = isFinite(pl.yaw) ? pl.yaw : player.rotation.y, fx = -Math.sin(hy), fz = -Math.cos(hy), tx = pl.x - fx * c[2] + Math.cos(hy) * c[1], tz = pl.z - fz * c[2] - Math.sin(hy) * c[1], dm = Math.hypot(tx - f.position.x, tz - f.position.z), ah = (f.position.x - pl.x) * fx + (f.position.z - pl.z) * fz; if (dm > 1) moveFigC(f, tx, tz, fsp(dm) * (ah > -.8 && dm < 4 ? .5 : 1), dt); else f.rotation.y += angDiff(f.rotation.y, player.rotation.y) * clamp(dt * 4, 0, 1); });
         if (S.stage === 8 && S.esc) escortPose(dt); if (S.stage >= 10) SUVOB.off = true; autoTick(dt); waveTick(dt); idleFace(dt); finTick(dt); tdTick(dt); helperTick(dt); convoyTick(dt); wsTick(dt); bikeTick(dt);
         autoCarry(dt); [player, mate, betul, pervin, omar].forEach(function (f) { if (!f || !f.userData.lg) return; var cr = f === player ? (S.carry !== "" && !S.inVeh) : !!(f.userData.carryMesh && f.userData.carryMesh.visible); if (f.userData.cr0 !== cr) { f.userData.cr0 = cr; walkAnim(f, 0); } });
