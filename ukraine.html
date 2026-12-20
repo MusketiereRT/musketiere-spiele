@@ -584,7 +584,9 @@ html:not(.touch) .touchonly{display:none!important}
       for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
         var was = fade.has(o2), k2 = was ? 1.25 : 1, dc = c.distanceTo(CP);
         // Menschen nie wegen der Sichtlinie ausblenden (sie wirkten sonst, als würden sie verschwinden), nur wenn die Kamera wirklich in ihnen steckt
-        if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400); continue; }
+        if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400);
+          /* eine andere Figur direkt vor der Linse (z. B. Betül hinter Andy) verdeckt sonst das ganze Bild */
+          else if (dc < 1.7 * k2 && c.distanceTo(P) > 1.1 && segDist(c, CP, P) < .75 * k2) fade.set(o2, now + 400); continue; }
         if (q2.small && dc < (q2.r * .9 + .25) * k2) { fade.set(o2, now + 400); continue; }
         if (q2.pole) { var bx = q2.box, hx = Math.max(bx.min.x - CP.x, 0, CP.x - bx.max.x), hz = Math.max(bx.min.z - CP.z, 0, CP.z - bx.max.z); if (Math.hypot(hx, hz) < .7 * k2 && CP.y < bx.max.y + .4) { fade.set(o2, now + 400); continue; } }
         if (dc > 3.5 || c.distanceTo(P) < 2.2) continue; if (segDist(c, CP, P) > q2.r * .85 * k2) continue; fade.set(o2, now + 400); }
@@ -712,7 +714,7 @@ html:not(.touch) .touchonly{display:none!important}
       g.traverse(function (o) {
         if (!o.isMesh || o.userData.gimx || Array.isArray(o.material) || !o.material || !o.material.color || (o.material.isMeshBasicMaterial && !C.dust) || (o.material.transparent && !(C.dust && o.material.map && o.material.depthWrite !== false && o.material.blending !== T.AdditiveBlending))) return;
         var mt = o.material; if (GLASS.indexOf(mt.color.getHex()) >= 0) return; if (mt.emissive && mt.emissive.getHex() !== 0) return;
-        mb.copy(o.geometry.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(M4, o.matrixWorld)); var sz = mb.getSize(V1); if (Math.max(sz.x, sz.y, sz.z) < .5) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); mb.copy(o.geometry.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(M4, o.matrixWorld)); var sz = mb.getSize(V1); if (Math.max(sz.x, sz.y, sz.z) < .5) return;
         var cy = (mb.min.y + mb.max.y) / 2, h = Math.max(0, Math.min(1, (cy - B.min.y) / Math.max(.5, d.size.y)));
         o.material = mt.clone(); d.mats.push({ m: o.material, base: mt.color.clone(), h: h });
       });
@@ -860,7 +862,7 @@ html:not(.touch) .touchonly{display:none!important}
       var plo = null, g = null; try { g = C.veh ? C.veh() : null; } catch (e) { g = null; } try { plo = g ? null : (C.pl ? C.pl() : null); } catch (e) { plo = null; }
       var fo = g || plo; if (fo) { fo.getWorldPosition(V1); focus.x = V1.x; focus.y = V1.y; focus.z = V1.z; focus.ok = true; } else { focus.x = cam.position.x; focus.z = cam.position.z; focus.y = gnd(focus.x, focus.z); focus.ok = true; }
       if ((gxFrame.e = (gxFrame.e || 0) + dt) > 2) { gxFrame.e = 0; updEnd(); }
-      if (C.dustVeh && !gxFrame.dv) { try { var dg = C.dustVeh(); if (dg) { var dd = VD.get(dg) || vInit(dg); applyDirt(dd); gxFrame.dv = 1; } } catch (e) { gxFrame.dv = 1; } }
+      if (C.dustVeh && !gxFrame.dv) { try { var dg = C.dustVeh(); if (dg) { var dd = VD.get(dg) || vInit(dg); applyDirt(dd); gxFrame.dv = 1; } } catch (e) { window.__gimxErr = 'dust: ' + (e && e.message); gxFrame.dvn = (gxFrame.dvn || 0) + 1; if (gxFrame.dvn > 30) gxFrame.dv = 1; } }
       updRain(dt); updPud(dt); updCold(dt, plo); updVeh(dt, g); updPatches(dt, plo, g);
     }
     // Bei Regen: Sonne schwächer, Himmel und Nebel grauer (nur für dieses Bild, die Mission stellt ihre Werte jedes Bild selbst)

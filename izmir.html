@@ -506,7 +506,9 @@ html:not(.touch) .touchonly { display: none !important; }
       for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
         var was = fade.has(o2), k2 = was ? 1.25 : 1, dc = c.distanceTo(CP);
         // Menschen nie wegen der Sichtlinie ausblenden (sie wirkten sonst, als würden sie verschwinden), nur wenn die Kamera wirklich in ihnen steckt
-        if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400); continue; }
+        if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400);
+          /* eine andere Figur direkt vor der Linse (z. B. Betül hinter Andy) verdeckt sonst das ganze Bild */
+          else if (dc < 1.7 * k2 && c.distanceTo(P) > 1.1 && segDist(c, CP, P) < .75 * k2) fade.set(o2, now + 400); continue; }
         if (q2.small && dc < (q2.r * .9 + .25) * k2) { fade.set(o2, now + 400); continue; }
         if (q2.pole) { var bx = q2.box, hx = Math.max(bx.min.x - CP.x, 0, CP.x - bx.max.x), hz = Math.max(bx.min.z - CP.z, 0, CP.z - bx.max.z); if (Math.hypot(hx, hz) < .7 * k2 && CP.y < bx.max.y + .4) { fade.set(o2, now + 400); continue; } }
         if (dc > 3.5 || c.distanceTo(P) < 2.2) continue; if (segDist(c, CP, P) > q2.r * .85 * k2) continue; fade.set(o2, now + 400); }
