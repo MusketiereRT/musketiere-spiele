@@ -458,9 +458,10 @@ html:not(.touch) .touchonly { display: none !important; }
       if (s.radius > 22 && !o.isMesh && o.children.length && dep < 4) { o.children.forEach(function (k) { add(k, dep + 1); }); return; }
       if (s.radius > 70) return;
       var sz = B.getSize(new T.Vector3());
-      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
+      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: hasFig(o) || (sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25), hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
     }
     var rmap = new Map(), solidFn = null;
+    function hasFig(o) { if (o.userData && o.userData.fig) return true; var f = false, n = 0; o.traverse(function (q) { if (n++ < 400 && q.userData && q.userData.fig) f = true; }); return f; }
     function isSolid(m) { var L = solidFn ? solidFn() : null; if (!L) return false; for (var i = 0; i < L.length; i++) { var a = L[i]; if (!a) continue; var n = m; while (n) { if (n === a) return true; n = n.parent; } } return false; }
     function rootQ(m) { var n = m; while (n && !rmap.has(n)) n = n.parent; return n ? rmap.get(n) : null; }
     function build() { rmap = new Map(); roots = []; scene.updateMatrixWorld(); scene.children.forEach(function (o) { add(o, 0); }); roots.forEach(function (q) { rmap.set(q.o, q); }); tBuild = performance.now(); }
@@ -488,10 +489,10 @@ html:not(.touch) .touchonly { display: none !important; }
       function probe(f) { qOf(f, Q); var tm = 1e9, Lq = 0;
         [P, H].forEach(function (from) { E.copy(Q).sub(from); var L3 = E.length(); Lq = Math.max(Lq, L3); ray.set(from, E.multiplyScalar(1 / L3)); ray.near = .2; ray.far = L3; var hs = ray.intersectObjects(blk, true);
           for (var k = 0; k < hs.length; k++) { var h = hs[k]; if (!okHit(h)) continue; if (Math.hypot(h.point.x - P.x, h.point.z - P.z) < .6 && h.point.y < P.y + 1) continue; var m = h.object, gs = m.geometry; if (!gs.boundingSphere) gs.computeBoundingSphere(); var mr = gs.boundingSphere.radius * Math.max(m.scale.x, m.scale.y, m.scale.z);
-            var rq = rootQ(m); if (mr < 4 && h.distance < 3.2 && h.point.y > P.y + .45 && rq && rq.box.max.y - rq.box.min.y > 2.6 && rq.r < 6.5 && !isSolid(m)) { fade.set(m, now + 500); continue; } tm = Math.min(tm, h.distance); break; } });
+            var rq = rootQ(m); if (mr < 4 && h.distance < 3.2 && h.point.y > P.y + .45 && rq && !rq.fig && rq.box.max.y - rq.box.min.y > 2.6 && rq.r < 6.5 && !isSolid(m)) { fade.set(m, now + 500); continue; } tm = Math.min(tm, h.distance); break; } });
         return { t: tm, L: Lq }; }
       if (blk.length) { var UP = [1, 1.6, 2.3, 3.1], best = null;
-        for (var u = 0; u < UP.length; u++) { var pr = probe(UP[u]); if (pr.t >= pr.L) { best = { f: UP[u], r: 1 }; break; } var rr = Math.max(.9, pr.t - .35) / pr.L; if (!best || rr > best.r + .08) best = { f: UP[u], r: rr }; if (u === 0 && pr.t < 1.2) break; }
+        for (var u = 0; u < UP.length; u++) { if (u > 0 && D.y * UP[u] > Math.max(4.4, D.y)) break; /* nicht senkrecht von oben auf die Figur schauen */ var pr = probe(UP[u]); if (pr.t >= pr.L) { best = { f: UP[u], r: 1 }; break; } var rr = Math.max(1.7, pr.t - .35) / pr.L; if (!best || rr > best.r + .08) best = { f: UP[u], r: rr }; }
         tf = best.f; tdr = Math.min(1, best.r); }
       // Hysterese: erst nach 0,4 s freier Sicht wieder zurück
       if (tdr > st.dt + .03 || tf < st.ft - .05) { st.hold += dt; if (st.hold >= .4) { st.dt = tdr; st.ft = tf; st.hold = 0; } } else { st.dt = tdr; st.ft = tf; st.hold = 0; }
@@ -504,6 +505,8 @@ html:not(.touch) .touchonly { display: none !important; }
       var CP = cam.position;
       for (var j = 0; j < roots.length; j++) { var q2 = roots[j], o2 = q2.o; if (!(q2.small || q2.pole) || !o2.parent || (!o2.visible && !fade.has(o2))) continue; c.copy(q2.lc).applyMatrix4(o2.matrixWorld);
         var was = fade.has(o2), k2 = was ? 1.25 : 1, dc = c.distanceTo(CP);
+        // Menschen nie wegen der Sichtlinie ausblenden (sie wirkten sonst, als würden sie verschwinden), nur wenn die Kamera wirklich in ihnen steckt
+        if (q2.fig) { if (Math.hypot(c.x - CP.x, c.z - CP.z) < q2.hw + .15 * k2 && CP.y < c.y + q2.r) fade.set(o2, now + 400); continue; }
         if (q2.small && dc < (q2.r * .9 + .25) * k2) { fade.set(o2, now + 400); continue; }
         if (q2.pole) { var bx = q2.box, hx = Math.max(bx.min.x - CP.x, 0, CP.x - bx.max.x), hz = Math.max(bx.min.z - CP.z, 0, CP.z - bx.max.z); if (Math.hypot(hx, hz) < .7 * k2 && CP.y < bx.max.y + .4) { fade.set(o2, now + 400); continue; } }
         if (dc > 3.5 || c.distanceTo(P) < 2.2) continue; if (segDist(c, CP, P) > q2.r * .85 * k2) continue; fade.set(o2, now + 400); }
