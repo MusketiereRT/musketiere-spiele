@@ -491,9 +491,10 @@ html:not(.touch) .touchonly{display:none!important}
       if (s.radius > 22 && !o.isMesh && o.children.length && dep < 4) { o.children.forEach(function (k) { add(k, dep + 1); }); return; }
       if (s.radius > 70) return;
       var sz = B.getSize(new T.Vector3());
-      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25, hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
+      roots.push({ o: o, lc: o.worldToLocal(s.center.clone()), r: s.radius, small: s.radius < 1.25, flat: sz.y < .25, fig: hasFig(o) || (sz.y > 1.1 && sz.y < 2.4 && sz.x < 1.25 && sz.z < 1.25), hw: Math.max(sz.x, sz.z) / 2, pole: s.radius < 3.6 && sz.x < 1.3 && sz.z < 1.3 && sz.y > 1.5, box: B, me: o.matrixWorld.elements.slice(12, 15) });
     }
     var rmap = new Map(), solidFn = null;
+    function hasFig(o) { if (o.userData && o.userData.fig) return true; var f = false, n = 0; o.traverse(function (q) { if (n++ < 400 && q.userData && q.userData.fig) f = true; }); return f; }
     function isSolid(m) { var L = solidFn ? solidFn() : null; if (!L) return false; for (var i = 0; i < L.length; i++) { var a = L[i]; if (!a) continue; var n = m; while (n) { if (n === a) return true; n = n.parent; } } return false; }
     function rootQ(m) { var n = m; while (n && !rmap.has(n)) n = n.parent; return n ? rmap.get(n) : null; }
     function build() { rmap = new Map(); roots = []; scene.updateMatrixWorld(); scene.children.forEach(function (o) { add(o, 0); }); roots.forEach(function (q) { rmap.set(q.o, q); }); tBuild = performance.now(); }
@@ -521,10 +522,10 @@ html:not(.touch) .touchonly{display:none!important}
       function probe(f) { qOf(f, Q); var tm = 1e9, Lq = 0;
         [P, H].forEach(function (from) { E.copy(Q).sub(from); var L3 = E.length(); Lq = Math.max(Lq, L3); ray.set(from, E.multiplyScalar(1 / L3)); ray.near = .2; ray.far = L3; var hs = ray.intersectObjects(blk, true);
           for (var k = 0; k < hs.length; k++) { var h = hs[k]; if (!okHit(h)) continue; if (Math.hypot(h.point.x - P.x, h.point.z - P.z) < .6 && h.point.y < P.y + 1) continue; var m = h.object, gs = m.geometry; if (!gs.boundingSphere) gs.computeBoundingSphere(); var mr = gs.boundingSphere.radius * Math.max(m.scale.x, m.scale.y, m.scale.z);
-            var rq = rootQ(m); if (mr < 4 && h.distance < 3.2 && h.point.y > P.y + .45 && rq && rq.box.max.y - rq.box.min.y > 2.6 && rq.r < 6.5 && !isSolid(m)) { fade.set(m, now + 500); continue; } tm = Math.min(tm, h.distance); break; } });
+            var rq = rootQ(m); if (mr < 4 && h.distance < 3.2 && h.point.y > P.y + .45 && rq && !rq.fig && rq.box.max.y - rq.box.min.y > 2.6 && rq.r < 6.5 && !isSolid(m)) { fade.set(m, now + 500); continue; } tm = Math.min(tm, h.distance); break; } });
         return { t: tm, L: Lq }; }
       if (blk.length) { var UP = [1, 1.6, 2.3, 3.1], best = null;
-        for (var u = 0; u < UP.length; u++) { var pr = probe(UP[u]); if (pr.t >= pr.L) { best = { f: UP[u], r: 1 }; break; } var rr = Math.max(1.7, pr.t - .35) / pr.L; if (!best || rr > best.r + .08) best = { f: UP[u], r: rr }; }
+        for (var u = 0; u < UP.length; u++) { if (u > 0 && D.y * UP[u] > Math.max(4.4, D.y)) break; /* nicht senkrecht von oben auf die Figur schauen */ var pr = probe(UP[u]); if (pr.t >= pr.L) { best = { f: UP[u], r: 1 }; break; } var rr = Math.max(1.7, pr.t - .35) / pr.L; if (!best || rr > best.r + .08) best = { f: UP[u], r: rr }; }
         tf = best.f; tdr = Math.min(1, best.r); }
       // Hysterese: erst nach 0,4 s freier Sicht wieder zurück
       if (tdr > st.dt + .03 || tf < st.ft - .05) { st.hold += dt; if (st.hold >= .4) { st.dt = tdr; st.ft = tf; st.hold = 0; } } else { st.dt = tdr; st.ft = tf; st.hold = 0; }
@@ -1546,7 +1547,7 @@ html:not(.touch) .touchonly{display:none!important}
     else part(new T.SphereGeometry(.215, 10, 6, 0, Math.PI * 2, 0, Math.PI * .42), L(0x2a211b), 0, 1.93, 0, body);
     function limb(x, y, w, hh, m, foot) { var piv = new T.Group(); piv.position.set(x, y, 0); g.add(piv); part(new T.SphereGeometry(w * .5, 12, 8), m, 0, 0, 0, piv); part(new T.CylinderGeometry(w * .5, w * .42, hh * .52, 12), m, 0, -hh * .26, 0, piv); var kn = new T.Group(); kn.position.y = -hh * .52; piv.add(kn); part(new T.SphereGeometry(w * .44, 12, 8), m, 0, 0, 0, kn); humanJoint(piv, kn, part(new T.CylinderGeometry(w * .44, w * .35, hh * .5, 12), m, 0, -hh * .24, 0, kn), foot); if (foot) part(new T.SphereGeometry(1, 12, 8), boot, 0, -hh * .48 + .055, -.07, kn).scale.set(w * .56, .075, w * .95); else part(new T.SphereGeometry(1, 12, 8), skinM, 0, -hh * .48 + .02, 0, kn).scale.set(w * .56, .095, w * .5); return piv; }
     var lg = [limb(-.15, .95, .22, .95, pants, true), limb(.15, .95, .22, .95, pants, true)], ar = [limb(-.4, 1.68, .17, .64, jacket, false), limb(.4, 1.68, .17, .64, jacket, false)];
-    g.scale.setScalar(scale || 1); g.userData = { lg: lg, ar: ar, ph: 0 }; return g;
+    g.scale.setScalar(scale || 1); g.userData = { lg: lg, ar: ar, ph: 0 }; g.userData.fig = true; return g;
   }
   function buildAvatar(id) {
     var a = AVS[id], g = figure(a.vest, a.skin, 1, null, a.helm, true), body = g.children[0], H = new T.Group(); body.add(H);
