@@ -2015,7 +2015,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   }
   function passComic() {
     hideScan(); S.passDone = true; panel = { closable: false };
-    COMIC.start("pass", [12, 28, 0, 0], function (k, m) { S.passPick = k; S.passMin = m; panel = null; if (k >= 2) { abortEnd(k); return; } S.st[0] = true; sPick(); talk("Grenzbeamtin", L2("Stempel. Weiter zur nächsten Station.", "Stamp. On to the next station."), 4000); checkBorder(); });
+    COMIC.start("pass", [12, 28, 0, 0], function (k, m) { S.passPick = k; S.passMin = m; panel = null; if (k >= 2) { startSad(k); return; } S.st[0] = true; sPick(); talk("Grenzbeamtin", L2("Stempel. Weiter zur nächsten Station.", "Stamp. On to the next station."), 4000); checkBorder(); });
   }
   function L2(de, e) { return (document.documentElement.lang || "").slice(0, 2) === "en" ? e : de; }
 
@@ -2152,7 +2152,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     if (S.stage === 4 && omar.visible && !omar.userData.mv) { var ox = pl.x - omar.position.x, oz = pl.z - omar.position.z; if (Math.hypot(ox, oz) < 60) omar.rotation.y += angDiff(omar.rotation.y, Math.atan2(-ox, -oz)) * k; } /* Omar und die beiden schauen zu uns */
   }
   function finTick(dt) {
-    var F = S.fin; if (!F) return; F.t += dt;
+    var F = S.fin; if (!F) return; F.t += dt; if (F.sad) { sadTick(F, dt); return; }
     var M = F.M, four = [player, mate, betul, pervin], ang = [0, 1.6, 3.2, 4.8];
     if (F.t > .8) {
       var d = [];
@@ -2168,6 +2168,44 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       CONF.forEach(function (m) { if (!m.visible) return; m.position.y -= m.userData.v * dt; m.position.x += Math.sin(F.t * 2 + m.userData.sp) * .6 * dt; m.rotation.x += dt * 3; m.rotation.z += dt * 2; if (m.position.y < .1) { m.position.y = .1; m.userData.v = 0; } });
       if (tt > 1.2 && F.said < 2) { F.said = 2; talk("Omar", "„Totally with you!“ Das Team ist wieder zusammen.", 6000); }
       if (tt > 8.5 && !S.over) { four.forEach(function (f) { f.position.y = 0; }); player.userData.jy = 0; CONF.forEach(function (m) { m.visible = false; }); var ok = F.ok, fast = F.fast; S.fin = null; S.over = true; S.run = false; endCard(ok, fast); }
+    }
+  }
+  /* Abbruch an der Grenze: Drohnenflug ohne Jubel. Das Team geht still zum Pick-up und fährt zurück nach Kilis */
+  function startSad(k) {
+    S.inVeh = false; S.veh = ""; S.carry = ""; carryM.visible = false; $("gest").hidden = true; hideScan();
+    var pk = realPick.position, four = [player, mate, betul, pervin];
+    four.forEach(function (f) { f.visible = true; f.position.y = 0; var u = f.userData; if (u.ar) { u.ar[0].rotation.set(0, 0, 0); u.ar[1].rotation.set(0, 0, 0); } });
+    player.userData.jy = 0;
+    /* Pervin und Betül kommen aus Richtung Pick-up entgegen, falls sie weit weg stehen */
+    [betul, pervin].forEach(function (f, i) { if (Math.hypot(f.position.x - pk.x, f.position.z - pk.z) > 12) f.position.set(pk.x + 3 + i * 1.4, 0, pk.z - 5); });
+    /* Schnitt nach dem Comic: Andy und Markus stehen schon ein Stück vor dem Pick-up, der Weg dauert nur ein paar Sekunden */
+    var ddx = player.position.x - pk.x, ddz = player.position.z - pk.z, dd = Math.hypot(ddx, ddz) || 1;
+    if (dd > 13) { var ux = ddx / dd, uz = ddz / dd; player.position.set(pk.x + ux * 12, 0, pk.z + uz * 12); mate.position.set(pk.x + ux * 12.6 - uz * 1.3, 0, pk.z + uz * 12.6 + ux * 1.3); }
+    if (Math.hypot(mate.position.x - player.position.x, mate.position.z - player.position.z) > 4) mate.position.set(player.position.x + 1.2, 0, player.position.z + .6);
+    pl.x = player.position.x; pl.z = player.position.z;
+    var py = realPick.rotation.y, pf = dirOf(py), pr = { x: Math.cos(py), z: -Math.sin(py) };
+    var spots = [[-2.2, 1.0], [-2.2, -0.6], [2.2, 1.0], [2.2, -0.6]].map(function (o) { return { x: pk.x + pr.x * o[0] + pf.x * o[1], z: pk.z + pr.z * o[0] + pf.z * o[1] }; });
+    var cx = (player.position.x + pk.x) / 2, cz = (player.position.z + pk.z) / 2;
+    S.fin = { sad: k, t: 0, M: { x: cx, z: cz }, cx: cx, cz: cz, spots: spots, boarded: 0, drive: 0, v: 0, said: 0 };
+    CONF.forEach(function (m) { m.visible = false; });
+  }
+  function sadTick(F, dt) {
+    var four = [player, mate, betul, pervin], pk = realPick.position;
+    if (!F.boarded) {
+      var d = four.map(function (f, i) { if (!f.visible) return 0; var dd = moveFig(f, F.spots[i].x, F.spots[i].z, 2.7, dt); f.children[0].rotation.x = .16; return dd; }); /* langsam, Kopf und Schultern hängen */
+      pl.x = player.position.x; pl.z = player.position.z;
+      if (!F.said && F.t > 2.5) { F.said = 1; talk("Pervin", L2("„Kommt. Wir fahren zurück.“", "“Come on. We’re going back.”"), 4500); }
+      F.M.x += ((player.position.x + pk.x) / 2 - F.M.x) * Math.min(1, dt); F.M.z += ((player.position.z + pk.z) / 2 - F.M.z) * Math.min(1, dt);
+      if (d.every(function (v) { return v < .5; }) || F.t > 12) { F.boarded = F.t; four.forEach(function (f) { f.children[0].rotation.x = 0; f.visible = false; }); S.inVeh = true; }
+    } else {
+      var tt = F.t - F.boarded;
+      if (tt > 1.2) { /* wenden und zurück Richtung Kilis */
+        var want = Math.PI; realPick.rotation.y += angDiff(realPick.rotation.y, want) * Math.min(1, dt * .9);
+        F.v = Math.min(9, F.v + dt * 2.2); var fw = dirOf(realPick.rotation.y); pk.x += fw.x * F.v * dt; pk.z += fw.z * F.v * dt;
+        PK.x = pk.x; PK.z = pk.z; PK.yaw = realPick.rotation.y; if (realPickW) realPickW.forEach(function (w) { w.rotation.x -= F.v * dt / .4; });
+        F.M.x += (pk.x - F.M.x) * Math.min(1, dt * 1.5); F.M.z += (pk.z - F.M.z) * Math.min(1, dt * 1.5);
+      }
+      if (tt > 9 && !S.over) { var kk = F.sad; S.fin = null; abortEnd(kk); }
     }
   }
   /* Passkontrolle: nur einer darf rein. Niemand geht allein, also Abbruch (ohne Jubel zurück nach Kilis) */
@@ -2420,7 +2458,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     return "";
   }
   function objective() {
-    var st = S.stage; if (S.fin) return ["Zurück an der Grenze", "Wiedersehen mit Betül und Pervin"];
+    var st = S.stage; if (S.fin && S.fin.sad) return [L2("Einsatz abgebrochen", "Mission called off"), L2("Zurück nach Kilis", "Back to Kilis")]; if (S.fin) return ["Zurück an der Grenze", "Wiedersehen mit Betül und Pervin"];
     if (st === 0) return S.ph === 1 ? ["Mehl verladen", "Paletten auf dem Lkw: " + S.ld + " von " + S.palTot + " · alle packen mit"] : ["Mehlhändler in Kilis", "Mehl einkaufen"];
     if (st === 2) return ["Zur Grenze", S.inVeh ? (near(PK, BPARK, 12) ? "Anhalten, dann E drücken: aussteigen" : "Pfeil folgen: Pick-up zum Parkplatz vor der Grenzschranke fahren") : "Zum Pick-up gehen und mit E einsteigen"];
     if (st === 3) { if (S.waitExit) return ["Grenze bei Kilis", "Aussteigen und zum Häuschen gehen"]; if (S.bWait) return ["Grenze bei Kilis", "Zur Beifahrertür des Lkw gehen und einsteigen"]; if (S.inVeh || S.auto) return ["Grenze bei Kilis", "Der Lkw rollt weiter"]; var t = borderTasks(); return ["Grenze bei Kilis", t.length ? "Noch offen: " + t.join(", ") : "Durchgang"]; }
@@ -2730,7 +2768,10 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     }
     // Kamera
     shake = Math.max(0, shake - dt * 1.4);
-    if (S && S.run && S.fin) {
+    if (S && S.run && S.fin && S.fin.sad) {
+      var sa = S.fin.t * .08 + 2.2, sh = 11 + S.fin.t * .55, sr = 15 + S.fin.t * .3;
+      camera.position.set(S.fin.M.x + Math.cos(sa) * sr, sh, S.fin.M.z + Math.sin(sa) * sr); camera.lookAt(S.fin.M.x, .8, S.fin.M.z);
+    } else if (S && S.run && S.fin) {
       var fa = S.fin.t * .22 + .5, fh = Math.max(9, 24 - S.fin.t * 2.4);
       camera.position.set(S.fin.cx + Math.cos(fa) * 13, fh, S.fin.cz + Math.sin(fa) * 13); camera.lookAt(S.fin.M.x, 1.0, S.fin.M.z);
     } else if (S && S.run && S.cut) {
