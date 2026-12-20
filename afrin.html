@@ -1800,11 +1800,37 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     ["Tag 2 · Morgen", "Wieder Warten, dann die Zusage", "Zwei Tage in Kilis. Dann kommt die Nachricht: Heute geht es. Der Pick-up steht bereit."]
   ];
   function runCards(i) {
-    if (i >= CARDS.length) { endCards(); return; }
+    if (i >= CARDS.length) { prepList(); return; }
     var c = CARDS[i]; applyTime(0); S.ph = 3; S.dayLbl = ["Tag 1", "Tag 1", "Tag 1 · Nacht", "Tag 2"][i]; cutSet(i === 2 ? "room" : "yard");
     if (i === 1) { scene.background = new T.Color(0xd9916a); scene.fog.color.set(0xd9a47a); sun.intensity = .9; }
     if (i === 2) { scene.background = new T.Color(0x14203a); scene.fog.color.set(0x1a2846); sun.intensity = .12; hemi.intensity = .28; }
     openPanel(c[0], c[1], c[2], false); btn(i < CARDS.length - 1 ? "Weiter" : "Zum Pick-up", function () { closePanel(); runCards(i + 1); }, "g");
+  }
+  /* ---------- Vor der Abfahrt: nur drei von fünf Vorbereitungen schaffen. Jede fehlende hat später Folgen ---------- */
+  var PREP = [
+    ["pass", "Pässe prüfen", "Check passports", "Restgültigkeit: mindestens sechs Monate?", "Remaining validity: at least six months?"],
+    ["omar", "Omars Nummer speichern", "Save Omar’s number", "Damit ihr ihn drüben anrufen könnt.", "So you can call him over there."],
+    ["copy", "Genehmigung kopieren", "Copy the permit", "Eine Kopie für jeden Kontrollpunkt.", "A copy for every checkpoint."],
+    ["water", "Wasser einpacken", "Pack water", "Es wird heiß in Afrin.", "It will be hot in Afrin."],
+    ["aid", "Erste-Hilfe-Set einpacken", "Pack the first aid kit", "Für alle Fälle.", "Just in case."]
+  ];
+  function prepList() {
+    S.prep = {}; var sel = [], auto = window.__prepPick;
+    if (auto) { auto.forEach(function (k) { S.prep[PREP[k][0]] = true; }); prepDone(); return; }
+    openPanel(L2("Tag 2 · Morgen", "Day 2 · Morning"), L2("Vor der Abfahrt", "Before you leave"), L2("Heute geht es. Der Pick-up wartet, die Grenze öffnet bald. Für drei Dinge reicht die Zeit noch. Was erledigt ihr?", "Today is the day. The pickup is waiting and the border opens soon. There is time for three things. What do you do?"), false);
+    var bs = [], go = null, wb = $("wBtns"); wb.style.gridTemplateColumns = "repeat(auto-fit,minmax(230px,1fr))";
+    function upd() { bs.forEach(function (b, k) { var on = sel.indexOf(k) >= 0; b.innerHTML = (on ? "☑ " : "☐ ") + "<b>" + L2(PREP[k][1], PREP[k][2]) + "</b><br><small style=\"font-weight:400;opacity:.8\">" + L2(PREP[k][3], PREP[k][4]) + "</small>"; b.className = "btn sm " + (on ? "g" : ""); b.disabled = !on && sel.length >= 3; }); go.disabled = sel.length < 3; go.textContent = L2("Los zum Pick-up", "Off to the pickup") + " (" + sel.length + "/3)"; }
+    PREP.forEach(function (q, k) { var b = btn("", function () { var i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else if (sel.length < 3) sel.push(k); upd(); }); b.style.textAlign = "left"; bs.push(b); });
+    go = btn("", function () { if (sel.length < 3) return; sel.forEach(function (k) { S.prep[PREP[k][0]] = true; }); wb.style.gridTemplateColumns = ""; closePanel(); prepDone(); }, "g"); go.style.marginTop = "8px"; upd();
+  }
+  function aidMoment() {
+    if (!S.prep || S.aidT || S.fed < 4) return; S.aidT = 1;
+    if (S.prep.aid) { S.aided = true; talk("Team", L2("Ein Junge ist in der Schlange gestolpert, das Knie blutet. Mit dem Erste-Hilfe-Set ist die Wunde in zwei Minuten sauber verbunden.", "A boy tripped in the queue, his knee is bleeding. With the first aid kit the wound is cleaned and dressed in two minutes."), 7000); }
+    else talk("Team", L2("Ein Junge ist in der Schlange gestolpert, das Knie blutet. Ohne Erste-Hilfe-Set bleibt euch nur ein sauberes Tuch aus dem Lkw.", "A boy tripped in the queue, his knee is bleeding. Without a first aid kit all you have is a clean cloth from the truck."), 7000);
+  }
+  function prepDone() {
+    endCards();
+    if (S.prep.pass) setTimeout(function () { talk("Team", L2("Beim Prüfen fällt es auf: Ein Pass läuft im August ab, keine sechs Monate mehr. Pervin besorgt noch schnell ein Schreiben der Partnerorganisation.", "Checking reveals it: one passport expires in August, less than six months. Pervin quickly gets a letter from the partner organisation."), 7500); }, 8200);
   }
   var CUTC = { x: -4, z: 8 };
   function cutSet(kind) {
@@ -1894,7 +1920,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     /* Pass und Foto zeigen den gewählten Avatar */
     if (pic && i === 0) svg = svg.replace('<circle cx="61" cy="52" r="11" fill="#b98a60"/><path d="M45 84c2-14 30-14 32 0z" fill="#2b4a6a"/>', '<defs><clipPath id="bsc0"><rect x="40" y="32" width="42" height="52" rx="3"/></clipPath></defs><image href="' + pic + '" x="34" y="30" width="54" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#bsc0)"/>');
     if (pic && i === 2) svg = svg.replace('<circle cx="120" cy="62" r="24" fill="#b98a60"/><path d="M98 54c2-20 42-20 44 0c-6-8-38-8-44 0z" fill="#2a1e16"/><path d="M80 144c4-34 76-34 80 0z" fill="#3a4f6a"/>', '<defs><clipPath id="bsc2"><rect x="62" y="8" width="116" height="136" rx="6"/></clipPath></defs><image href="' + pic + '" x="48" y="8" width="144" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#bsc2)"/>');
-    var fail = i === 0 && !S.passDone; /* Pass hat keine sechs Monate mehr: rotes X statt grünem Haken */
+    var fail = i === 0 && !S.passDone && !(S.prep && S.prep.pass); /* Pass hat keine sechs Monate mehr: rotes X statt grünem Haken */
     if (fail) { svg = svg.replace(/<g class="bs-stamp">[\s\S]*?<\/g>/, '<g class="bs-stamp"><circle cx="166" cy="96" r="22" fill="none" stroke="#c62828" stroke-width="4"/><path d="M156 86l20 20M176 86l-20 20" fill="none" stroke="#c62828" stroke-width="5" stroke-linecap="round"/></g>'); hTone(440, .42, "square", .32, null, 3.05); hTone(330, .85, "square", .32, 300, 3.5); }
     el.innerHTML = '<div class="bs-card' + (fail ? ' bs-fail' : '') + '"><b>' + STN[i].n + '</b>' + svg + '<span>' + SCAN_TXT[i] + '</span><i><em></em></i></div>';
     el.hidden = false; SCAN_ON = true;
@@ -1925,7 +1951,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     [["sun", "Hinter der Sonnenblende"], ["glove", "Im Handschuhfach"], ["seat", "Unter dem Sitz"], ["bag", "Im Rucksack"]].forEach(function (o) { btn(o[1], function () { closePanel(); S.tag = o[0]; boardTruck(); }, ""); });
   }
   function boardTruck() {
-    TROB.off = true; wsReset(); setStage(5); tractor.visible = herd.visible = true; ZONES.forEach(function (zz, j) { var p = pathAt((zz.s + zz.e) / 2), g = j === 0 ? tractor : herd; g.position.set(p.x - p.nx * 3.2, 0, p.z - p.nz * 3.2); g.rotation.y = yawOf(p.tx, p.tz); }); S.clockOn = true; S.gm = T0 + (S.passMin || 0); S.cv = { s: 24, v: 0, dir: 1, boost: 0, mood: 0, pz: null }; player.visible = false; mate.visible = false; S.inVeh = true; S.veh = "truck";
+    TROB.off = true; wsReset(); setStage(5); tractor.visible = herd.visible = true; ZONES.forEach(function (zz, j) { var p = pathAt((zz.s + zz.e) / 2), g = j === 0 ? tractor : herd; g.position.set(p.x - p.nx * 3.2, 0, p.z - p.nz * 3.2); g.rotation.y = yawOf(p.tx, p.tz); }); S.clockOn = true; S.gm = T0 + (S.passMin || 0) + (S.prep && !S.prep.omar ? 15 : 0); if (S.prep && !S.prep.omar) setTimeout(function () { talk("Team", L2("Ohne Omars Nummer habt ihr ihn am Treffpunkt erst suchen müssen. Viertel Stunde weg.", "Without Omar’s number you had to search for him at the meeting point. A quarter of an hour gone."), 6000); }, 2500); S.cv = { s: 24, v: 0, dir: 1, boost: 0, mood: 0, pz: null }; player.visible = false; mate.visible = false; S.inVeh = true; S.veh = "truck";
     truckG.add(truckSeat); truckG.add(omarSeat); truckSeat.position.set(-.55, 1.15, -3.15); omarSeat.position.set(.15, 1.15, -3.15); truckSeat.rotation.set(0, 0, 0); omarSeat.rotation.set(0, 0, 0); truckSeat.visible = omarSeat.visible = true;
     driver.visible = false; omar.visible = false; man1.visible = man2.visible = false; $("gest").hidden = false; sDeliver();
     SUVOB.off = true; var P0 = cvPose(24, 1), Y = P0.yaw; S.cv.x = P0.x; S.cv.z = P0.z; S.cv.yaw = Y; truckG.position.set(P0.x, 0, P0.z); truckG.rotation.y = Y; look.yaw = Y; S.lookOff = 0; S.prevY = Y;
@@ -2019,7 +2045,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function cpComic(a) {
     var C = S.cv, c = CPM[a.i]; C.v = 0; S.comicDone = true; panel = { closable: false };
     var travel = (C.s / 13.3) * K * 1.12 + 4, R = Math.max(0, DEAD - S.gm - travel), cl = function (v, lo, hi) { return Math.round(clamp(v, lo, hi)); };
-    var del = [cl(R * .3, 4, 40), cl(R * .6, 8, 75), cl(R * .82, 10, 95)];
+    var del = [cl(R * .3 + (S.prep && !S.prep.omar ? 15 : 0), 4, 55), cl(R * .6, 8, 75), cl(R * .82, 10, 95)];
     COMIC.start("cp", del, function (k, m) { S.gm += m; S.comicPick = k; S.comicMin = m; c.ok = true; c.wave = 2.5; S.trackerGone = true; panel = null; talk("Omar", L2("I am totally with you! Los, Gas geben. Die Grenze wartet nicht.", "I am totally with you! Go, step on it. The border won't wait."), 6000); });
   }
   function passComic() {
@@ -2031,6 +2057,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function showPapers() {
     var a = activeCP(); if (!a) { talk("Hinweis", "Hier ist gerade kein Kontrollpunkt.", 2500); return; } var c = CPM[a.i]; if (c.ok) return;
     if (S.stage === 10 && a.i === 3 && !S.comicDone) { if (!S.comicWarn) talk("Posten", L2("Er hebt die Hand: Anhalten. Hier wird heute kontrolliert.", "He raises his hand: stop. Today they are checking."), 3500); S.comicWarn = true; return; }
+    if (S.stage === 5 && S.prep && !S.prep.copy) { c.ok = true; c.wave = 2.5; S.gm += 5; beep(500, .12); talk("Posten", L2("Ohne Kopie wandert das Original durch drei Hände, bis es zurückkommt. Fünf Minuten.", "Without a copy the original goes through three pairs of hands before it comes back. Five minutes."), 4500); return; }
     c.ok = true; c.wave = 2.5; beep(700, .12); talk("Posten", "Er schaut kurz auf die Papiere, hebt die Hand und winkt euch durch.", 4000);
     if (Math.random() < .6) setTimeout(function () { if (S && S.run && !panel) talk("Omar", "I am totally with you!", 3500); }, 2500);
   }
@@ -2315,7 +2342,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     } else if (st === 9) {
       if (S.carry === "crate") {
         var best = null, bd = 3.4; PPL.forEach(function (p) { if (p.st === "queue") { var d = Math.hypot(p.f.position.x - pl.x, p.f.position.z - pl.z); if (d < bd) { bd = d; best = p; } } });
-        if (best) { best.st = "leave"; best.slot = -1; S.fed++; S.bags--; giveFly(best.f); if (S.bags <= 0) S.carry = ""; refillQueue(); did = .9; }
+        if (best) { best.st = "leave"; best.slot = -1; S.fed++; S.bags--; giveFly(best.f); if (S.bags <= 0) S.carry = ""; refillQueue(); did = .9; aidMoment(); }
       }
     }
     if (did) S.acd = did;
@@ -2400,7 +2427,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     if (S.carry === "" && S.crc > 0 && (nearSide() || near(pl, camPK, 4))) { S.carry = "crate"; S.crc--; S.bags = 3; playerTook(); takeFly("crate", camPK); return true; }
     if (S.carry === "crate") {
       var best = null, bd = 3.6; PPL.forEach(function (p) { if (p.st === "queue") { var d = Math.hypot(p.f.position.x - pl.x, p.f.position.z - pl.z); if (d < bd) { bd = d; best = p; } } });
-      if (best) { best.st = "leave"; best.slot = -1; S.fed++; S.bags--; giveFly(best.f); if (S.bags <= 0) { S.carry = ""; } refillQueue(); return true; }
+      if (best) { best.st = "leave"; best.slot = -1; S.fed++; S.bags--; giveFly(best.f); if (S.bags <= 0) { S.carry = ""; } refillQueue(); aidMoment(); return true; }
     }
     if (S.carry === "" && near(pl, camPK, 6) && S.crc <= 0 && S.fed >= 3) { askLeave(); return true; }
     if (S.carry === "" && near(pl, PK, 5) && S.fed >= 3) { askLeave(); return true; }
@@ -2509,7 +2536,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       ? "Im echten Einsatz waren wir um 16:50 Uhr an der Grenze, nach etwa fünf Stunden in Syrien. Wir sind stolz darauf, als eine der ganz wenigen deutschen Hilfsorganisationen einen Einsatz in Syrien geschafft zu haben. In Afrin haben wir Mehl gekauft und an eine Bäckerei geliefert, danach wurde Brot an die Menschen verteilt. Ohne Funk, ohne gemeinsame Sprache und mit einer festen Frist: Wir waren nie allein, denn Omar war „totally with us“."
       : "Es ist 17:00 Uhr. Die Grenze ist für euch zu. Im echten Einsatz hätte das bedeutet, eine Nacht in Syrien zu bleiben, getrennt von Pervin und Betül und ohne Verbindung. Das galt es um jeden Preis zu verhindern, und genau deshalb haben wir die Rückfahrt so genau geplant. Versuch es noch einmal.";
     var m = Math.floor(S.time / 60), s = Math.floor(S.time % 60);
-    $("endRes").innerHTML = "<div><b>" + AV.name + "</b><span>" + AV.role + "</span></div><div><b>" + (S.clockOn ? hhmm(S.gm) : "–") + "</b><span>Uhrzeit bei Ankunft</span></div><div><b>" + S.fed + "</b><span>Familien versorgt</span></div><div><b>" + S.tons + " t</b><span>Mehl</span></div><div><b>" + m + ":" + (s < 10 ? "0" : "") + s + "</b><span>Spielzeit</span></div>" + (S.passPick != null ? "<div><b>+" + S.passMin + " Min</b><span>" + L2(["Grenze: ruhig geblieben", "Grenze: Druck gemacht", "", ""], ["Border: stayed calm", "Border: pushed hard", "", ""])[S.passPick] + "</span></div>" : "") + (S.comicPick != null ? "<div><b>+" + S.comicMin + " Min</b><span>" + L2(["Kontrollpunkt: ehrlich", "Kontrollpunkt: abgestritten", "Kontrollpunkt: Bestechung abgelehnt"], ["Checkpoint: honest", "Checkpoint: denied", "Checkpoint: bribe refused"])[S.comicPick] + "</span></div>" : "");
+    $("endRes").innerHTML = "<div><b>" + AV.name + "</b><span>" + AV.role + "</span></div><div><b>" + (S.clockOn ? hhmm(S.gm) : "–") + "</b><span>Uhrzeit bei Ankunft</span></div><div><b>" + S.fed + "</b><span>Familien versorgt</span></div><div><b>" + S.tons + " t</b><span>Mehl</span></div><div><b>" + m + ":" + (s < 10 ? "0" : "") + s + "</b><span>Spielzeit</span></div>" + (S.passPick != null ? "<div><b>+" + S.passMin + " Min</b><span>" + L2(["Grenze: ruhig geblieben", "Grenze: Druck gemacht", "", "", "Grenze: Schreiben dabei"], ["Border: stayed calm", "Border: pushed hard", "", "", "Border: letter at hand"])[S.passPick] + "</span></div>" : "") + (S.comicPick != null ? "<div><b>+" + S.comicMin + " Min</b><span>" + L2(["Kontrollpunkt: ehrlich", "Kontrollpunkt: abgestritten", "Kontrollpunkt: Bestechung abgelehnt"], ["Checkpoint: honest", "Checkpoint: denied", "Checkpoint: bribe refused"])[S.comicPick] + "</span></div>" : "");
+    if (S.prep) { var mis = PREP.filter(function (q) { return !S.prep[q[0]]; }).map(function (q) { return L2(q[1], q[2]); }); $("endRes").innerHTML += "<div><b>3/5</b><span>" + L2("Vorbereitung · gefehlt: ", "Preparation · missed: ") + mis.join(", ") + "</span></div>"; }
     $("impact").innerHTML = '<b>Was im echten Einsatz gebraucht wird</b><p>Mehl, Transport, Genehmigungen und Menschen vor Ort kosten im echten Einsatz Geld. Wenn du möchtest, hilfst du uns freiwillig mit einer Spende. Du musst nicht.</p>';
     $("end").hidden = false;
   }
@@ -2724,7 +2752,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
         if (S.clockOn) { S.gm += dt * K; applyTime((S.gm - T0) / (DEAD - T0)); if (S.gm >= DEAD && S.stage < 11) { lateEnd(); } }
         stnArms.forEach(function (a, i) { var tz = S.st[i] ? 1.35 : 0; a.rotation.z += (tz - a.rotation.z) * clamp(dt * 2, 0, 1); }); entArm.rotation.z += ((S.bBoarded ? 1.35 : 0) - entArm.rotation.z) * clamp(dt * 2, 0, 1);
         if (S.gateOpen > 0 && gateArm) { gateArm.rotation.z += (1.35 - gateArm.rotation.z) * clamp(dt * 2, 0, 1); borderArm.rotation.z += (1.35 - borderArm.rotation.z) * clamp(dt * 2, 0, 1); }
-        if (S.freeze > 0) { S.freeze -= dt; if (S.freeze <= 0 && S.stI === 0 && !S.passDone) { S.freeze = 0; passComic(); } else if (S.freeze <= 0) { S.freeze = 0; S.st[S.stI] = true; sPick(); talk(STN[S.stI].n, "Erledigt.", 2500); checkBorder(); } }
+        if (S.freeze > 0) { S.freeze -= dt; if (S.freeze <= 0 && S.stI === 0 && !S.passDone && !(S.prep && S.prep.pass)) { S.freeze = 0; passComic(); } else if (S.freeze <= 0 && S.stI === 0 && !S.passDone) { S.freeze = 0; S.passDone = true; S.passPick = 4; S.passMin = 5; S.st[0] = true; sPick(); talk("Grenzbeamtin", L2("Sie stutzt beim Ablaufdatum. Du legst das Schreiben vor, das Pervin besorgt hat. Ein Anruf, dann der Stempel. Gut vorbereitet.", "She frowns at the expiry date. You hand over the letter Pervin got. One call, then the stamp. Well prepared."), 6500); checkBorder(); } else if (S.freeze <= 0) { S.freeze = 0; S.st[S.stI] = true; sPick(); talk(STN[S.stI].n, "Erledigt.", 2500); checkBorder(); } }
         var turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); if (turn) { look.yaw += turn * 2.4 * dt; lastDrag = now; }
         var ix = clamp((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, -1, 1), iy = clamp((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y, -1, 1);
         if (S.cv && (S.stage === 5 || S.stage === 10)) { cvUpdate(dt); }
@@ -2740,7 +2768,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
           pl.x = PK.x; pl.z = PK.z; pl.vx = pl.vz = 0;
         } else if (!S.inVeh && S.freeze <= 0 && !S.auto && !S.fin) {
           /* Gehen wie in allen Missionen: 5,6 / 9,5, sanft anfahren, Drehung 16 rad/s, Kamera folgt beim Vorwärtsgehen */
-          var sp2 = (runHold || keys.ShiftLeft || keys.ShiftRight) ? 9.5 : 5.6, fx = -Math.sin(look.yaw), fz = -Math.cos(look.yaw), rx = Math.cos(look.yaw), rz = -Math.sin(look.yaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, ml = Math.hypot(mx, mz);
+          var dry = S.prep && !S.prep.water && S.stage >= 5, sp2 = (runHold || keys.ShiftLeft || keys.ShiftRight) && !dry ? 9.5 : (dry ? 4.8 : 5.6), fx = -Math.sin(look.yaw), fz = -Math.cos(look.yaw), rx = Math.cos(look.yaw), rz = -Math.sin(look.yaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, ml = Math.hypot(mx, mz);
           if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
           var kv = clamp(dt * 14, 0, 1); pl.vx = lerp(pl.vx || 0, mx, kv); pl.vz = lerp(pl.vz || 0, mz, kv); var vl = Math.hypot(pl.vx, pl.vz), pud = player.userData;
           if (vl > .01) { var qq = pushOut(pl.x + pl.vx * sp2 * dt, pl.z + pl.vz * sp2 * dt, .6); pl.x = qq.x; pl.z = qq.z; }
