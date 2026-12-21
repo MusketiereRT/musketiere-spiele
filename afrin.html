@@ -2849,6 +2849,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
           if (vl > .01) { var qq = pushOut(pl.x + pl.vx * sp2 * dt, pl.z + pl.vz * sp2 * dt, .6); pl.x = qq.x; pl.z = qq.z; }
           if (ml > .15) { if (!isFinite(pl.yaw)) pl.yaw = player.rotation.y; var dd = angDiff(pl.yaw, Math.atan2(-mx, -mz)); pl.yaw += Math.abs(dd) > .05 ? clamp(dd, -16 * dt, 16 * dt) : dd; player.rotation.y = pl.yaw; }
           if (iy > .2 && now - lastDrag > 1500) look.yaw += angDiff(look.yaw, pl.yaw) * clamp(dt * 1.4, 0, 1);
+          /* Am Lkw (Mehl abladen, Kisten laden, Brot verteilen): Kamera entlang der Lkw-Seite, nie über der Ladefläche oder dem Bäckereidach */
+          if ((S.stage >= 6 && S.stage <= 9) && truckG.visible && nearSide() && now - lastDrag > 1500) { var ty = truckG.rotation.y, wy = ty; /* entlang der Ladefläche schauen: die Kamera steht hinter dem Lkw-Heck, nicht über dem Dach */ look.yaw += angDiff(look.yaw, wy) * clamp(dt * 2.2, 0, 1); look.pitch += (.32 - look.pitch) * clamp(dt * 2, 0, 1); }
           var pmv = vl * sp2 / 5.6; pud.ph2 = (pud.ph2 || 0) + dt * 10 * pmv; var swp = Math.sin(pud.ph2) * .85 * Math.min(1, pmv);
           pud.lg[0].rotation.x = swp; pud.lg[1].rotation.x = -swp; player.children[0].position.y = Math.abs(Math.sin(pud.ph2)) * .05 * Math.min(1, pmv);
           if (!pud.cr0) { pud.ar[0].rotation.x = -swp * .9; pud.ar[1].rotation.x = swp * .9; pud.ar[0].rotation.z = pud.ar[1].rotation.z = 0; }

@@ -1060,7 +1060,9 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   var TENTS = [], tentCols = [0xece9e1, 0x8d8d78, 0x2f62b8, 0xece9e1, 0xd7d3c8, 0x8d8d78];
   function tent(x, z, c) {
     var m = new T.Mesh(new T.CylinderGeometry(2.2, 2.2, 6, 12), mat(c)); m.rotation.x = Math.PI / 2; m.position.set(x, 0, z); m.scale.set(1, 1, .85); m.castShadow = true; m.receiveShadow = true; scene.add(m);
-    var d = box(1.4, 1.6, .1, 0x2b2b30, x + 2.1, .8, z, scene, false); d.rotation.y = Math.PI / 2;
+    /* Eingang an der Stirnseite: dunklere Stoffbahn mit aufgerollter Klappe statt einer schwarzen Platte an der Seite */
+    var dc = ((c >> 16 & 255) * .45 << 16) | ((c >> 8 & 255) * .45 << 8) | (c & 255) * .45, lc = ((c >> 16 & 255) * .8 << 16) | ((c >> 8 & 255) * .8 << 8) | (c & 255) * .8;
+    box(1.1, 1.3, .04, dc, x, .65, z + 3.01, scene, false); box(1.25, .14, .12, lc, x, 1.36, z + 3.04, scene, false);
     TENTS.push({ x: x, z: z });
   }
   ROWS.forEach(function (z, ri) { COLS.forEach(function (x, ci) { if (ri === 4 && ci === 3) { tent(x, z, 0xe8602f); return; } tent(x, z, tentCols[(ri * 2 + ci * 3) % 6]); }); });
@@ -1390,13 +1392,13 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function gLift(x, z) { if (onPad(x, z)) return .17; var d = roadDist(x, z); return d < 3.6 ? .1 : d < 5.3 ? .06 : 0; }
   /* Figur steht auf der Fläche, die man sieht (Straße, Parkfeld, Platz, Plane), statt darin zu versinken oder darüber zu schweben */
   var GRND = null, grndT = -99, grndRay = new T.Raycaster(), grndO = new T.Vector3(), grndD = new T.Vector3(0, -1, 0);
-  function grndList() { GRND = []; scene.traverse(function (o) { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; var m = o.material; if (!m.polygonOffset || m.depthWrite === false || m.blending === T.AdditiveBlending) return; var bb = new T.Box3().setFromObject(o); if (bb.isEmpty() || bb.max.y - bb.min.y > .04 || bb.max.y > .45 || bb.min.y < -.05) return; var p = o.parent; while (p) { if (p === vanG || p.name === "gimx") return; p = p.parent; } GRND.push(o); }); }
+  function grndList() { GRND = []; scene.traverse(function (o) { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; var m = o.material; if (m.depthWrite === false || m.blending === T.AdditiveBlending || (!m.polygonOffset && m.transparent)) return; var bb = new T.Box3().setFromObject(o); if (bb.isEmpty() || bb.max.y - bb.min.y > .04 || bb.max.y > .45 || bb.min.y < -.05 || (!m.polygonOffset && bb.max.y < .015)) return; /* auch dünne Flächen ohne polygonOffset (Parkplatz an der Basis) */ var p = o.parent; while (p) { if (p === vanG || p.name === "gimx") return; p = p.parent; } GRND.push(o); }); }
   function plLift(x, z) { var now = performance.now(); if (!GRND || now - grndT > 5000) { grndT = now; grndList(); } var best = null, bp = -1e9; for (var k = 0; k < 5; k++) { /* Mitte und vier Punkte um die Füße: wer am Rand des Parkfelds steht, steht darauf */ grndO.set(x + [0, .2, -.2, 0, 0][k], 2, z + [0, 0, 0, .2, -.2][k]); grndRay.set(grndO, grndD); grndRay.far = 2.2; var hs = grndRay.intersectObjects(GRND, false); for (var i = 0; i < hs.length; i++) { var o = hs[i].object; if (!o.visible) continue; var pr = -(o.material.polygonOffsetFactor || 0) * 10 + hs[i].point.y; if (pr > bp) { bp = pr; best = hs[i]; } } } return best ? Math.max(0, best.point.y) : 0; }
   function vanLift() { for (var i = 0; i < PSPOTS.length; i++) if (Math.abs(VAN.x - PSPOTS[i].x) < 3.3 && Math.abs(VAN.z - PSPOTS[i].z) < 5.6) return .17; var d = roadDist(VAN.x, VAN.z); return d < 3.6 ? .1 : d < 5.3 ? .06 : 0; }
   function parkField(cx, cz) {
     var c = document.createElement("canvas"); c.width = 128; c.height = 220; var x = c.getContext("2d");
     x.fillStyle = "#5d5a53"; x.fillRect(0, 0, 128, 220); x.strokeStyle = "#f4f1e6"; x.lineWidth = 6; x.strokeRect(5, 5, 118, 210);
-    var m = new T.Mesh(new T.PlaneGeometry(6.4, 11), new T.MeshLambertMaterial({ map: new T.CanvasTexture(c), polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 })); m.rotation.x = -Math.PI / 2; m.position.set(cx, .15, cz); m.receiveShadow = true; scene.add(m); return m;
+    var m = new T.Mesh(new T.PlaneGeometry(6.4, 11), new T.MeshLambertMaterial({ map: new T.CanvasTexture(c), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set(cx, .15, cz); /* kleiner Versatz: ein großer zieht die Fläche optisch über die Füße */ m.receiveShadow = true; scene.add(m); return m;
   }
 
   var AWN = []; /* Vordächer der Läden: Kamera bleibt darunter, wenn man davor steht */
