@@ -931,7 +931,11 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     if (helmHex != null) { part(new T.BoxGeometry(.5, .64, .3), L(0x3b4a63), 0, 1.42, .3, body); part(new T.BoxGeometry(.52, .08, .32), L(0x2a3446), 0, 1.76, .3, body); }
     part(new T.SphereGeometry(.2, 10, 8), skinM, 0, 1.9, 0, body); if (helmHex == null) addFace(body, 1.9, skin, 0x2a1e16);
     if (helmHex != null) { part(new T.SphereGeometry(.26, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), L(helmHex), 0, 1.9, 0, body); part(new T.BoxGeometry(.54, .05, .22), L(helmHex), 0, 1.92, -.26, body); part(new T.SphereGeometry(.268, 10, 6, Math.PI / 2 - .17, .34, 0, Math.PI / 2), L(0x2f62b8), 0, 1.9, 0, body); part(new T.SphereGeometry(.268, 10, 6, Math.PI * 1.5 - .17, .34, 0, Math.PI / 2), L(0x2f62b8), 0, 1.9, 0, body); part(new T.BoxGeometry(.5, .03, .03), L(0x2a2a2a), 0, 1.76, -.19, body); }
-    else if (scarf) part(new T.SphereGeometry(.24, 12, 8, Math.PI * 1.5 + .75, Math.PI * 2 - 1.5, 0, Math.PI * .62), L(scarf), 0, 1.93, 0, body);
+    else if (scarf) { var hj = L(scarf); /* Hijab: Kopf, Hals und Schultern bedeckt, Gesicht frei */
+      part(new T.SphereGeometry(.238, 16, 10, 0, Math.PI * 2, 0, 1.2), hj, 0, 1.9, 0, body);
+      part(new T.SphereGeometry(.238, 16, 10, Math.PI * 1.5 + .62, Math.PI * 2 - 1.24, 1.2, 1.3), hj, 0, 1.9, 0, body);
+      part(new T.CylinderGeometry(.17, .21, .16, 16, 1, true, Math.PI + .9, Math.PI * 2 - 1.8), hj, 0, 1.73, 0, body);
+      part(new T.CylinderGeometry(.2, .37, .2, 18), hj, 0, 1.64, 0, body).scale.z = .78; }
     else part(new T.SphereGeometry(.215, 10, 6, 0, Math.PI * 2, 0, Math.PI * .42), L(0x2a211b), 0, 1.93, 0, body);
     function limb(x, y, w, hh, m, foot) { var piv = new T.Group(); piv.position.set(x, y, 0); g.add(piv); part(new T.SphereGeometry(w * .5, 12, 8), m, 0, 0, 0, piv); part(new T.CylinderGeometry(w * .5, w * .42, hh * .52, 12), m, 0, -hh * .26, 0, piv); var kn = new T.Group(); kn.position.y = -hh * .52; piv.add(kn); part(new T.SphereGeometry(w * .44, 12, 8), m, 0, 0, 0, kn); humanJoint(piv, kn, part(new T.CylinderGeometry(w * .44, w * .35, hh * .5, 12), m, 0, -hh * .24, 0, kn), foot); if (foot) part(new T.SphereGeometry(1, 12, 8), boot, 0, -hh * .48 + .055, -.07, kn).scale.set(w * .56, .075, w * .95); else part(new T.SphereGeometry(1, 12, 8), skinM, 0, -hh * .48 + .02, 0, kn).scale.set(w * .56, .095, w * .5); return piv; }
     var lg = [limb(-.15, .95, .22, .95, pants, true), limb(.15, .95, .22, .95, pants, true)], ar = [limb(-.4, 1.68, .17, .64, jacket, false), limb(.4, 1.68, .17, .64, jacket, false)];
@@ -1627,17 +1631,20 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   var PPL = [];
   /* Frauen in langem Gewand mit Gesichtsschleier, wie sie in Afrin bei der Verteilung anstanden */
   function veil(f, col) {
-    var body = f.children[0], M = new T.MeshLambertMaterial({ color: col, flatShading: true }), sk = new T.MeshLambertMaterial({ color: 0xc08a66 }), dk = new T.MeshLambertMaterial({ color: 0x241a14 });
+    var body = f.children[0], M = new T.MeshLambertMaterial({ color: col, flatShading: true }), D = new T.MeshLambertMaterial({ color: ((col >> 16 & 255) * .55 << 16) | ((col >> 8 & 255) * .55 << 8) | (col & 255) * .55 });
     function pt(geo, m, x, y, z, par) { var o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; (par || body).add(o); return o; }
-    pt(new T.CylinderGeometry(.3, .46, 1.62, 16), M, 0, .82, 0, f).scale.z = .8;
-    pt(new T.CylinderGeometry(.31, .3, .78, 16), M, 0, 1.42, 0).scale.z = .72;
-    pt(new T.SphereGeometry(.252, 14, 10), M, 0, 1.92, 0); pt(new T.CylinderGeometry(.2, .3, .3, 14), M, 0, 1.72, 0);
-    pt(new T.BoxGeometry(.15, .035, .02), sk, 0, 1.94, -.246); [-.035, .035].forEach(function (x) { pt(new T.BoxGeometry(.022, .018, .01), dk, x, 1.94, -.258); });
-    f.userData.ar.forEach(function (a) { a.traverse(function (o) { if (o.isMesh) o.material = M; }); });
+    body.children.slice().forEach(function (c) { if (c.position.y > 1.75) body.remove(c); else if (c.isMesh) c.material = M; }); /* Gesicht und Haare liegen unter der Burka, Weste und Schultern auch */
+    pt(new T.SphereGeometry(.25, 16, 12), M, 0, 1.92, 0);
+    pt(new T.CylinderGeometry(.26, .5, 1.78, 18), M, 0, .9, 0, f).scale.z = .82;
+    pt(new T.CylinderGeometry(.24, .5, .5, 18), M, 0, 1.62, 0).scale.z = .8;
+    pt(new T.BoxGeometry(.17, .085, .03), D, 0, 1.93, -.235);
+    for (var k = 0; k < 5; k++) pt(new T.BoxGeometry(.016, .07, .02), M, -.064 + k * .032, 1.93, -.252);
+    f.userData.ar.forEach(function (a) { var jm = null; a.traverse(function (o) { if (o.isMesh && !jm) jm = o.material; }); a.traverse(function (o) { if (o.isMesh && o.material === jm) o.material = M; }); });
+    f.userData.lg.forEach(function (l) { l.visible = false; });
   }
   (function () {
     var r = rng(61), vs = [0xb23a48, 0x3a6a8a, 0x7b6a9a, 0xe0c24a, 0x4f7a5a, 0x8a8a96, 0xa86a3a], sk = [0xc08a62, 0xb9855c, 0xc79a76, 0xbf8e66];
-    for (var i = 0; i < 18; i++) { var kid = i % 3 === 0, f = npc(150 + r() * 40, -1548 - r() * 24, vs[i % 7], sk[i % 4], kid ? .72 : 1, i % 4 === 1 ? 0x7a3a5a : null, null, r() * 6); f.visible = false; var hp = pushOut(f.position.x, f.position.z, .9); f.position.set(hp.x, 0, hp.z); if (i === 5 || i === 13 || i === 17) veil(f, i === 17 ? 0x1f2a44 : 0x141414); PPL.push({ f: f, st: "tent", slot: -1, hx: hp.x, hz: hp.z, kid: kid }); } /* Zuhause neben, nicht im Zelt */
+    for (var i = 0; i < 18; i++) { var kid = i % 3 === 0, f = npc(150 + r() * 40, -1548 - r() * 24, vs[i % 7], sk[i % 4], kid ? .72 : 1, (i === 7 || i === 14) ? 0x8a3a62 : null, null, r() * 6); f.visible = false; var hp = pushOut(f.position.x, f.position.z, .9); f.position.set(hp.x, 0, hp.z); var BQ = { 1: 0x4f86c6, 2: 0x161616, 4: 0x5a3d2b, 5: 0x4f86c6, 8: 0x161616, 10: 0x5a3d2b, 11: 0x4f86c6, 16: 0x161616 }; if (BQ[i] != null) veil(f, BQ[i]); PPL.push({ f: f, st: "tent", slot: -1, hx: hp.x, hz: hp.z, kid: kid }); } /* Zuhause neben, nicht im Zelt */
   })();
   var QS = [[CAMPP.x - 6, CAMPP.z - 4], [CAMPP.x - 3.5, CAMPP.z - 6], [CAMPP.x - 8, CAMPP.z - 7], [CAMPP.x - 5.5, CAMPP.z - 9], [CAMPP.x - 10, CAMPP.z - 5], [CAMPP.x - 2, CAMPP.z - 9.5]];
   var CAMPPICK = null;
