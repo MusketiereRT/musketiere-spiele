@@ -2117,7 +2117,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   })();
   /* ---------- Filmszenen: Letterbox, Kamerafahrt, HUD aus ---------- */
   var FILM = (function () {
-    var on = false, bar = false, t0 = 0, dur = 0, el = null, tl = null, tm = null, tm2 = null, shot = null, hooked = false;
+    var on = false, bar = false, t0 = 0, dur = 0, el = null, tl = null, tm = null, tm2 = null, shot = null, hooked = false, cut = false;
     function en() { return (document.documentElement.lang || "").slice(0, 2) === "en"; }
     function host() { return document.getElementById("stage") || document.body; }
     function build() {
@@ -2137,10 +2137,10 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       if (title) { tl.innerHTML = title + (sub ? "<small>" + sub + "</small>" : ""); el.classList.add("tt"); } else el.classList.remove("tt");
     }
     function L2(a) { return a ? (en() ? a[1] : a[0]) : ""; }
-    /* o: {dur, title:[de,en], sub:[de,en], shot:function(e,u){return [px,py,pz,lx,ly,lz] oder null}, done} */
+    /* o: {dur, title:[de,en], sub:[de,en], shot:function(e,u){return [px,py,pz,lx,ly,lz] oder null}, done, cut: harter Schnitt zurück statt Überblendung} */
     function play(o) {
       if (window.__comicAuto != null) { if (o.done) o.done(); return; } /* Testläufe ohne Filmszene */
-      if (!el) build(); clearTimeout(tm); clearTimeout(tm2); t0 = performance.now(); dur = o.dur || 5600; shot = o.shot || null; on = true; bars(true);
+      if (!el) build(); clearTimeout(tm); clearTimeout(tm2); t0 = performance.now(); dur = o.dur || 5600; shot = o.shot || null; cut = !!o.cut; on = true; bars(true);
       if (o.title) tm2 = setTimeout(function () { if (on) bars(true, L2(o.title), L2(o.sub)); }, 700);
       tm = setTimeout(function () { el.classList.remove("tt"); setTimeout(function () { on = false; shot = null; bars(false); if (o.done) o.done(); }, 900); }, dur - 900);
     }
@@ -2151,7 +2151,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       if (hooked) return; hooked = true; var orig = rd.render.bind(rd); vD = new THREE.Vector3(); sp = new THREE.Vector3(); sq = new THREE.Quaternion();
       rd.render = function (sc, c) {
         if (!on || !shot || c !== cam) return orig(sc, c);
-        var u = Math.min(1, Math.max(0, (performance.now() - t0) / dur)), e = u * u * (3 - 2 * u), b = Math.min(1, Math.max(0, (u - .72) / .28)); b = b * b * (3 - 2 * b);
+        var u = Math.min(1, Math.max(0, (performance.now() - t0) / dur)), e = u * u * (3 - 2 * u), b = cut ? 0 : Math.min(1, Math.max(0, (u - .72) / .28)); b = b * b * (3 - 2 * b);
         var r = null; try { r = shot(e, u); } catch (er) { r = null; } if (!r) return orig(sc, c);
         sp.copy(c.position); sq.copy(c.quaternion); c.getWorldDirection(vD);
         var lx = sp.x + vD.x * 8, ly = sp.y + vD.y * 8, lz = sp.z + vD.z * 8;
