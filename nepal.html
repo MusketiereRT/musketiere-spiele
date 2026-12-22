@@ -1448,6 +1448,318 @@ html:not(.touch) .touchonly{display:none!important}
     scene.add(tg); addB(TENT.x, TENT.z, 3.6, 4.2, -Math.PI / 2);
   })();
 
+  /* Spiegelndes Wasser (three.js r128, examples/js/objects/Water.js) */
+( function () {
+
+	/**
+ * Work based on :
+ * http://slayvin.net : Flat mirror for three.js
+ * http://www.adelphi.edu/~stemkoski : An implementation of water shader based on the flat mirror
+ * http://29a.ch/ && http://29a.ch/slides/2012/webglwater/ : Water shader explanations in WebGL
+ */
+
+	class Water extends THREE.Mesh {
+
+		constructor( geometry, options = {} ) {
+
+			super( geometry );
+			const scope = this;
+			const textureWidth = options.textureWidth !== undefined ? options.textureWidth : 512;
+			const textureHeight = options.textureHeight !== undefined ? options.textureHeight : 512;
+			const clipBias = options.clipBias !== undefined ? options.clipBias : 0.0;
+			const alpha = options.alpha !== undefined ? options.alpha : 1.0;
+			const time = options.time !== undefined ? options.time : 0.0;
+			const normalSampler = options.waterNormals !== undefined ? options.waterNormals : null;
+			const sunDirection = options.sunDirection !== undefined ? options.sunDirection : new THREE.Vector3( 0.70707, 0.70707, 0.0 );
+			const sunColor = new THREE.Color( options.sunColor !== undefined ? options.sunColor : 0xffffff );
+			const waterColor = new THREE.Color( options.waterColor !== undefined ? options.waterColor : 0x7F7F7F );
+			const eye = options.eye !== undefined ? options.eye : new THREE.Vector3( 0, 0, 0 );
+			const distortionScale = options.distortionScale !== undefined ? options.distortionScale : 20.0;
+			const side = options.side !== undefined ? options.side : THREE.FrontSide;
+			const fog = options.fog !== undefined ? options.fog : false; //
+
+			const mirrorPlane = new THREE.Plane();
+			const normal = new THREE.Vector3();
+			const mirrorWorldPosition = new THREE.Vector3();
+			const cameraWorldPosition = new THREE.Vector3();
+			const rotationMatrix = new THREE.Matrix4();
+			const lookAtPosition = new THREE.Vector3( 0, 0, - 1 );
+			const clipPlane = new THREE.Vector4();
+			const view = new THREE.Vector3();
+			const target = new THREE.Vector3();
+			const q = new THREE.Vector4();
+			const textureMatrix = new THREE.Matrix4();
+			const mirrorCamera = new THREE.PerspectiveCamera();
+			const parameters = {
+				minFilter: THREE.LinearFilter,
+				magFilter: THREE.LinearFilter,
+				format: THREE.RGBFormat
+			};
+			const renderTarget = new THREE.WebGLRenderTarget( textureWidth, textureHeight, parameters );
+
+			if ( ! THREE.MathUtils.isPowerOfTwo( textureWidth ) || ! THREE.MathUtils.isPowerOfTwo( textureHeight ) ) {
+
+				renderTarget.texture.generateMipmaps = false;
+
+			}
+
+			const mirrorShader = {
+				uniforms: THREE.UniformsUtils.merge( [ THREE.UniformsLib[ 'fog' ], THREE.UniformsLib[ 'lights' ], {
+					'normalSampler': {
+						value: null
+					},
+					'mirrorSampler': {
+						value: null
+					},
+					'alpha': {
+						value: 1.0
+					},
+					'time': {
+						value: 0.0
+					},
+					'size': {
+						value: 1.0
+					},
+					'distortionScale': {
+						value: 20.0
+					},
+					'textureMatrix': {
+						value: new THREE.Matrix4()
+					},
+					'sunColor': {
+						value: new THREE.Color( 0x7F7F7F )
+					},
+					'sunDirection': {
+						value: new THREE.Vector3( 0.70707, 0.70707, 0 )
+					},
+					'eye': {
+						value: new THREE.Vector3()
+					},
+					'waterColor': {
+						value: new THREE.Color( 0x555555 )
+					}
+				} ] ),
+				vertexShader:
+      /* glsl */
+      `
+				uniform mat4 textureMatrix;
+				uniform float time;
+
+				varying vec4 mirrorCoord;
+				varying vec4 worldPosition;
+
+				#include <common>
+				#include <fog_pars_vertex>
+				#include <shadowmap_pars_vertex>
+				#include <logdepthbuf_pars_vertex>
+
+				void main() {
+					mirrorCoord = modelMatrix * vec4( position, 1.0 );
+					worldPosition = mirrorCoord.xyzw;
+					mirrorCoord = textureMatrix * mirrorCoord;
+					vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );
+					gl_Position = projectionMatrix * mvPosition;
+
+				#include <beginnormal_vertex>
+				#include <defaultnormal_vertex>
+				#include <logdepthbuf_vertex>
+				#include <fog_vertex>
+				#include <shadowmap_vertex>
+			}`,
+				fragmentShader:
+      /* glsl */
+      `
+				uniform sampler2D mirrorSampler;
+				uniform float alpha;
+				uniform float time;
+				uniform float size;
+				uniform float distortionScale;
+				uniform sampler2D normalSampler;
+				uniform vec3 sunColor;
+				uniform vec3 sunDirection;
+				uniform vec3 eye;
+				uniform vec3 waterColor;
+
+				varying vec4 mirrorCoord;
+				varying vec4 worldPosition;
+
+				vec4 getNoise( vec2 uv ) {
+					vec2 uv0 = ( uv / 103.0 ) + vec2(time / 17.0, time / 29.0);
+					vec2 uv1 = uv / 107.0-vec2( time / -19.0, time / 31.0 );
+					vec2 uv2 = uv / vec2( 8907.0, 9803.0 ) + vec2( time / 101.0, time / 97.0 );
+					vec2 uv3 = uv / vec2( 1091.0, 1027.0 ) - vec2( time / 109.0, time / -113.0 );
+					vec4 noise = texture2D( normalSampler, uv0 ) +
+						texture2D( normalSampler, uv1 ) +
+						texture2D( normalSampler, uv2 ) +
+						texture2D( normalSampler, uv3 );
+					return noise * 0.5 - 1.0;
+				}
+
+				void sunLight( const vec3 surfaceNormal, const vec3 eyeDirection, float shiny, float spec, float diffuse, inout vec3 diffuseColor, inout vec3 specularColor ) {
+					vec3 reflection = normalize( reflect( -sunDirection, surfaceNormal ) );
+					float direction = max( 0.0, dot( eyeDirection, reflection ) );
+					specularColor += pow( direction, shiny ) * sunColor * spec;
+					diffuseColor += max( dot( sunDirection, surfaceNormal ), 0.0 ) * sunColor * diffuse;
+				}
+
+				#include <common>
+				#include <packing>
+				#include <bsdfs>
+				#include <fog_pars_fragment>
+				#include <logdepthbuf_pars_fragment>
+				#include <lights_pars_begin>
+				#include <shadowmap_pars_fragment>
+				#include <shadowmask_pars_fragment>
+
+				void main() {
+
+					#include <logdepthbuf_fragment>
+					vec4 noise = getNoise( worldPosition.xz * size );
+					vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );
+
+					vec3 diffuseLight = vec3(0.0);
+					vec3 specularLight = vec3(0.0);
+
+					vec3 worldToEye = eye-worldPosition.xyz;
+					vec3 eyeDirection = normalize( worldToEye );
+					sunLight( surfaceNormal, eyeDirection, 100.0, 2.0, 0.5, diffuseLight, specularLight );
+
+					float distance = length(worldToEye);
+
+					vec2 distortion = surfaceNormal.xz * ( 0.001 + 1.0 / distance ) * distortionScale;
+					vec3 reflectionSample = vec3( texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion ) );
+
+					float theta = max( dot( eyeDirection, surfaceNormal ), 0.0 );
+					float rf0 = 0.14;
+					float reflectance = rf0 + ( 1.0 - rf0 ) * pow( ( 1.0 - theta ), 5.0 );
+					vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;
+					vec3 albedo = mix( ( sunColor * diffuseLight * 0.3 + scatter ) * getShadowMask(), ( vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight ), reflectance);
+					vec3 outgoingLight = albedo;
+					gl_FragColor = vec4( outgoingLight, alpha );
+
+					#include <tonemapping_fragment>
+					#include <fog_fragment>
+				}`
+			};
+			const material = new THREE.ShaderMaterial( {
+				fragmentShader: mirrorShader.fragmentShader,
+				vertexShader: mirrorShader.vertexShader,
+				uniforms: THREE.UniformsUtils.clone( mirrorShader.uniforms ),
+				lights: true,
+				side: side,
+				fog: fog
+			} );
+			material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
+			material.uniforms[ 'textureMatrix' ].value = textureMatrix;
+			material.uniforms[ 'alpha' ].value = alpha;
+			material.uniforms[ 'time' ].value = time;
+			material.uniforms[ 'normalSampler' ].value = normalSampler;
+			material.uniforms[ 'sunColor' ].value = sunColor;
+			material.uniforms[ 'waterColor' ].value = waterColor;
+			material.uniforms[ 'sunDirection' ].value = sunDirection;
+			material.uniforms[ 'distortionScale' ].value = distortionScale;
+			material.uniforms[ 'eye' ].value = eye;
+			scope.material = material;
+
+			scope.onBeforeRender = function ( renderer, scene, camera ) {
+
+				mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
+				cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
+				rotationMatrix.extractRotation( scope.matrixWorld );
+				normal.set( 0, 0, 1 );
+				normal.applyMatrix4( rotationMatrix );
+				view.subVectors( mirrorWorldPosition, cameraWorldPosition ); // Avoid rendering when mirror is facing away
+
+				if ( view.dot( normal ) > 0 ) return;
+				view.reflect( normal ).negate();
+				view.add( mirrorWorldPosition );
+				rotationMatrix.extractRotation( camera.matrixWorld );
+				lookAtPosition.set( 0, 0, - 1 );
+				lookAtPosition.applyMatrix4( rotationMatrix );
+				lookAtPosition.add( cameraWorldPosition );
+				target.subVectors( mirrorWorldPosition, lookAtPosition );
+				target.reflect( normal ).negate();
+				target.add( mirrorWorldPosition );
+				mirrorCamera.position.copy( view );
+				mirrorCamera.up.set( 0, 1, 0 );
+				mirrorCamera.up.applyMatrix4( rotationMatrix );
+				mirrorCamera.up.reflect( normal );
+				mirrorCamera.lookAt( target );
+				mirrorCamera.far = camera.far; // Used in WebGLBackground
+
+				mirrorCamera.updateMatrixWorld();
+				mirrorCamera.projectionMatrix.copy( camera.projectionMatrix ); // Update the texture matrix
+
+				textureMatrix.set( 0.5, 0.0, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.0, 0.5, 0.5, 0.0, 0.0, 0.0, 1.0 );
+				textureMatrix.multiply( mirrorCamera.projectionMatrix );
+				textureMatrix.multiply( mirrorCamera.matrixWorldInverse ); // Now update projection matrix with new clip plane, implementing code from: http://www.terathon.com/code/oblique.html
+				// Paper explaining this technique: http://www.terathon.com/lengyel/Lengyel-Oblique.pdf
+
+				mirrorPlane.setFromNormalAndCoplanarPoint( normal, mirrorWorldPosition );
+				mirrorPlane.applyMatrix4( mirrorCamera.matrixWorldInverse );
+				clipPlane.set( mirrorPlane.normal.x, mirrorPlane.normal.y, mirrorPlane.normal.z, mirrorPlane.constant );
+				const projectionMatrix = mirrorCamera.projectionMatrix;
+				q.x = ( Math.sign( clipPlane.x ) + projectionMatrix.elements[ 8 ] ) / projectionMatrix.elements[ 0 ];
+				q.y = ( Math.sign( clipPlane.y ) + projectionMatrix.elements[ 9 ] ) / projectionMatrix.elements[ 5 ];
+				q.z = - 1.0;
+				q.w = ( 1.0 + projectionMatrix.elements[ 10 ] ) / projectionMatrix.elements[ 14 ]; // Calculate the scaled plane vector
+
+				clipPlane.multiplyScalar( 2.0 / clipPlane.dot( q ) ); // Replacing the third row of the projection matrix
+
+				projectionMatrix.elements[ 2 ] = clipPlane.x;
+				projectionMatrix.elements[ 6 ] = clipPlane.y;
+				projectionMatrix.elements[ 10 ] = clipPlane.z + 1.0 - clipBias;
+				projectionMatrix.elements[ 14 ] = clipPlane.w;
+				eye.setFromMatrixPosition( camera.matrixWorld ); // Render
+
+				const currentRenderTarget = renderer.getRenderTarget();
+				const currentXrEnabled = renderer.xr.enabled;
+				const currentShadowAutoUpdate = renderer.shadowMap.autoUpdate;
+				scope.visible = false;
+				renderer.xr.enabled = false; // Avoid camera modification and recursion
+
+				renderer.shadowMap.autoUpdate = false; // Avoid re-computing shadows
+
+				renderer.setRenderTarget( renderTarget );
+				renderer.state.buffers.depth.setMask( true ); // make sure the depth buffer is writable so it can be properly cleared, see #18897
+
+				if ( renderer.autoClear === false ) renderer.clear();
+				renderer.render( scene, mirrorCamera );
+				scope.visible = true;
+				renderer.xr.enabled = currentXrEnabled;
+				renderer.shadowMap.autoUpdate = currentShadowAutoUpdate;
+				renderer.setRenderTarget( currentRenderTarget ); // Restore viewport
+
+				const viewport = camera.viewport;
+
+				if ( viewport !== undefined ) {
+
+					renderer.state.viewport( viewport );
+
+				}
+
+			};
+
+		}
+
+	}
+
+	Water.prototype.isWater = true;
+
+	THREE.Water = Water;
+
+} )();
+
+  var WATER = null, WATER0 = null;
+  function waterNormals(size) {
+    var d = new Uint8Array(size * size * 4);
+    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      var nx = 0, ny = 0;
+      for (var k = 1; k <= 4; k++) { var f = k * 2 * Math.PI / size * (k * 3 + 1); nx += Math.cos(x * f + Math.sin(y * f * .7) * 2) / k; ny += Math.cos(y * f * 1.1 + Math.sin(x * f * .6) * 2) / k; }
+      var i = (y * size + x) * 4; d[i] = 128 + nx * 40; d[i + 1] = 128 + ny * 40; d[i + 2] = 255; d[i + 3] = 255;
+    }
+    var t = new T.DataTexture(d, size, size, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t;
+  }
   /* Fluss ohne Furt, Behelfsbrücke, Schlammzone mit Baumstamm */
   var waterTex;
   (function () {
@@ -1458,7 +1770,17 @@ html:not(.touch) .touchonly{display:none!important}
     waterTex = new T.CanvasTexture(c); waterTex.wrapS = waterTex.wrapT = T.RepeatWrapping; waterTex.repeat.set(1, 40);
     var w = new T.Mesh(new T.PlaneGeometry(22, 860), new T.MeshLambertMaterial({ map: waterTex, transparent: true, opacity: .84 }));
     w.rotation.order = "YXZ"; w.rotation.x = -Math.PI / 2; w.rotation.y = Math.atan2(RU.x, RU.z);
-    w.position.set(RM.x, -.5, RM.z); scene.add(w);
+    w.position.set(RM.x, -.5, RM.z); scene.add(w); WATER0 = w;
+    /* Spiegelung: auf schwachen Geräten fällt das Spiel nach dem Start automatisch auf das alte Wasser zurück */
+    try {
+      if (!/[?&]wasser=aus/.test(location.search)) {
+        var wr = Math.min(512, Math.max(256, Math.round(Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) / 2 / 128) * 128));
+        WATER = new THREE.Water(new T.PlaneGeometry(22, 860), { textureWidth: wr, textureHeight: wr, waterNormals: waterNormals(256), sunDirection: SUN.clone(), sunColor: 0xffd9a8, waterColor: 0x5a5236, distortionScale: 2.2, fog: true, alpha: 1 });
+        WATER.material.uniforms.size.value = 2.4;
+        WATER.rotation.order = "YXZ"; WATER.rotation.x = -Math.PI / 2; WATER.rotation.y = w.rotation.y; WATER.position.set(RM.x, -.45, RM.z);
+        scene.add(WATER); w.visible = false;
+      }
+    } catch (e) { WATER = null; w.visible = true; }
     var rockM = new T.MeshLambertMaterial({ color: 0x7c7870, flatShading: true }), rr = rng(33);
     for (var q = 0; q < 26; q++) {
       var t = (rr() - .5) * 360, side = (rr() - .5) * 17, sz = .6 + rr() * 1.6; if (Math.abs(t - BRT) < 14) continue;
@@ -1959,6 +2281,7 @@ html:not(.touch) .touchonly{display:none!important}
   function animateHort(now, dt) {
     animateSmoke(now); animateFx(now);
     waterTex.offset.y = -now * .00025;
+    if (WATER && WATER.visible) { WATER.material.uniforms.time.value = now * .0007; WATER.material.uniforms.sunDirection.value.copy(SUN); waterPerf(now); }
     if (hortRoofT >= 0) { var k = clamp((now - hortRoofT) / 800, 0, 1) - 1, e = 1 + 2.70158 * k * k * k + 1.70158 * k * k; hortRoof.scale.set(17 * e, e, 10.6 * e); }
     confetti.forEach(function (c) {
       if (!c.live) return;
@@ -3392,18 +3715,26 @@ function updateRiver(A, dt) {
   var SKYD = new T.Color(0xffffff), SKYU = new T.Color(0xffb892), SKYN = new T.Color(0x3a4468);
   var CLD = new T.Color(0xf4efe9), CLU = new T.Color(0xff9466), CLN = new T.Color(0x1c2236);
   function mix3(out, a, b, c, d) { if (d < .5) out.copy(a).lerp(b, d * 2); else out.copy(b).lerp(c, (d - .5) * 2); return out; }
+  var WP = { t0: 0, n: 0 };
+  function waterPerf(now) {
+    if (WP.done || /[?&]wasser=an/.test(location.search) || !S || !S.run || window.__asking) { WP.t0 = 0; return; }
+    if (!WP.t0) { WP.t0 = now; WP.n = 0; return; }
+    WP.n++; var el = now - WP.t0;
+    if (el > 5000) { WP.done = true; if (WP.n / el * 1000 < 36) { WATER.visible = false; WATER0.visible = true; } }
+  }
   function applyDay() {
     var d = S ? clamp((S.time - 150) / 320, 0, 1) * .78 : 0; lampK = sstep(.04, .4, d / .78); if (Math.abs(d - lastD) < .002 && Math.abs(RAIN.k - (applyDay.rk || 0)) < .004) return; lastD = d; applyDay.rk = RAIN.k;
     mix3(tmpC, FOGD, FOGU, FOGN, d); if (RAIN.k > .005) tmpC.lerp(RAINC, RAIN.k * .55); scene.background.copy(tmpC); scene.fog.color.copy(tmpC); scene.fog.far = lerp(lerp(560, 170, d), 120, RAIN.k);
     sky.material.color.copy(mix3(tmpC, SKYD, SKYU, SKYN, d));
     cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d));
-    hemi.intensity = lerp(.85, .24, d); sun.intensity = lerp(1.35, 0, sstep(.3, .95, d));
-    sun.color.copy(mix3(tmpC, new T.Color(0xffcf9a), new T.Color(0xff8a4a), new T.Color(0x445577), d));
-    SUN.set(.7, lerp(.38, .05, Math.min(1, d * 1.4)), .6).normalize();
+    hemi.intensity = lerp(.64, .22, d); sun.intensity = lerp(1.8, 0, sstep(.3, .95, d));
+    sun.color.copy(mix3(tmpC, new T.Color(0xffc68c), new T.Color(0xff8a4a), new T.Color(0x445577), d));
+    SUN.set(.7, lerp(.31, .05, Math.min(1, d * 1.4)), .6).normalize();
     sky.material.uniforms.sunDir.value.copy(SUN); sky.material.uniforms.glowC.value.copy(mix3(tmpC, new T.Color(0xffe6b8), new T.Color(0xff9a5a), new T.Color(0x553a40), d)); sky.material.uniforms.glowK.value = lerp(.45, .1, sstep(.6, .95, d / .78));
     sunDisc.visible = sunHalo.visible = d < .8; sunDisc.material.color.copy(mix3(tmpC, new T.Color(0xfff0cf), new T.Color(0xff9a50), new T.Color(0xff7a40), d));
     if (RAIN.k > .005) { var rg = new T.Color(0x7d858e); sky.material.color.lerp(rg, RAIN.k * .65); cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d).lerp(new T.Color(0x6a7079), RAIN.k * .7)); sun.intensity *= 1 - .7 * RAIN.k; if (RAIN.k > .35) sunDisc.visible = sunHalo.visible = false; if (sky.material.uniforms && sky.material.uniforms.glowK) sky.material.uniforms.glowK.value *= 1 - .8 * RAIN.k; }
-    renderer.toneMappingExposure = lerp(1.25, 1.1, d);
+    renderer.toneMappingExposure = lerp(1.17, 1.08, d);
+    if (WATER) { var wu = WATER.material.uniforms; wu.sunColor.value.copy(sun.color).multiplyScalar(.35 + sun.intensity * .5); wu.waterColor.value.setHex(0x5a5236).lerp(new T.Color(0x1b2433), d); wu.sunDirection.value.copy(SUN); }
     headL.intensity = sstep(.12, .5, d) * 9; headN.intensity = sstep(.12, .5, d) * 3.2; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.12, .5, d) * .9; }); goalBeam.material.opacity = .28 + .4 * (d / .78);
   }
   function skyFollow(now) {
