@@ -864,8 +864,8 @@ svg.map{width:100%;height:auto;background:#0d2756;border:1px solid var(--line);b
     }
     function build() {
       css(); el = document.createElement("div"); el.id = "comic"; el.hidden = true; el.setAttribute("translate", "no");
-      el.innerHTML = '<div class="cpg"><img alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="ov"></div><div class="ctag"></div><button class="cnext" type="button"></button></div>';
-      document.body.appendChild(el); pg = el.querySelector(".cpg"); img = pg.querySelector("img"); svg = pg.querySelector("svg"); ov = pg.querySelector(".ov"); ctl = pg.querySelector(".cnext");
+      el.innerHTML = '<div class="cpg"><img alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="cov"></div><div class="ctag"></div><button class="cnext" type="button"></button></div>';
+      document.body.appendChild(el); pg = el.querySelector(".cpg"); img = pg.querySelector("img"); svg = pg.querySelector("svg"); ov = pg.querySelector(".cov"); ctl = pg.querySelector(".cnext");
       ctl.addEventListener("click", function (e) { e.stopPropagation(); next(); }); pg.addEventListener("click", function () { if (!ctl.hidden) next(); });
       window.addEventListener("keydown", function (e) { if (el.hidden) return; if (e.code === "Enter" || e.code === "Space" || e.code === "KeyE") { e.preventDefault(); e.stopPropagation(); if (!ctl.hidden) next(); } if (choiceCb && /^Digit[1-4]$/.test(e.code)) { e.preventDefault(); choose(+e.code.slice(5) - 1); } }, true);
     }
