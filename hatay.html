@@ -2052,8 +2052,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     var e = eo !== undefined ? eo : 44 - 64 * f, u = e >= 30 ? 0 : (e >= 0 ? (30 - e) / 30 * .5 : .5 + Math.min(1, -e / 10) * .5); LIGHT.e = e; LIGHT.u = u;
     var hor = nc(PAL.hor, u); scene.background.setHex(hor); scene.fog.color.setHex(hor); scene.fog.near = nv([120, 90, 45], u); scene.fog.far = nv([620, 480, 290], u);
     if (Math.abs(u - LIGHT.last) > .004) { LIGHT.last = u; recolorSky(nc(PAL.top, u), nc(PAL.mid, u), hor); }
-    hemi.color.setHex(nc(PAL.mid, u)); hemi.groundColor.setHex(nc(PAL.gnd, u)); hemi.intensity = nv([.85, .62, .34], u);
-    sun.color.setHex(nc(PAL.sunc, u)); sun.intensity = nv([1.35, .95, 0], u); moonL.intensity = nv([0, 0, .5], u);
+    hemi.color.setHex(nc(PAL.mid, u)); hemi.groundColor.setHex(nc(PAL.gnd, u)); hemi.intensity = nv([.7, .54, .32], u);
+    sun.color.setHex(nc(PAL.sunc, u)); sun.intensity = nv([1.65, 1.1, 0], u); moonL.intensity = nv([0, 0, .5], u);
     if (cloudM) { cloudM.color.setHex(nc(PAL.cld, u)); cloudM.opacity = nv([.9, .85, .55], u); }
     var hd = clamp((u - .35) / .3, 0, 1); HDK = hd; headLs.forEach(function (L) { L.intensity = hd * 1.5; }); beamMat.opacity = hd * .03; lampMat.color.setHex(hd > .1 ? 0xffefb8 : 0x6a6558); tailMat.color.setHex(hd > .1 ? 0xff2a1a : 0x501010);
   }

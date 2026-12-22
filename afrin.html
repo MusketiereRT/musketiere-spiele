@@ -1763,7 +1763,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function bedAdd(n) { var bed = pickG.userData.bed, big = pickG === truckG; for (var i = bed.children.length; i < n; i++) { var c = crateMesh(i), col = i % 3, row = Math.floor(i / 3); if (big) { /* quer gestellt und etwas kleiner: drei Kisten passen zwischen die Bordwände */ c.rotation.y = Math.PI / 2; c.scale.setScalar(.9); c.position.set((col - 1) * .76, .2 + (Math.floor(i / 3) % 2) * .47, 2.2 - Math.floor(i / 6) * 1.1); bed.add(c); continue; } c.rotation.y = Math.PI / 2; c.position.set((i % 2 - .5) * .88, .25 + Math.floor(i / 4) * .52, (Math.floor(i / 2) % 2 - .5) * 1.12); bed.add(c); } }
   function applyTime(f) {
     // f 0..1 über den Tag (11:50 bis 17:00): Sonne wird tiefer und wärmer
-    var u = clamp(f, 0, 1); sun.color.setRGB(1, .94 - u * .22, .82 - u * .34); sun.intensity = 1.6 - u * .45; hemi.intensity = .95 - u * .15;
+    var u = clamp(f, 0, 1); sun.color.setRGB(1, .94 - u * .22, .82 - u * .34); sun.intensity = 1.7 - u * .48; hemi.intensity = .82 - u * .12;
     var bg = new T.Color(0x9cc3ea).lerp(new T.Color(0xe0b88a), u * .55); scene.background = bg; scene.fog.color.copy(new T.Color(0xcfdcec).lerp(new T.Color(0xe6c7a3), u * .55));
   }
 

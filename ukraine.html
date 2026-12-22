@@ -3899,11 +3899,11 @@ html:not(.touch) .touchonly{display:none!important}
     mix3(tmpC, FOGD, FOGU, FOGN, d); scene.background.copy(tmpC); scene.fog.color.copy(tmpC); scene.fog.far = lerp(300, 150, d);
     sky.material.color.copy(mix3(tmpC, SKYD, SKYU, SKYN, d));
     cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d));
-    hemi.intensity = lerp(.85, .24, d); sun.intensity = lerp(1.0, 0, sstep(.3, .95, d));
+    hemi.intensity = lerp(.7, .22, d); sun.intensity = lerp(1.25, 0, sstep(.3, .95, d));
     sun.color.copy(mix3(tmpC, new T.Color(0xe6ecf5), new T.Color(0xd9a58a), new T.Color(0x445577), d));
     SUN.set(.7, lerp(.38, .05, Math.min(1, d * 1.4)), .6).normalize();
     sunDisc.visible = sunHalo.visible = false;
-    renderer.toneMappingExposure = lerp(1.25, 1.1, d);
+    renderer.toneMappingExposure = lerp(1.18, 1.08, d);
     headL.intensity = sstep(.12, .5, d) * 4.2; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.12, .5, d) * .9; }); goalBeam.material.opacity = .45 + .3 * (d / .78);
   }
   function skyFollow(now) {

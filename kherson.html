@@ -2264,7 +2264,7 @@ html:not(.touch) .touchonly{display:none!important}
     }
     wnx.putImageData(nid, 0, 0); wx2.putImageData(cid, 0, 0);
     var wtex = new T.CanvasTexture(wc); wtex.wrapS = wtex.wrapT = T.RepeatWrapping; wtex.repeat.set(150, 104); var wnor = new T.CanvasTexture(wn); wnor.wrapS = wnor.wrapT = T.RepeatWrapping; wnor.repeat.copy(wtex.repeat);
-    var water = new T.Mesh(new T.PlaneGeometry(2600, 1800), new T.MeshPhongMaterial({ color: 0xffffff, map: wtex, normalMap: wnor, normalScale: new T.Vector2(.85, .85), specular: 0xb8ccd6, shininess: 70 })); water.rotation.x = -Math.PI / 2; water.position.set(RX, 0, 0); water.receiveShadow = true; add(water); K2.wnor = wnor;
+    var water = new T.Mesh(new T.PlaneGeometry(2600, 1800), new T.MeshPhongMaterial({ color: 0xffffff, map: wtex, normalMap: wnor, normalScale: new T.Vector2(.85, .85), specular: 0xb8ccd6, shininess: 70 })); water.rotation.x = -Math.PI / 2; water.position.set(RX, 0, 0); water.receiveShadow = true; add(water); K2.wnor = wnor; K2.water2 = WASX.make(new T.PlaneGeometry(2600, 1800), { fallback: water, sun: sun, color: 0x4a4733, size: 3.2, distortion: 2.0, rmax: .62 });
     K2.wtex = wtex;
     /* Überflutete Häuser: nur Dach und oberer Wandstreifen ragen heraus, darunter ein Schlammstreifen, wo das Wasser höher stand */
     var walls = [], bands = [], roofs = [], boards = [];
@@ -2681,7 +2681,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (k.launchT >= 3) { S.boat.x = MOOR.x; S.boat.z = MOOR.z; S.boat.yaw = Math.PI; seat(mates[0], 1); talk("Team", "Ich bin drin und halte das Boot. Steig ein!", 4000); }
     }
     // Wasser bewegt sich, Bojen schaukeln, Treibgut treibt
-    K2.wtex.offset.x -= dt * .03; K2.wtex.offset.y = Math.sin(performance.now() * .00021) * .06; if (K2.wnor) K2.wnor.offset.copy(K2.wtex.offset); var now = performance.now() * .001;
+    WASX.tick(performance.now(), S && S.run); K2.wtex.offset.x -= dt * .03; K2.wtex.offset.y = Math.sin(performance.now() * .00021) * .06; if (K2.wnor) K2.wnor.offset.copy(K2.wtex.offset); var now = performance.now() * .001;
     K2.buoys.forEach(function (u) { u.g.visible = true; u.g.position.y = Math.sin(now * 1.6 + u.ph) * .08; u.g.rotation.z = Math.sin(now * 1.3 + u.ph) * .08; });
     K2.debris.forEach(function (u) { var c = curAt(u.x, u.z); u.x += c.x * dtW * 1.1; u.z += c.z * dtW; u.yaw += u.spin * dtW; if (u.x > RX + 320) { u.x = RX - 320; } u.m.position.set(u.x, .08 + Math.sin(now * 1.2 + u.yaw) * .05, u.z); u.m.rotation.y = u.yaw; });
     // Wartende winken, Gerettete gehen zur Bank
@@ -4434,6 +4434,352 @@ html:not(.touch) .touchonly{display:none!important}
     3: ["Kapitel 3 von 3", "Stadt und Brunnen", "Zurück in Kherson: Es ist heiß, Hunderte Menschen stehen für Trinkwasser an. Der Test vom Fluss hat gezeigt, dass das Flusswasser kein Trinkwasser ist. Mit Petro plant ihr einen Brunnen auf dem Gelände des Partners, bohrt bis 72 Meter und schließt Filter und Tanks an.", "Achte auf die Hitze: Im Schatten kühlst du ab, Wasser gibt es am Pick-up und im Warehouse. Bei Drohnenalarm sofort in Deckung."],
     2: ["Kapitel 2 von 3", "Dnipro", "Am Ufer von Kherson lasst ihr das Schlauchboot zu Wasser. Seit der Zerstörung des Kachowka-Staudamms stehen Straßen und Gärten unter Wasser. Nehmt an drei Bojen Wasserproben, holt sechs Menschen von einem Dach, aus einer Weide und von einer Insel und bringt Trinkwasser zu zwei Alten, die ihr Haus nicht verlassen wollen.", "Das Boot fährt mit Gas und Lenken wie der Pick-up, treibt aber mit der Strömung. Treibgut und Autos unter Wasser beschädigen den Rumpf. Die Front liegt hinter der Flussmitte: Dorthin fahrt ihr nicht."]
   };
+  /*WASX-BEGIN*/
+  /* ---------- Spiegelndes Wasser (three.js r128 Water) mit Rückfall für schwache Geräte ---------- */
+( function () {
+
+	/**
+ * Work based on :
+ * http://slayvin.net : Flat mirror for three.js
+ * http://www.adelphi.edu/~stemkoski : An implementation of water shader based on the flat mirror
+ * http://29a.ch/ && http://29a.ch/slides/2012/webglwater/ : Water shader explanations in WebGL
+ */
+
+	class Water extends THREE.Mesh {
+
+		constructor( geometry, options = {} ) {
+
+			super( geometry );
+			const scope = this;
+			const textureWidth = options.textureWidth !== undefined ? options.textureWidth : 512;
+			const textureHeight = options.textureHeight !== undefined ? options.textureHeight : 512;
+			const clipBias = options.clipBias !== undefined ? options.clipBias : 0.0;
+			const alpha = options.alpha !== undefined ? options.alpha : 1.0;
+			const time = options.time !== undefined ? options.time : 0.0;
+			const normalSampler = options.waterNormals !== undefined ? options.waterNormals : null;
+			const sunDirection = options.sunDirection !== undefined ? options.sunDirection : new THREE.Vector3( 0.70707, 0.70707, 0.0 );
+			const sunColor = new THREE.Color( options.sunColor !== undefined ? options.sunColor : 0xffffff );
+			const waterColor = new THREE.Color( options.waterColor !== undefined ? options.waterColor : 0x7F7F7F );
+			const eye = options.eye !== undefined ? options.eye : new THREE.Vector3( 0, 0, 0 );
+			const distortionScale = options.distortionScale !== undefined ? options.distortionScale : 20.0;
+			const side = options.side !== undefined ? options.side : THREE.FrontSide;
+			const fog = options.fog !== undefined ? options.fog : false; //
+
+			const mirrorPlane = new THREE.Plane();
+			const normal = new THREE.Vector3();
+			const mirrorWorldPosition = new THREE.Vector3();
+			const cameraWorldPosition = new THREE.Vector3();
+			const rotationMatrix = new THREE.Matrix4();
+			const lookAtPosition = new THREE.Vector3( 0, 0, - 1 );
+			const clipPlane = new THREE.Vector4();
+			const view = new THREE.Vector3();
+			const target = new THREE.Vector3();
+			const q = new THREE.Vector4();
+			const textureMatrix = new THREE.Matrix4();
+			const mirrorCamera = new THREE.PerspectiveCamera();
+			const parameters = {
+				minFilter: THREE.LinearFilter,
+				magFilter: THREE.LinearFilter,
+				format: THREE.RGBFormat
+			};
+			const renderTarget = new THREE.WebGLRenderTarget( textureWidth, textureHeight, parameters );
+
+			if ( ! THREE.MathUtils.isPowerOfTwo( textureWidth ) || ! THREE.MathUtils.isPowerOfTwo( textureHeight ) ) {
+
+				renderTarget.texture.generateMipmaps = false;
+
+			}
+
+			const mirrorShader = {
+				uniforms: THREE.UniformsUtils.merge( [ THREE.UniformsLib[ 'fog' ], THREE.UniformsLib[ 'lights' ], {
+					'normalSampler': {
+						value: null
+					},
+					'mirrorSampler': {
+						value: null
+					},
+					'alpha': {
+						value: 1.0
+					},
+					'time': {
+						value: 0.0
+					},
+					'size': {
+						value: 1.0
+					},
+					'distortionScale': {
+						value: 20.0
+					},
+					'textureMatrix': {
+						value: new THREE.Matrix4()
+					},
+					'sunColor': {
+						value: new THREE.Color( 0x7F7F7F )
+					},
+					'sunDirection': {
+						value: new THREE.Vector3( 0.70707, 0.70707, 0 )
+					},
+					'eye': {
+						value: new THREE.Vector3()
+					},
+					'waterColor': {
+						value: new THREE.Color( 0x555555 )
+					}
+				} ] ),
+				vertexShader:
+      /* glsl */
+      `
+				uniform mat4 textureMatrix;
+				uniform float time;
+
+				varying vec4 mirrorCoord;
+				varying vec4 worldPosition;
+
+				#include <common>
+				#include <fog_pars_vertex>
+				#include <shadowmap_pars_vertex>
+				#include <logdepthbuf_pars_vertex>
+
+				void main() {
+					mirrorCoord = modelMatrix * vec4( position, 1.0 );
+					worldPosition = mirrorCoord.xyzw;
+					mirrorCoord = textureMatrix * mirrorCoord;
+					vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );
+					gl_Position = projectionMatrix * mvPosition;
+
+				#include <beginnormal_vertex>
+				#include <defaultnormal_vertex>
+				#include <logdepthbuf_vertex>
+				#include <fog_vertex>
+				#include <shadowmap_vertex>
+			}`,
+				fragmentShader:
+      /* glsl */
+      `
+				uniform sampler2D mirrorSampler;
+				uniform float alpha;
+				uniform float time;
+				uniform float size;
+				uniform float distortionScale;
+				uniform sampler2D normalSampler;
+				uniform vec3 sunColor;
+				uniform vec3 sunDirection;
+				uniform vec3 eye;
+				uniform vec3 waterColor;
+
+				varying vec4 mirrorCoord;
+				varying vec4 worldPosition;
+
+				vec4 getNoise( vec2 uv ) {
+					vec2 uv0 = ( uv / 103.0 ) + vec2(time / 17.0, time / 29.0);
+					vec2 uv1 = uv / 107.0-vec2( time / -19.0, time / 31.0 );
+					vec2 uv2 = uv / vec2( 8907.0, 9803.0 ) + vec2( time / 101.0, time / 97.0 );
+					vec2 uv3 = uv / vec2( 1091.0, 1027.0 ) - vec2( time / 109.0, time / -113.0 );
+					vec4 noise = texture2D( normalSampler, uv0 ) +
+						texture2D( normalSampler, uv1 ) +
+						texture2D( normalSampler, uv2 ) +
+						texture2D( normalSampler, uv3 );
+					return noise * 0.5 - 1.0;
+				}
+
+				void sunLight( const vec3 surfaceNormal, const vec3 eyeDirection, float shiny, float spec, float diffuse, inout vec3 diffuseColor, inout vec3 specularColor ) {
+					vec3 reflection = normalize( reflect( -sunDirection, surfaceNormal ) );
+					float direction = max( 0.0, dot( eyeDirection, reflection ) );
+					specularColor += pow( direction, shiny ) * sunColor * spec;
+					diffuseColor += max( dot( sunDirection, surfaceNormal ), 0.0 ) * sunColor * diffuse;
+				}
+
+				#include <common>
+				#include <packing>
+				#include <bsdfs>
+				#include <fog_pars_fragment>
+				#include <logdepthbuf_pars_fragment>
+				#include <lights_pars_begin>
+				#include <shadowmap_pars_fragment>
+				#include <shadowmask_pars_fragment>
+
+				void main() {
+
+					#include <logdepthbuf_fragment>
+					vec4 noise = getNoise( worldPosition.xz * size );
+					vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );
+
+					vec3 diffuseLight = vec3(0.0);
+					vec3 specularLight = vec3(0.0);
+
+					vec3 worldToEye = eye-worldPosition.xyz;
+					vec3 eyeDirection = normalize( worldToEye );
+					sunLight( surfaceNormal, eyeDirection, 100.0, 2.0, 0.5, diffuseLight, specularLight );
+
+					float distance = length(worldToEye);
+
+					vec2 distortion = surfaceNormal.xz * ( 0.001 + 1.0 / distance ) * distortionScale;
+					vec3 reflectionSample = vec3( texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion ) );
+
+					float theta = max( dot( eyeDirection, surfaceNormal ), 0.0 );
+					float rf0 = 0.14;
+					float reflectance = rf0 + ( 1.0 - rf0 ) * pow( ( 1.0 - theta ), 5.0 );
+					vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;
+					vec3 albedo = mix( ( sunColor * diffuseLight * 0.3 + scatter ) * getShadowMask(), ( vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight ), reflectance);
+					vec3 outgoingLight = albedo;
+					gl_FragColor = vec4( outgoingLight, alpha );
+
+					#include <tonemapping_fragment>
+					#include <fog_fragment>
+				}`
+			};
+			const material = new THREE.ShaderMaterial( {
+				fragmentShader: mirrorShader.fragmentShader,
+				vertexShader: mirrorShader.vertexShader,
+				uniforms: THREE.UniformsUtils.clone( mirrorShader.uniforms ),
+				lights: true,
+				side: side,
+				fog: fog
+			} );
+			material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
+			material.uniforms[ 'textureMatrix' ].value = textureMatrix;
+			material.uniforms[ 'alpha' ].value = alpha;
+			material.uniforms[ 'time' ].value = time;
+			material.uniforms[ 'normalSampler' ].value = normalSampler;
+			material.uniforms[ 'sunColor' ].value = sunColor;
+			material.uniforms[ 'waterColor' ].value = waterColor;
+			material.uniforms[ 'sunDirection' ].value = sunDirection;
+			material.uniforms[ 'distortionScale' ].value = distortionScale;
+			material.uniforms[ 'eye' ].value = eye;
+			scope.material = material;
+
+			scope.onBeforeRender = function ( renderer, scene, camera ) {
+
+				mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
+				cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
+				rotationMatrix.extractRotation( scope.matrixWorld );
+				normal.set( 0, 0, 1 );
+				normal.applyMatrix4( rotationMatrix );
+				view.subVectors( mirrorWorldPosition, cameraWorldPosition ); // Avoid rendering when mirror is facing away
+
+				if ( view.dot( normal ) > 0 ) return;
+				view.reflect( normal ).negate();
+				view.add( mirrorWorldPosition );
+				rotationMatrix.extractRotation( camera.matrixWorld );
+				lookAtPosition.set( 0, 0, - 1 );
+				lookAtPosition.applyMatrix4( rotationMatrix );
+				lookAtPosition.add( cameraWorldPosition );
+				target.subVectors( mirrorWorldPosition, lookAtPosition );
+				target.reflect( normal ).negate();
+				target.add( mirrorWorldPosition );
+				mirrorCamera.position.copy( view );
+				mirrorCamera.up.set( 0, 1, 0 );
+				mirrorCamera.up.applyMatrix4( rotationMatrix );
+				mirrorCamera.up.reflect( normal );
+				mirrorCamera.lookAt( target );
+				mirrorCamera.far = camera.far; // Used in WebGLBackground
+
+				mirrorCamera.updateMatrixWorld();
+				mirrorCamera.projectionMatrix.copy( camera.projectionMatrix ); // Update the texture matrix
+
+				textureMatrix.set( 0.5, 0.0, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.0, 0.5, 0.5, 0.0, 0.0, 0.0, 1.0 );
+				textureMatrix.multiply( mirrorCamera.projectionMatrix );
+				textureMatrix.multiply( mirrorCamera.matrixWorldInverse ); // Now update projection matrix with new clip plane, implementing code from: http://www.terathon.com/code/oblique.html
+				// Paper explaining this technique: http://www.terathon.com/lengyel/Lengyel-Oblique.pdf
+
+				mirrorPlane.setFromNormalAndCoplanarPoint( normal, mirrorWorldPosition );
+				mirrorPlane.applyMatrix4( mirrorCamera.matrixWorldInverse );
+				clipPlane.set( mirrorPlane.normal.x, mirrorPlane.normal.y, mirrorPlane.normal.z, mirrorPlane.constant );
+				const projectionMatrix = mirrorCamera.projectionMatrix;
+				q.x = ( Math.sign( clipPlane.x ) + projectionMatrix.elements[ 8 ] ) / projectionMatrix.elements[ 0 ];
+				q.y = ( Math.sign( clipPlane.y ) + projectionMatrix.elements[ 9 ] ) / projectionMatrix.elements[ 5 ];
+				q.z = - 1.0;
+				q.w = ( 1.0 + projectionMatrix.elements[ 10 ] ) / projectionMatrix.elements[ 14 ]; // Calculate the scaled plane vector
+
+				clipPlane.multiplyScalar( 2.0 / clipPlane.dot( q ) ); // Replacing the third row of the projection matrix
+
+				projectionMatrix.elements[ 2 ] = clipPlane.x;
+				projectionMatrix.elements[ 6 ] = clipPlane.y;
+				projectionMatrix.elements[ 10 ] = clipPlane.z + 1.0 - clipBias;
+				projectionMatrix.elements[ 14 ] = clipPlane.w;
+				eye.setFromMatrixPosition( camera.matrixWorld ); // Render
+
+				const currentRenderTarget = renderer.getRenderTarget();
+				const currentXrEnabled = renderer.xr.enabled;
+				const currentShadowAutoUpdate = renderer.shadowMap.autoUpdate;
+				scope.visible = false;
+				renderer.xr.enabled = false; // Avoid camera modification and recursion
+
+				renderer.shadowMap.autoUpdate = false; // Avoid re-computing shadows
+
+				renderer.setRenderTarget( renderTarget );
+				renderer.state.buffers.depth.setMask( true ); // make sure the depth buffer is writable so it can be properly cleared, see #18897
+
+				if ( renderer.autoClear === false ) renderer.clear();
+				renderer.render( scene, mirrorCamera );
+				scope.visible = true;
+				renderer.xr.enabled = currentXrEnabled;
+				renderer.shadowMap.autoUpdate = currentShadowAutoUpdate;
+				renderer.setRenderTarget( currentRenderTarget ); // Restore viewport
+
+				const viewport = camera.viewport;
+
+				if ( viewport !== undefined ) {
+
+					renderer.state.viewport( viewport );
+
+				}
+
+			};
+
+		}
+
+	}
+
+	Water.prototype.isWater = true;
+
+	THREE.Water = Water;
+
+} )();
+
+  var WASX = (function () {
+    var L = [], P = { t0: 0, n: 0, done: false }, NT = null;
+    function normals(size) {
+      var d = new Uint8Array(size * size * 4);
+      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+        var nx = 0, ny = 0;
+        for (var k = 1; k <= 4; k++) { var f = k * 2 * Math.PI / size * (k * 3 + 1); nx += Math.cos(x * f + Math.sin(y * f * .7) * 2) / k; ny += Math.cos(y * f * 1.1 + Math.sin(x * f * .6) * 2) / k; }
+        var i = (y * size + x) * 4; d[i] = 128 + nx * 40; d[i + 1] = 128 + ny * 40; d[i + 2] = 255; d[i + 3] = 255;
+      }
+      var t = new THREE.DataTexture(d, size, size, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t;
+    }
+    /* o: { fallback: altes Wasser-Mesh, sun: DirectionalLight, color, size, distortion } – übernimmt Lage und Drehung vom alten Mesh */
+    function make(geo, o) {
+      if (/[?&]wasser=aus/.test(location.search)) return null;
+      try {
+        if (!NT) NT = normals(256);
+        var r = Math.min(512, Math.max(256, Math.round(Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) / 2 / 128) * 128));
+        var w = new THREE.Water(geo, { textureWidth: r, textureHeight: r, waterNormals: NT, sunDirection: new THREE.Vector3(.5, .6, .4).normalize(), sunColor: 0xffe2b8, waterColor: o.color || 0x3f4a40, distortionScale: o.distortion || 2.4, fog: true, alpha: 1 });
+        w.material.uniforms.size.value = o.size || 2.5;
+        w.material.uniforms.rmax = { value: o.rmax || 1 };
+        w.material.fragmentShader = 'uniform float rmax;\n' + w.material.fragmentShader.replace('float reflectance = rf0 + ( 1.0 - rf0 ) * pow( ( 1.0 - theta ), 5.0 );', 'float reflectance = min( rmax, rf0 + ( 1.0 - rf0 ) * pow( ( 1.0 - theta ), 5.0 ) );');
+        var f = o.fallback; if (f) { w.position.copy(f.position); w.rotation.copy(f.rotation); w.scale.copy(f.scale); if (o.y != null) w.position.y = o.y; (f.parent || o.parent).add(w); f.visible = false; }
+        L.push({ w: w, f: f, sun: o.sun, c: new THREE.Color(o.color || 0x3f4a40) }); return w;
+      } catch (e) { return null; }
+    }
+    var tv = new THREE.Vector3();
+    function tick(now, running) {
+      if (!L.length) return;
+      L.forEach(function (e) {
+        if (!e.w.visible) return; var u = e.w.material.uniforms; u.time.value = now * .0007;
+        if (e.sun) { tv.copy(e.sun.position); if (e.sun.target) tv.sub(e.sun.target.position); if (tv.lengthSq() > 1e-6) u.sunDirection.value.copy(tv.normalize()); u.sunColor.value.copy(e.sun.color).multiplyScalar(.35 + e.sun.intensity * .45); }
+      });
+      if (P.done || /[?&]wasser=an/.test(location.search) || !running || window.__asking) { P.t0 = 0; return; }
+      var vis = L.some(function (e) { return e.w.visible; }); if (!vis) { P.t0 = 0; return; }
+      if (!P.t0) { P.t0 = now; P.n = 0; return; }
+      P.n++; var el = now - P.t0;
+      if (el > 5000) { P.done = true; if (P.n / el * 1000 < 36) off(); }
+    }
+    function off() { L.forEach(function (e) { e.w.visible = false; if (e.f) e.f.visible = true; }); }
+    return { make: make, tick: tick, off: off, list: L };
+  })();
+
+  /*WASX-END*/
   var COMX = { dir: "comic/kherson/", st: {"intro": {"pages": {"k1b": {"caps": [[3, 4, 46, "Mykolajiw, Ukraine. Der Kachowka-Staudamm ist zerstört. Am Dnipro steht das Wasser hoch, Trinkwasser ist knapp.", "Mykolaiv, Ukraine. The Kakhovka dam has been destroyed. The water on the Dnipro is high, drinking water is scarce."], [3, 80, 48, "Vor dem Bahnhof wartet Petro von unserer Partnerorganisation. Boot und Trinkwasser sind schon verladen.", "Outside the station, Petro from our partner organisation is waiting. Boat and drinking water are already loaded."]], "bubs": [[56, 26, 26, "Guten Morgen! Kommt runter, wir fahren nach Kherson.", "Good morning! Come down, we're driving to Kherson.", 66, 50]]}}, "intro": ["k1b"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "ch2": {"pages": {"k2b": {"caps": [[3, 4, 46, "Kapitel 2 · Dnipro. Seit der Zerstörung des Staudamms stehen Straßen und Gärten unter Wasser.", "Chapter 2 · Dnipro. Since the dam was destroyed, streets and gardens are under water."]], "bubs": []}, "k2": {"caps": [[3, 4, 46, "Drei Wasserproben. Sechs Menschen auf Dach, Weide und Insel. Zwei Alte, die ihr Haus nicht verlassen wollen.", "Three water samples. Six people on a roof, a willow and an island. Two elderly people who won't leave their house."], [3, 80, 46, "Die Front liegt hinter der Flussmitte. Dorthin fahren wir nicht.", "The front line lies beyond the middle of the river. We don't go there."]], "bubs": []}}, "intro": ["k2b", "k2"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "ch3": {"pages": {"k3q": {"caps": [[3, 4, 46, "Kapitel 3 · Stadt und Brunnen. Es ist heiß. Hunderte Menschen stehen für Trinkwasser an.", "Chapter 3 · City and well. It is hot. Hundreds of people queue for drinking water."], [3, 80, 48, "Das Flusswasser ist kein Trinkwasser. Mit Petro bohren wir einen Brunnen, 72 Meter tief.", "The river water is not drinking water. With Petro we drill a well, 72 metres deep."]], "bubs": [[56, 18, 26, "Seit sechs Uhr stehe ich hier.", "I've been standing here since six.", 70, 52]]}}, "intro": ["k3q"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "test": {"pages": {"k3w": {"caps": [[3, 4, 46, "24 Stunden später. Die Probe aus dem neuen Brunnen stand einen Tag in der Brutbox.", "24 hours later. The sample from the new well has spent a day in the incubator."], [3, 80, 46, "Sie ist klar geblieben und leuchtet unter der UV-Lampe nicht.", "It has stayed clear and does not glow under the UV lamp."]], "bubs": []}}, "intro": ["k3w"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}} };
   /*COMX-BEGIN*/
   var COMIC = (function () {
