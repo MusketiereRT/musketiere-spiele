@@ -935,6 +935,7 @@ svg.map{width:100%;height:auto;background:#0d2756;border:1px solid var(--line);b
     function L2(a) { return a ? (en() ? a[1] : a[0]) : ""; }
     /* o: {dur, title:[de,en], sub:[de,en], shot:function(e,u){return [px,py,pz,lx,ly,lz] oder null}, done} */
     function play(o) {
+      if (window.__comicAuto != null) { if (o.done) o.done(); return; } /* Testläufe ohne Filmszene */
       if (!el) build(); clearTimeout(tm); clearTimeout(tm2); t0 = performance.now(); dur = o.dur || 5600; shot = o.shot || null; on = true; bars(true);
       if (o.title) tm2 = setTimeout(function () { if (on) bars(true, L2(o.title), L2(o.sub)); }, 700);
       tm = setTimeout(function () { el.classList.remove("tt"); setTimeout(function () { on = false; shot = null; bars(false); if (o.done) o.done(); }, 900); }, dur - 900);
