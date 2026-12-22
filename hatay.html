@@ -3220,7 +3220,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     }
     if (id === "betuel") { xp(new T.BoxGeometry(.05, .4, .02), 0x1d3f7a, -.1, 1.45, -.205).rotation.z = -.28; xp(new T.BoxGeometry(.05, .4, .02), 0x1d3f7a, .1, 1.45, -.205).rotation.z = .28; xp(new T.BoxGeometry(.17, .23, .03), 0xf6f6f2, 0, 1.2, -.215); xp(new T.BoxGeometry(.17, .06, .035), 0x2f62b8, 0, 1.28, -.217); xp(new T.BoxGeometry(.07, .07, .035), 0xc99a73, 0, 1.19, -.217); }
     var blg = logoPlane(.42); blg.position.set(0, 1.46, a.helm != null ? .455 : .205); body.add(blg);
-    H.position.y = .14;
+    H.position.y = .14; var HSC = 1.16; H.scale.setScalar(HSC); H.position.y = .14 + 1.7 * (1 - HSC); /* größerer Kopf: aus der Ferne besser erkennbar */
     return g;
   }
   function setAvatar(id) {

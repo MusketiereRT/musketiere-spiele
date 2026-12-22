@@ -2699,7 +2699,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     if (id === "betuel") { xp(new T.BoxGeometry(.05, .4, .02), 0x1d3f7a, -.1, 1.45, -.205).rotation.z = -.28; xp(new T.BoxGeometry(.05, .4, .02), 0x1d3f7a, .1, 1.45, -.205).rotation.z = .28; xp(new T.BoxGeometry(.17, .23, .03), 0xf6f6f2, 0, 1.2, -.215); xp(new T.BoxGeometry(.17, .06, .035), 0x2f62b8, 0, 1.28, -.217); xp(new T.BoxGeometry(.07, .07, .035), 0xc99a73, 0, 1.19, -.217); }
     if (id === "pervin") { xp(new T.CylinderGeometry(.285, .285, .09, 20), 0x2a2a2e, 0, 1.06, 0).scale.z = .7; xp(new T.BoxGeometry(.11, .26, .08), 0x1c1c20, -.3, 1.0, -.2); xp(new T.BoxGeometry(.02, .14, .02), 0x1c1c20, -.33, 1.2, -.2); xp(new T.BoxGeometry(.07, .06, .02), 0x8a8e96, -.3, 1.06, -.245); xp(new T.BoxGeometry(.04, .03, .02), 0xd9442a, -.3, 1.1, -.245); }
     var blg = logoPlane(.42); blg.position.set(0, 1.46, a.helm != null ? .455 : .205); body.add(blg);
-    H.position.y = .14;
+    H.position.y = .14; var HSC = 1.16; H.scale.setScalar(HSC); H.position.y = .14 + 1.7 * (1 - HSC); /* größerer Kopf: aus der Ferne besser erkennbar */
     return g;
   }
   function setAvatar(id) {

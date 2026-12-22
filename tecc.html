@@ -925,7 +925,7 @@ html.touch #joy{display:block}
     if (o.female) roundHair(hair, "medium", !!o.hat); else if (!o.bald) roundHair(hair, "short", false);
     var gc = 0x3a3a40;
     if (o.glasses === "round") { xh(.02, .02, .19, gc, -.19, 1.845, -.08); xh(.02, .02, .19, gc, .19, 1.845, -.08); [-1, 1].forEach(function (s) { mk(new T.TorusGeometry(.07, .012, 6, 14), gc, s * .085, 1.845, -.178); }); xh(.05, .014, .014, gc, 0, 1.86, -.178); }
-    H.position.y = .14; f.userData.head = H; return H;
+    H.position.y = .14; var HSC = 1.16; H.scale.setScalar(HSC); H.position.y = .14 + 1.7 * (1 - HSC); f.userData.head = H; return H;
   }
   function teamFigure(id) {
     var a = AVS[id], f = figure(a.vest, a.skin, a.small ? .93 : 1, null, null, true), body = f.children[0];
