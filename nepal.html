@@ -3096,11 +3096,13 @@ function updateRiver(A, dt) {
     });
     return n;
   }
+  var COMX = { dir: "comic/nepal/", st: {"intro": {"pages": {"n2": {"caps": [[3, 4, 44, "Nuwakot, Nepal. Nach tagelangem Regen sind Hänge abgerutscht und Häuser eingestürzt.", "Nuwakot, Nepal. After days of rain, slopes have slid away and houses have collapsed."], [3, 80, 46, "60 Kinder brauchen einen sicheren Ort. Bisher gibt es nur eine Bodenplatte.", "60 children need a safe place. So far there is only a concrete slab."]], "bubs": [[58, 34, 22, "Wann ist es fertig?", "When will it be ready?", 55, 70]]}, "n3": {"caps": [[3, 4, 40, "Unser Basislager. Fünf Kisten Material warten im Lager vor Bidur.", "Our base camp. Five crates of supplies are waiting at the depot outside Bidur."], [56, 82, 40, "Die Uhr läuft. Vor der Dunkelheit müssen alle zurück sein.", "The clock is ticking. Everyone has to be back before dark."]], "bubs": [[52, 8, 28, "Erst die Kisten, dann Simon, dann der Hort!", "First the crates, then Simon, then the shelter!", 41, 40]]}}, "intro": ["n2", "n3"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "river": {"pages": {"n1": {"caps": [[3, 4, 44, "Der Fluss. Wo die Brücke nach Bidur stand, liegen nur noch Trümmer.", "The river. Where the bridge to Bidur stood, only rubble is left."], [54, 80, 42, "Funk · Basis: Die Brücke ist weg. Entscheidet euch.", "Radio · Base: The bridge is gone. Your call."]], "bubs": []}, "b1": {"caps": [[3, 4, 40, "Umdrehen ist keine Option. Das Material wird gebraucht.", "Turning back is not an option. The supplies are needed."]], "bubs": [[50, 20, 22, "Und jetzt?", "Now what?", 73, 50]], "choice": true}}, "intro": ["n1", "b1"], "out": [[], []], "q": ["Die Brücke ist weg. Wie findet ihr einen Übergang?", "The bridge is gone. How do you find a crossing?"], "ch": [["Funk: Die Basis schickt die Drohne. Das dauert etwa 35 Sekunden.", "Radio: base sends the drone. That takes about 35 seconds."], ["Im Dorf westlich vom Camp nach einem Notübergang fragen. Dort leuchtet ein gelbes Licht.", "Ask in the village west of camp about an emergency crossing. A yellow light marks it."]], "dyn": {}, "les": []}, "simon": {"pages": {"s1": {"caps": [[3, 4, 40, "Bidur. Simon, unser Partner vor Ort, wartet schon an der Straße.", "Bidur. Simon, our local partner, is already waiting by the road."]], "bubs": [[62, 8, 26, "Namaste! Gut, dass ihr da seid.", "Namaste! Good to have you here.", 54, 38], [64, 58, 30, "Ich fahre mit und zeige euch den Weg zum Hort.", "I'll ride along and show you the way to the shelter.", 54, 42]]}}, "intro": ["s1"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "hort": {"pages": {"e1": {"caps": [[3, 4, 44, "Der Hort steht. Wände, Fenster und ein festes Dach gegen den Regen.", "The shelter stands. Walls, windows and a solid roof against the rain."]], "bubs": [[58, 36, 22, "Ist das jetzt unser Haus?", "Is this our house now?", 60, 70]]}, "e2": {"caps": [[3, 4, 40, "60 Kinder haben wieder einen sicheren Ort.", "60 children have a safe place again."]], "bubs": [[60, 12, 28, "Jetzt zurück zur Basis, bevor es dunkel wird.", "Now back to base before it gets dark.", 60, 50]]}}, "intro": ["e1", "e2"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}} };
+  /*COMX-BEGIN*/
   var COMIC = (function () {
     var el = null, pg, img, svg, ov, ctl, st, P, D, pick, onDone, seq, ix, choiceCb;
-    var ST = {"intro": {"pages": {"n2": {"caps": [[3, 4, 44, "Nuwakot, Nepal. Nach tagelangem Regen sind Hänge abgerutscht und Häuser eingestürzt.", "Nuwakot, Nepal. After days of rain, slopes have slid away and houses have collapsed."], [3, 80, 46, "60 Kinder brauchen einen sicheren Ort. Bisher gibt es nur eine Bodenplatte.", "60 children need a safe place. So far there is only a concrete slab."]], "bubs": [[58, 34, 22, "Wann ist es fertig?", "When will it be ready?", 55, 70]]}, "n3": {"caps": [[3, 4, 40, "Unser Basislager. Fünf Kisten Material warten im Lager vor Bidur.", "Our base camp. Five crates of supplies are waiting at the depot outside Bidur."], [56, 82, 40, "Die Uhr läuft. Vor der Dunkelheit müssen alle zurück sein.", "The clock is ticking. Everyone has to be back before dark."]], "bubs": [[52, 8, 28, "Erst die Kisten, dann Simon, dann der Hort!", "First the crates, then Simon, then the shelter!", 41, 40]]}}, "intro": ["n2", "n3"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "river": {"pages": {"n1": {"caps": [[3, 4, 44, "Der Fluss. Wo die Brücke nach Bidur stand, liegen nur noch Trümmer.", "The river. Where the bridge to Bidur stood, only rubble is left."], [54, 80, 42, "Funk · Basis: Die Brücke ist weg. Entscheidet euch.", "Radio · Base: The bridge is gone. Your call."]], "bubs": []}, "b1": {"caps": [[3, 4, 40, "Umdrehen ist keine Option. Das Material wird gebraucht.", "Turning back is not an option. The supplies are needed."]], "bubs": [[50, 20, 22, "Und jetzt?", "Now what?", 73, 50]], "choice": true}}, "intro": ["n1", "b1"], "out": [[], []], "q": ["Die Brücke ist weg. Wie findet ihr einen Übergang?", "The bridge is gone. How do you find a crossing?"], "ch": [["Funk: Die Basis schickt die Drohne. Das dauert etwa 35 Sekunden.", "Radio: base sends the drone. That takes about 35 seconds."], ["Im Dorf westlich vom Camp nach einem Notübergang fragen. Dort leuchtet ein gelbes Licht.", "Ask in the village west of camp about an emergency crossing. A yellow light marks it."]], "dyn": {}, "les": []}, "simon": {"pages": {"s1": {"caps": [[3, 4, 40, "Bidur. Simon, unser Partner vor Ort, wartet schon an der Straße.", "Bidur. Simon, our local partner, is already waiting by the road."]], "bubs": [[62, 8, 26, "Namaste! Gut, dass ihr da seid.", "Namaste! Good to have you here.", 54, 38], [64, 58, 30, "Ich fahre mit und zeige euch den Weg zum Hort.", "I'll ride along and show you the way to the shelter.", 54, 42]]}}, "intro": ["s1"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "hort": {"pages": {"e1": {"caps": [[3, 4, 44, "Der Hort steht. Wände, Fenster und ein festes Dach gegen den Regen.", "The shelter stands. Walls, windows and a solid roof against the rain."]], "bubs": [[58, 36, 22, "Ist das jetzt unser Haus?", "Is this our house now?", 60, 70]]}, "e2": {"caps": [[3, 4, 40, "60 Kinder haben wieder einen sicheren Ort.", "60 children have a safe place again."]], "bubs": [[60, 12, 28, "Jetzt zurück zur Basis, bevor es dunkel wird.", "Now back to base before it gets dark.", 60, 50]]}}, "intro": ["e1", "e2"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}};
-        function buddy() { return "Tim"; }
-    function cdir() { return "comic/nepal/"; }
+    var ST = COMX.st;
+        function buddy() { return COMX.buddy ? COMX.buddy() : ""; }
+    function cdir() { return typeof COMX.dir === "function" ? COMX.dir() : COMX.dir; }
     function preloadAll(s) { Object.keys(ST[s].pages).forEach(function (k) { var i = new Image(); i.src = cdir() + k + ".jpg"; }); }
     function en() { return (document.documentElement.lang || "").slice(0, 2) === "en"; }
     function L(de, e) { return en() ? e : de; }
@@ -3165,37 +3167,59 @@ function updateRiver(A, dt) {
     }
     function choose(k) { if (!choiceCb) return; choiceCb = null; pick = k; D.m = D.del[k]; seq = st.out[k].concat(st.end ? [st.end] : []); ix = -1; next(); }
     function next() { ix++; if (ix >= seq.length) { close(); return; } pg.style.opacity = 0; setTimeout(function () { show(seq[ix]); pg.style.opacity = 1; }, 180); }
-    function close() { el.hidden = true; var cb = onDone; onDone = null; if (cb) cb(pick, D.m); }
+    function close() { el.hidden = true; window.__asking = false; var cb = onDone; onDone = null; if (cb) cb(pick, D.m); }
     function preload(s) { Object.keys(ST[s || "cp"].pages).forEach(function (k) { var i = new Image(); i.src = cdir() + k + ".jpg"; }); }
-    function start(s, delays, done) { if (window.__comicAuto != null) { var ak = ST[s].ch.length ? window.__comicAuto : 0; setTimeout(function () { done(ak, 0); }, 0); return; } if (ST[s].multi || !ST[s].ch.length) { delays = delays || [0]; } if (!el) build(); st = ST[s]; P = st.pages; D = { del: delays, m: 0 }; pick = 0; onDone = done; seq = st.intro.slice(); ix = -1; el.hidden = false; next(); }
+    function start(s, delays, done) { if (window.__comicAuto != null) { var ak = ST[s].ch.length ? window.__comicAuto : 0; setTimeout(function () { done(ak, 0); }, 0); return; } if (ST[s].multi || !ST[s].ch.length) { delays = delays || [0]; } if (!el) build(); st = ST[s]; P = st.pages; D = { del: delays, m: 0 }; pick = 0; onDone = done; seq = st.intro.slice(); ix = -1; el.hidden = false; window.__asking = true; next(); }
     return { start: start, preload: preload, open: function () { return el && !el.hidden; }, choose: function (k) { choose(k); }, next: function () { if (el && !el.hidden && !ctl.hidden) next(); } };
   })();
-  /* ---------- Filmszenen: Letterbox und Kamerafahrt ---------- */
+  /* ---------- Filmszenen: Letterbox, Kamerafahrt, HUD aus ---------- */
   var FILM = (function () {
-    var on = false, t0 = 0, dur = 0, kind = "", el = null, tl = null, tm = null;
+    var on = false, bar = false, t0 = 0, dur = 0, el = null, tl = null, tm = null, tm2 = null, shot = null, hooked = false;
     function en() { return (document.documentElement.lang || "").slice(0, 2) === "en"; }
+    function host() { return document.getElementById("stage") || document.body; }
     function build() {
-      var s = document.createElement("style"); s.textContent = "#film{position:absolute;inset:0;pointer-events:none;z-index:60}#film .lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s ease}#film .t{top:0}#film .b{bottom:0}#film.on .lb{height:11%}#film .ft{position:absolute;left:5%;bottom:14%;color:#f4ecd0;font:800 clamp(15px,3.2vmin,32px)/1.1 Barlow,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .9s}#film .ft small{display:block;margin-top:.35em;font-weight:600;font-size:.55em;letter-spacing:.1em;opacity:.85}#film.tt .ft{opacity:1}";
-      document.head.appendChild(s); el = document.createElement("div"); el.id = "film"; el.setAttribute("translate", "no"); el.innerHTML = '<div class="lb t"></div><div class="lb b"></div><div class="ft"></div>'; (stageEl || document.body).appendChild(el); tl = el.querySelector(".ft");
+      var s = document.createElement("style");
+      s.textContent = "#film{position:absolute;inset:0;pointer-events:none;z-index:60}#film .lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s ease}#film .t{top:0}#film .b{bottom:0}#film.on .lb{height:11%}" +
+        "#film .ft{position:absolute;left:5%;bottom:14%;color:#f4ecd0;font:800 clamp(15px,3.2vmin,32px)/1.1 Barlow,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .9s}" +
+        "#film .ft small{display:block;margin-top:.35em;font-weight:600;font-size:.55em;letter-spacing:.1em;opacity:.85}#film.tt .ft{opacity:1}" +
+        ".filming .hud:not(#cheer),.filming #joy,.filming .hudx,.filming #hud,.filming #tbtns,.filming .tbtn,.filming .ctl,.filming #mm,.filming #minimap{visibility:hidden!important}";
+      document.head.appendChild(s); el = document.createElement("div"); el.id = "film"; el.setAttribute("translate", "no");
+      el.innerHTML = '<div class="lb t"></div><div class="lb b"></div><div class="ft"></div>'; host().appendChild(el); tl = el.querySelector(".ft");
+      window.addEventListener("keydown", function (e) { if (on && e.code !== "Escape" && e.code !== "KeyM") { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     }
-    function bars(v, title, sub) { if (!el) build(); el.classList.toggle("on", !!v); if (title) { tl.innerHTML = title + (sub ? "<small>" + sub + "</small>" : ""); el.classList.add("tt"); } else el.classList.remove("tt"); }
-    function play(k) {
-      kind = k; t0 = performance.now(); dur = 5600; on = true; clearTimeout(tm);
-      bars(true); setTimeout(function () { if (on) bars(true, "Nuwakot · Nepal", en() ? "Musketeers base camp · after the floods" : "Basislager der Musketiere · nach den Fluten"); }, 700);
-      tm = setTimeout(function () { el.classList.remove("tt"); setTimeout(function () { on = false; bars(false); }, 900); }, dur - 900);
+    function hud(v) { var h = host(); if (h && h.classList) h.classList.toggle("filming", !v); document.body.classList.toggle("filming", !v); }
+    /* Balken ein/aus; ohne Titel nur Balken. HUD wird mit den Balken ausgeblendet. */
+    function bars(v, title, sub) {
+      if (!el) build(); bar = !!v; el.classList.toggle("on", bar); hud(!bar);
+      if (title) { tl.innerHTML = title + (sub ? "<small>" + sub + "</small>" : ""); el.classList.add("tt"); } else el.classList.remove("tt");
     }
-    function stop() { on = false; clearTimeout(tm); if (el) { el.classList.remove("on"); el.classList.remove("tt"); } }
-    var vP = new T.Vector3(), vL = new T.Vector3(), vD = new T.Vector3();
-    function cam(now, A) {
-      if (!on) return; var u = clamp((now - t0) / dur, 0, 1), e = u * u * (3 - 2 * u), b = clamp((u - .72) / .28, 0, 1); b = b * b * (3 - 2 * b);
-      var v = S.veh, cx = (A.x + v.x) / 2, cz = (A.z + v.z) / 2, gy = hAt(cx, cz), a = v.yaw + 1.1 + e * 1.5, r = 30 - e * 16, h = 13 - e * 8;
-      camera.getWorldDirection(vD); var nx = camera.position.x, ny = camera.position.y, nz = camera.position.z;
-      var fx = cx + Math.sin(a) * r, fz = cz + Math.cos(a) * r, fy = Math.max(gy + h, hAt(fx, fz) + 2);
-      vL.set(lerp(cx, nx + vD.x * 8, b), lerp(gy + 1.6, ny + vD.y * 8, b), lerp(cz, nz + vD.z * 8, b));
-      camera.position.set(lerp(fx, nx, b), lerp(fy, ny, b), lerp(fz, nz, b)); camera.lookAt(vL);
+    function L2(a) { return a ? (en() ? a[1] : a[0]) : ""; }
+    /* o: {dur, title:[de,en], sub:[de,en], shot:function(e,u){return [px,py,pz,lx,ly,lz] oder null}, done} */
+    function play(o) {
+      if (!el) build(); clearTimeout(tm); clearTimeout(tm2); t0 = performance.now(); dur = o.dur || 5600; shot = o.shot || null; on = true; bars(true);
+      if (o.title) tm2 = setTimeout(function () { if (on) bars(true, L2(o.title), L2(o.sub)); }, 700);
+      tm = setTimeout(function () { el.classList.remove("tt"); setTimeout(function () { on = false; shot = null; bars(false); if (o.done) o.done(); }, 900); }, dur - 900);
     }
-    return { play: play, stop: stop, bars: bars, cam: cam, on: function () { return on; } };
+    function stop() { on = false; shot = null; clearTimeout(tm); clearTimeout(tm2); if (el) { el.classList.remove("on"); el.classList.remove("tt"); } hud(true); }
+    var vD = null, sp = null, sq = null;
+    /* Kamera-Override direkt vor dem Rendern: danach wird die Spielkamera wiederhergestellt */
+    function hook(rd, cam) {
+      if (hooked) return; hooked = true; var orig = rd.render.bind(rd); vD = new THREE.Vector3(); sp = new THREE.Vector3(); sq = new THREE.Quaternion();
+      rd.render = function (sc, c) {
+        if (!on || !shot || c !== cam) return orig(sc, c);
+        var u = Math.min(1, Math.max(0, (performance.now() - t0) / dur)), e = u * u * (3 - 2 * u), b = Math.min(1, Math.max(0, (u - .72) / .28)); b = b * b * (3 - 2 * b);
+        var r = null; try { r = shot(e, u); } catch (er) { r = null; } if (!r) return orig(sc, c);
+        sp.copy(c.position); sq.copy(c.quaternion); c.getWorldDirection(vD);
+        var lx = sp.x + vD.x * 8, ly = sp.y + vD.y * 8, lz = sp.z + vD.z * 8;
+        c.position.set(r[0] + (sp.x - r[0]) * b, r[1] + (sp.y - r[1]) * b, r[2] + (sp.z - r[2]) * b);
+        c.lookAt(r[3] + (lx - r[3]) * b, r[4] + (ly - r[4]) * b, r[5] + (lz - r[5]) * b); c.updateMatrixWorld();
+        orig(sc, c); c.position.copy(sp); c.quaternion.copy(sq); c.updateMatrixWorld();
+      };
+    }
+    return { play: play, stop: stop, bars: bars, hook: hook, on: function () { return on; } };
   })();
+
+  /*COMX-END*/
   function hortComplete() {
     S.hortDone = true; S.stage = 5; hortRoof.visible = true; hortRoof.scale.set(.001, .001, .001); hortRoofT = performance.now(); winMat.color.setHex(0xffd479);
     spawnConfetti(HORT.x, HORT.z, hy + 12); $("cheerT").textContent = "Der Hort steht!"; $("cheer").hidden = false; setTimeout(function () { if (S && !S.won) $("cheer").hidden = true; }, 4500);
@@ -3311,7 +3335,6 @@ function updateRiver(A, dt) {
       var cf = camFree(A.x, A.z, ty, cx, cy, cz, dt); cx = cf.x; cz = cf.z; cy = Math.max(cf.y, hAt(cx, cz) + 1.2);
       camera.position.set(cx, cy, cz); camera.lookAt(A.x, ty, A.z); CAMKOL.mark();
     }
-    FILM.cam(now, A);
     var fov = lerp(camera.fov, on ? 84 : (S.inVeh ? 72 + Math.abs(v.speed) * .25 : 68), clamp(dt * 6, 0, 1));
     if (Math.abs(fov - camera.fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
@@ -3467,7 +3490,7 @@ function updateRiver(A, dt) {
   window.addEventListener("resize", size); size();
   $("shopOpen").addEventListener("click", function () { $("shop").hidden = false; });
   $("shopClose").addEventListener("click", function () { $("shop").hidden = true; });
-  $("go").addEventListener("click", function () { if (!AVSEL) return; var sg2 = $("stage"); if (sg2 && sg2.classList) sg2.classList.remove("pre"); initAudio(); reset(); $("start").hidden = true; last = performance.now(); FILM.stop(); COMIC.start("intro", [0], function () { FILM.play("dep"); }); });
+  $("go").addEventListener("click", function () { if (!AVSEL) return; var sg2 = $("stage"); if (sg2 && sg2.classList) sg2.classList.remove("pre"); initAudio(); reset(); $("start").hidden = true; last = performance.now(); FILM.stop(); FILM.hook(renderer, camera); COMIC.start("intro", [0], function () { FILM.play({ title: ["Nuwakot · Nepal", "Nuwakot · Nepal"], sub: ["Basislager der Musketiere · nach den Fluten", "Musketeers base camp · after the floods"], shot: function (e) { var A = active(), v = S.veh, cx = (A.x + v.x) / 2, cz = (A.z + v.z) / 2, gy = hAt(cx, cz), a = v.yaw + 1.1 + e * 1.5, r = 30 - e * 16, h = 13 - e * 8, fx = cx + Math.sin(a) * r, fz = cz + Math.cos(a) * r; return [fx, Math.max(gy + h, hAt(fx, fz) + 2), fz, cx, gy + 1.6, cz]; } }); }); });
   $("again").addEventListener("click", function () { var sg3 = $("stage"); if (sg3 && sg3.classList) sg3.classList.add("pre"); $("end").hidden = true; $("start").hidden = false; FILM.stop(); S.run = false; reset(); S.run = false; });
   reset(); S.run = false;
   window.__port = { WT: WTRACK, PUD: PUDDLES, distPath: distPath, GS1: GS1, interact: interact, prompt: promptText, WH: WH, hAt: hAt, cliffProx: cliffProx, cliffC: cliffC, CL: CL, PATH: PATH, APW: APW, target: target, CPOLY: CPOLY, BAY: function () { return BAY; }, DROP: DROP, clearRocks: clearRocks, LS: LS, startRadio: startRadio, canRadio: canRadio, collide: collide, obst: obst, doorPt: doorPt, nearCab: nearCab, setAvatar: setAvatar, AVS: AVS, frame: frame, S: function () { return S; }, damage: damage, reset: reset, getAV: function () { return AV; } };
