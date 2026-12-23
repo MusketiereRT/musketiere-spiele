@@ -2023,7 +2023,7 @@ html:not(.touch) .touchonly { display: none !important; }
     setTimeout(function () {
       PAUSED = false; var nm = heroName(HERO_ID);
       ask(__t("Buse, Koordinatorin bei KEP"), __t("„Hoş geldiniz! Du musst ") + nm + __t(" sein. Komm rein, der Tee ist gleich fertig.“"), [
-        { t: __t("„Ja … ich bin ") + nm + __t(".“"), req: 2 },
+        { t: __t("„Ja … ich bin ") + nm + __t(".“") },
         { t: "(nickst)" }
       ], function () {
         sDoor(); PAUSED = true;
