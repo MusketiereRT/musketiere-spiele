@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "org.dreimusketiere.spiel",
+    "sha256_cert_fingerprints": ["76:90:E0:50:95:93:E9:9A:17:A2:D1:C8:D9:3E:5B:02:CC:D5:B7:68:FC:00:8D:0F:51:F2:C8:19:30:CD:8A:F4"]
+  }
+}]
