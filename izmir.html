@@ -1661,7 +1661,7 @@ html:not(.touch) .touchonly { display: none !important; }
   function sPick() { tone(520, .12, "triangle", .18); tone(780, .14, "triangle", .16, 0, .07); }
   function sDeliver() { tone(660, .18, "triangle", .2); tone(880, .3, "triangle", .2, 0, .1); }
   /* Stimmlaute: kurze stilisierte Silben pro Figur (wie in Indie-Spielen), keine echte Sprache */
-  var VOX = [["leyla", 250], ["derya", 292], ["gülay", 224], ["gulay", 224], ["pervin", 268], ["buse", 286], ["mutter", 205], ["mother", 205], ["anne", 205], ["umm", 196], ["ümmü", 196], ["sevim", 276], ["yusuf", 410], ["simit", 128, 1], ["omar", 175, 1], ["hatice", 200], ["nour", 258], ["fatima", 240], ["maryam", 305], ["huda", 192], ["elif", 300], ["junge frau", 300], ["rania", 330], ["young woman", 300], ["genç", 300]];
+  var VOX = [["leyla", 190], ["derya", 214], ["gülay", 176], ["gulay", 176], ["pervin", 204], ["buse", 210], ["mutter", 166], ["mother", 166], ["anne", 166], ["umm", 156], ["ümmü", 156], ["sevim", 200], ["yusuf", 285], ["simit", 108, 1], ["omar", 148, 1], ["hatice", 166], ["nour", 196], ["fatima", 182], ["maryam", 220], ["huda", 160], ["elif", 218], ["junge frau", 214], ["young woman", 214], ["genç", 214], ["rania", 255]];
   var VOXT = 0;
   function voxFor(who) {
     if (!who) return null; var w = String(who).toLowerCase();
@@ -1673,17 +1673,20 @@ html:not(.touch) .touchonly { display: none !important; }
     if (!AU || MUTED || !txt) return; if (/gedanken|thoughts|düşünce/i.test(String(who))) return; var v = voxFor(who); if (!v) return;
     var plain = String(txt).replace(/<[^>]*>/g, "").replace(/\([^)]*\)/g, "").trim(); if (plain.length < 2) return;
     var now = performance.now(); if (now - VOXT < 250) return; VOXT = now;
-    var c = AU.ctx, n = Math.max(2, Math.min(7, Math.round(plain.length / 14))), t0 = c.currentTime + .02, seed = v[1];
-    var FORM = [730, 1090, 520, 1250, 840, 610, 980];
+    /* weich und tief: Dreieck-Ton durch Tiefpass, ruhige Silben, kaum Tonhöhensprünge (kein Quietschen) */
+    var c = AU.ctx, n = Math.max(2, Math.min(5, Math.round(plain.length / 18))), t0 = c.currentTime + .02, seed = v[1];
+    var lp = c.createBiquadFilter(), out = c.createGain(); lp.type = "lowpass"; lp.frequency.value = v[2] ? 700 : 900; lp.Q.value = .5; out.gain.value = 1; lp.connect(out); out.connect(AU.master);
+    var VOW = [420, 560, 340, 620, 480];
     for (var k = 0; k < n; k++) {
-      var t = t0 + k * .115 + (k % 3 === 2 ? .05 : 0), d = .075 + ((k * 7 + seed) % 5) * .008;
-      var f = v[1] * (1 + (((k * 13 + seed) % 9) - 4) * .035) * (k === n - 1 ? .9 : 1);
-      var o = c.createOscillator(), bp = c.createBiquadFilter(), g = c.createGain();
-      o.type = v[2] ? "sawtooth" : "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (k === n - 1 ? .86 : 1.04), t + d);
-      bp.type = "bandpass"; bp.frequency.value = FORM[(k + seed) % FORM.length]; bp.Q.value = 1.4;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v[2] ? .07 : .09, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + d);
-      o.connect(bp); bp.connect(g); g.connect(AU.master); o.start(t); o.stop(t + d + .03);
+      var t = t0 + k * .17 + (k % 3 === 2 ? .06 : 0), d = .12 + ((k * 7 + seed) % 3) * .015;
+      var f = v[1] * (1 + (((k * 13 + seed) % 5) - 2) * .03) * (k === n - 1 ? .92 : 1);
+      var o = c.createOscillator(), f1 = c.createBiquadFilter(), g = c.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (k === n - 1 ? .9 : .98), t + d);
+      f1.type = "peaking"; f1.frequency.value = VOW[(k + seed) % VOW.length]; f1.Q.value = 1.2; f1.gain.value = 6;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v[2] ? .09 : .08, t + .03); g.gain.setValueAtTime(v[2] ? .09 : .08, t + d * .55); g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(f1); f1.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .02);
     }
+    setTimeout(function () { try { lp.disconnect(); out.disconnect(); } catch (e) { } }, (n * .2 + .5) * 1000);
   }
   var STEPK = 0;
   function sStep(soft) { STEPK = 1 - STEPK; var v = .85 + Math.random() * .3, f = (soft ? 300 : 380) * (STEPK ? 1 : .88) * v; noise(.05, (soft ? .016 : .022) * v, f, f * .55); tone(soft ? 85 : 95, .07, "sine", soft ? .04 : .05, 55); }
