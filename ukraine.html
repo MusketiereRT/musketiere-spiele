@@ -1680,7 +1680,7 @@ html:not(.touch) .touchonly{display:none!important}
     var deck = new T.Mesh(new T.BoxGeometry(len, .06, 1.2), woodL); deck.position.y = .12; deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
     [-1, 0, 1].forEach(function (k) { var b = new T.Mesh(new T.BoxGeometry(len, .09, .14), woodL); b.position.set(0, .045, k * .5); g.add(b); });
     g.position.set(x, y, z); g.rotation.y = th; scene.add(g);
-    var b = { t: "b", x: x, z: z, hw: len / 2 + .05, hd: .65, rot: th }; obst.push(b); PALB.push(b);
+    var b = { t: "b", x: x, z: z, hw: len / 2 + .05, hd: .65, rot: th, pal: 1 }; obst.push(b); PALB.push(b);
     return y;
   }
   var DPA = { x: DROP.x + DROP.ux * 2.0, z: DROP.z + DROP.uz * 2.0 }, DPB = { x: DROP.x - DROP.ux * 1.9, z: DROP.z - DROP.uz * 1.9 };
@@ -2268,7 +2268,7 @@ html:not(.touch) .touchonly{display:none!important}
       var deck = new T.Mesh(new T.BoxGeometry(len, .06, 1.2), woodL); deck.position.y = .12; deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
       [-1, 0, 1].forEach(function (k) { var b = new T.Mesh(new T.BoxGeometry(len, .09, .14), woodL); b.position.set(0, .045, k * .5); g.add(b); });
       g.position.set(c.x, y, c.z); g.rotation.y = th; scene.add(g); lastPal = g;
-      var b = { t: "b", x: c.x, z: c.z, hw: len / 2 + .05, hd: .65, rot: th }; obst.push(b); PALB.push(b); return y;
+      var b = { t: "b", x: c.x, z: c.z, hw: len / 2 + .05, hd: .65, rot: th, pal: 1 }; obst.push(b); PALB.push(b); return y;
     }
     var lastPal = null, gyA = pallet(3.2, 3.4), gyB = pallet(7.0, 2.6), palB = lastPal; palB.visible = false;
     // Zelt
@@ -2292,13 +2292,18 @@ html:not(.touch) .touchonly{display:none!important}
       if (ltx) ltx.needsUpdate = true;
     }
     var ltx = new T.CanvasTexture(cv); lab(); try { document.fonts.load("800 118px Barlow").then(lab); } catch (e) { }
-    var sg = new T.Mesh(new T.PlaneGeometry(9.4, 1.47), new T.MeshBasicMaterial({ map: ltx })); sg.position.set(0, h - .62, D / 2 + .09); g.add(sg);
+    var sg = new T.Mesh(new T.PlaneGeometry(5.8, .9), new T.MeshBasicMaterial({ map: ltx })); sg.position.set(0, h + .5, D / 2 + .1); g.add(sg);
+    // Vorderwand mit offenem Rolltor für Andys Stapler
+    bx(6.4, h, .12, -2.8, h / 2, D / 2, wall); bx(2.6, h, .12, 4.7, h / 2, D / 2, wall);
+    [.4, 3.4].forEach(function (x) { bx(.14, h, .16, x, h / 2, D / 2 + .02, darkL); });
+    var drum = new T.Mesh(new T.CylinderGeometry(.2, .2, 3.1, 10), darkL); drum.rotation.z = Math.PI / 2; drum.position.set(1.9, h - .2, D / 2 + .14); g.add(drum);
+    bx(3.0, .25, .05, 1.9, h - .45, D / 2 + .1, new T.MeshLambertMaterial({ color: 0x8a9096 }));
     // Kartons im Inneren
     var cm = new T.MeshLambertMaterial({ color: 0xb9a07a, flatShading: true });
     [[-4.2, -2.6, 1.2], [-2.9, -2.6, 1.0], [-3.5, -2.6, 1.0, 1], [3.9, -2.4, 1.3], [4.4, -1.0, 1.0], [-4.3, -.5, 1.0]].forEach(function (q) { bx(q[2], q[2] * .8, q[2], q[0], (q[3] ? 1.2 + .4 : 0) + q[2] * .4, q[1], cm); });
     g.position.set(tc.x, ty, tc.z); g.rotation.y = th; scene.add(g);
     addB(tc.x, tc.z, W / 2 + .2, D / 2 + .2, th);
-    function fade() { var dx = camera.position.x - tc.x, dz = camera.position.z - tc.z, ll = dx * px + dz * pz, ff = dx * fx + dz * fz, near = Math.abs(ll) < W / 2 + 5 && Math.abs(ff) < D / 2 + 9 && camera.position.y < ty + 14, o = near ? .15 : 1; if (wall.opacity !== o) { wall.opacity = o; roof.opacity = o; } }
+    function fade() { var dx = camera.position.x - tc.x, dz = camera.position.z - tc.z, ll = dx * px + dz * pz, ff = dx * fx + dz * fz, near = Math.abs(ll) < W / 2 + 5 && Math.abs(ff) < D / 2 + 9 && camera.position.y < ty + 14, o = near ? .06 : 1; if (wall.opacity !== o) { wall.opacity = o; roof.opacity = o; wall.depthWrite = roof.depthWrite = !near; wall.needsUpdate = roof.needsUpdate = true; } }
     return { lp: lp, th: th, gyA: gyA, gyB: gyB, fade: fade, fx: fx, fz: fz, woodL: woodL };
   })();
   /* ---------- Anti-Drohnen-Netze über der Straße hinter der Brücke ---------- */
@@ -2363,12 +2368,12 @@ html:not(.touch) .touchonly{display:none!important}
     var g = new T.Group(), L = function (c, e) { return new T.MeshLambertMaterial({ color: c, emissive: e || 0, flatShading: true }); }, yel = L(0xf2b705), blk = L(0x232428), gry = L(0x707780);
     function bx(w, h, d, x, y, z, m, par) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; (par || g).add(b); return b; }
     bx(1.1, .62, 1.7, 0, .62, -.15, yel); bx(1.12, .66, .5, 0, .7, -1.05, yel); bx(.5, .1, .45, 0, 1.0, -.45, blk); bx(.5, .5, .08, 0, 1.25, -.7, blk);
-    [[-.52, .45], [.52, .45], [-.52, -.85], [.52, -.85]].forEach(function (q) { bx(.06, 1.35, .06, q[0], 1.6, q[1], blk); }); bx(1.14, .06, 1.42, 0, 2.28, -.2, blk);
+    [[-.52, .45], [.52, .45], [-.52, -.85], [.52, -.85]].forEach(function (q) { bx(.06, 1.15, .06, q[0], 1.5, q[1], blk); }); bx(1.14, .06, 1.42, 0, 2.08, -.2, blk);
     var sw = new T.Mesh(new T.CylinderGeometry(.16, .16, .04, 12), blk); sw.position.set(0, 1.28, .05); sw.rotation.x = -.9; g.add(sw);
-    [-.36, .36].forEach(function (x) { bx(.1, 2.3, .1, x, 1.2, .78, gry); });
+    [-.36, .36].forEach(function (x) { bx(.1, 2.0, .1, x, 1.05, .78, gry); });
     var wg = new T.CylinderGeometry(.3, .3, .24, 12); wg.rotateZ(Math.PI / 2); [[-.5, .45], [.5, .45], [-.5, -.85], [.5, -.85]].forEach(function (q) { var w = new T.Mesh(wg, blk); w.position.set(q[0], .3, q[1]); g.add(w); });
     var car = new T.Group(); car.position.set(0, 0, .86); g.add(car); bx(.82, .5, .05, 0, .3, 0, gry, car); [-.27, .27].forEach(function (x) { bx(.11, .05, 1.15, x, .04, .6, gry, car); });
-    var beacon = new T.Mesh(new T.BoxGeometry(.16, .1, .16), new T.MeshBasicMaterial({ color: 0xff9a1a })); beacon.position.set(0, 2.36, -.6); g.add(beacon);
+    var beacon = new T.Mesh(new T.BoxGeometry(.16, .1, .16), new T.MeshBasicMaterial({ color: 0xff9a1a })); beacon.position.set(0, 2.16, -.6); g.add(beacon);
     var andy = buildPerson(0xd8681c, 0xf0c33c, .95, false); andy.g.position.set(0, .16, -.45); andy.legL.rotation.x = andy.legR.rotation.x = -1.45; andy.armL.rotation.x = andy.armR.rotation.x = 1.15; g.add(andy.g);
     function load() { var q = new T.Group(), dk = new T.Mesh(new T.BoxGeometry(1.15, .12, 1.15), LGR.woodL); dk.position.y = .08; dk.castShadow = true; q.add(dk); var cr = makeCrate(1); cr.position.y = .58; q.add(cr); q.position.z = .6; return q; }
     var loads = [load(), load()], placed = [], fx = LGR.fx, fz = LGR.fz, yaw = Math.atan2(-fx, -fz), SL = [6.45, 7.55], F0 = 19.4, F1 = 12.62;
@@ -2702,7 +2707,7 @@ html:not(.touch) .touchonly{display:none!important}
   }
   function collide(o, rad, isPlayer) {
     var hit = false, ox0 = o.x, oz0 = o.z;
-    for (var i = 0; i < obst.length; i++) if (pushOut(o, rad, obst[i])) hit = true;
+    for (var i = 0; i < obst.length; i++) { if (isPlayer && obst[i].pal) continue; if (pushOut(o, rad, obst[i])) hit = true; }
     if (riverBlock(o, rad)) hit = true;
     if (isPlayer && !S.inVeh) {
       var v = S.veh, bx = Math.sin(v.yaw), bz = Math.cos(v.yaw);
@@ -2979,7 +2984,7 @@ html:not(.touch) .touchonly{display:none!important}
     if (S.stage >= 1 && !nearBase && !(S.stage === 5 && xCampSide(A))) {
       if (calm) { if (!S.tow) { S.tArt -= dt; S.tDr -= dt; } if (S.stage >= 3 && !S.tow) S.tBomb -= dt; }
       if (S.tArt <= 0 && !S.tow) { S.tArt = S.stage >= 3 ? 16 + Math.random() * 8 : 24 + Math.random() * 12; barrage(A); S.quiet = 12; }
-      if (S.tDr <= 7 && !S.preW && !S.tow && S.inVeh && S.stage !== 2 && S.stage !== 4 && !x2On()) { S.preW = true; S.alertT = 5; S.alertTxt = "Funkwarnung: FPV-Drohnen in der Nähe. Schutzräume sind blau markiert."; }
+      if (S.tDr <= 7 && !S.preW && !S.tow && !S.flat && S.inVeh && S.stage !== 2 && S.stage !== 4 && !x2On()) { S.preW = true; S.alertT = 5; S.alertTxt = "Funkwarnung: FPV-Drohnen in der Nähe. Schutzräume sind blau markiert."; }
       if (S.tDr <= 0) { S.preW = false; S.tDr = spawnDrone("fpv") ? 45 + Math.random() * 70 : 4 + Math.random() * 10; if (S.fpv && S.fpv.on) S.quiet = 20; }
       if (S.tBomb <= 0 && !S.tow) { S.tBomb = 60 + Math.random() * 25; if (spawnDrone("bomb")) S.quiet = 10; }
     }
@@ -3456,7 +3461,7 @@ html:not(.touch) .touchonly{display:none!important}
   var FLATJ = (function () { var g = new T.Group(), m1 = new T.MeshLambertMaterial({ color: 0xc23b22 }), b = new T.Mesh(new T.BoxGeometry(.5, .12, .28), m1), c = new T.Mesh(new T.BoxGeometry(.16, .4, .16), m1); b.position.y = -.14; c.position.y = .1; g.add(b); g.add(c); g.visible = false; scene.add(g); return g; })();
   function flatCorner() { var v = S.veh, d = dirOf(v.yaw), l = { x: -d.z, z: d.x }; return { x: v.x - d.x * 1.25 + l.x * 1.5, z: v.z - d.z * 1.25 + l.z * 1.5 }; }
   function flatNear() { if (!S.flat || S.flat.work || S.inVeh) return false; var c = flatCorner(); return Math.hypot(S.pl.x - c.x, S.pl.z - c.z) < 3.2; }
-  function flatStart() { var v = S.veh; S.flat = { t: 0, x: v.x, z: v.z, yaw: v.yaw, work: 0 }; v.speed = 0; sHit(); S.flatDone = true; S.flatHit = false;
+  function flatStart() { var v = S.veh; S.flat = { t: 0, x: v.x, z: v.z, yaw: v.yaw, work: 0 }; S.imp = []; S.preW = false; S.alertT = 0; S.quiet = Math.max(S.quiet || 0, 20); S.tDr = Math.max(S.tDr, 45); S.tArt = Math.max(S.tArt, 35); S.tBomb = Math.max(S.tBomb || 0, 35); v.speed = 0; sHit(); S.flatDone = true; S.flatHit = false;
     talk("Pick-up", S.flatWhy || "Reifen platt! Steigt aus und wechselt das Rad. Das Ersatzrad ist hinten auf der Ladefläche.", 7000); }
   function flatWork() { S.flat.work = .01; S.flat.ws = { rt: 0, lc: -1, lr: -1 }; FLATJ.visible = true; var c0 = flatCorner(), d0 = dirOf(S.veh.yaw); FLATJ.position.set(c0.x - (-d0.z) * .55, hAt(c0.x, c0.z) + .2, c0.z - d0.x * .55); FLATJ.rotation.y = S.veh.yaw; S.pl.yaw = Math.atan2(-(S.veh.x - S.pl.x), -(S.veh.z - S.pl.z)); tone(420, .08, "square", .06); }
   function updateFlat(dt) {
@@ -3468,7 +3473,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (sp > 3 && (S.flatHit || S.drv > S.flatAt)) { S.flatWhy = S.flatHit ? "Splitter vom Beschuss haben einen Reifen aufgeschlitzt. Steigt aus und wechselt das Rad." : (hot > .8 ? "Bei dem Tempo hat ein Schlagloch den Reifen zerstört. Steigt aus und wechselt das Rad." : null); flatStart(); }
       return;
     }
-    var F = S.flat; F.t += dt; v.x = F.x; v.z = F.z; v.yaw = F.yaw; v.speed = 0;
+    var F = S.flat; F.t += dt; S.quiet = Math.max(S.quiet || 0, 20); v.x = F.x; v.z = F.z; v.yaw = F.yaw; v.speed = 0;
     if (F.work) {
       F.work += dt; var c = flatCorner(), dl = dirOf(v.yaw), lq = { x: -dl.z, z: dl.x }, kx = c.x + lq.x * .95, kz = c.z + lq.z * .95; S.pl.x = lerp(S.pl.x, kx, clamp(dt * 4, 0, 1)); S.pl.z = lerp(S.pl.z, kz, clamp(dt * 4, 0, 1)); S.pl.yaw = Math.atan2(lq.x, lq.z);
       if (Math.random() < dt * 2.5) tone(380 + Math.random() * 160, .06, "square", .05);
@@ -3568,7 +3573,7 @@ html:not(.touch) .touchonly{display:none!important}
     var s = (A.x - RM.x) * RN.x + (A.z - RM.z) * RN.z;
     if (S.stage === 1 && !S.rad1 && S.time - S.t1 > 2) { S.rad1 = true; talk("Funk · Basis", "Basis an Pickup: Straße frei bis zum Fluss. Die Brücke ist laut Meldung zerstört. Achtung: Drohnenaktivität. Bei FPV-Alarm sofort aussteigen und einen blauen Schutzraum suchen, dort liegt ein Netzwerfer.", 8000); }
     if (S.stage === 1 && !S.hint && !S.rivSeen && s < 0 && s > -(RW + 26)) { S.rivSeen = true; S.rad1 = true; S.veh.speed = 0; COMIC.start("river", [0, 0], function (k) { S.rivPick = k; if (k === 0) startRadio(); else talk("Funk · Basis", "Verstanden. Fragt im Dorf westlich vom Camp nach einer Querung. Dort leuchtet ein gelbes Licht. Die Drohne bleibt startklar: Funk (R).", 10000); }); }
-    if (S.radioT > 0 && !S.hint) { S.radioT -= dt; if (S.radioT <= 0) { S.radioT = 0; S.hint = true; S.veh.speed = 0; S.quiet = Math.max(S.quiet || 0, 14); reconFilm(function () { talk("Funk · Basis", "Die Drohne hat die Pontonbrücke des Militärs gefunden. Der Kompass zeigt dorthin.", 8000); }); } }
+    if (S.radioT > 0 && !S.hint) { S.radioT -= dt; S.quiet = Math.max(S.quiet || 0, 4); if (S.radioT <= 0) { S.radioT = 0; S.hint = true; S.veh.speed = 0; S.quiet = Math.max(S.quiet || 0, 14); reconFilm(function () { talk("Funk · Basis", "Die Drohne hat die Pontonbrücke des Militärs gefunden. Der Kompass zeigt dorthin.", 8000); }); } }
     if (S.stage >= 1 && !S.crossed && s > RW + 4) { S.crossed = true; S.hint = true; talk("Funk · Basis", "Übergang geschafft! Weiter zum Hilfsgüterlager.", 5000); }
   }
   /* ---------- Zusatzauftrag nach dem Hort: Decken oder Medikamente ---------- */
@@ -3927,7 +3932,7 @@ html:not(.touch) .touchonly{display:none!important}
   function updateVisuals(now, A, dt, on) {
     var v = S.veh;
     var hF = hAt(v.x - Math.sin(v.yaw) * 1.8, v.z - Math.cos(v.yaw) * 1.8), hB = hAt(v.x + Math.sin(v.yaw) * 1.8, v.z + Math.cos(v.yaw) * 1.8);
-    vehModel.position.set(v.x, (hF + hB) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0), v.z); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6) + (S.flat ? -.04 : 0); vehModel.rotation.z = S.flat ? (S.flat.work > 1.2 ? .015 : -.07) : 0; if (S.flat && S.flat.work > 1.2) vehModel.position.y += .08;
+    vehModel.position.set(v.x, (hF + hB) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0), v.z); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6) + (S.flat ? -.04 : 0); var rgx = Math.cos(v.yaw) * .95, rgz = -Math.sin(v.yaw) * .95, hRr = hAt(v.x + rgx, v.z + rgz), hLl = hAt(v.x - rgx, v.z - rgz); vehModel.position.y = Math.max(vehModel.position.y, (hRr + hLl) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0)); vehModel.rotation.z = clamp(Math.atan2(hRr - hLl, 1.9), -.45, .45) + (S.flat ? (S.flat.work > 1.2 ? .015 : -.07) : 0); if (S.flat && S.flat.work > 1.2) vehModel.position.y += .08;
     vehModel.updateMatrixWorld(true);
     wheelPivots.forEach(function (w) { w.rotation.x -= v.speed * dt * 1.8; });
     if (S.hp < 40 && Math.random() < dt * 9) puff(v.x - Math.sin(v.yaw) * 1.8, hAt(v.x, v.z) + 1.6, v.z - Math.cos(v.yaw) * 1.8, 1, 0x2a2724);
