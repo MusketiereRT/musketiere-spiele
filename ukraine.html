@@ -453,6 +453,8 @@ html:not(.touch) .touchonly{display:none!important}
   // Testschalter für Grafikeffekte, z. B. ?fx=nosnow,nomist,nosmoke,noshadow
   var FXOFF = (function () { try { var m = /[?&]fx=([^&#]+)/.exec(location.search || ""); return m ? decodeURIComponent(m[1]).split(",") : []; } catch (e) { return []; } })();
   function fxOff(k) { return FXOFF.indexOf(k) >= 0; }
+  // Neuer Look zum Vergleichen: ?look=neu (Oberflächenrauschen, wärmeres Licht, Lichthöfe bei Nacht)
+  var LOOK = (function () { try { return /[?&]look=neu\b/.test(location.search || "") || localStorage.getItem("mm_look") === "neu"; } catch (e) { return false; } })();
   renderer.shadowMap.enabled = !fxOff("noshadow");
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -890,7 +892,7 @@ html:not(.touch) .touchonly{display:none!important}
   })();
   /* GIMX-END */
   GIMX.init({ key: "ukraine", vehAxis: { ax: 2, sg: -1 }, scene: scene, cam: camera, rend: renderer, pl: function () { return S && !S.inVeh ? rig.g : null; }, veh: function () { return S && S.inVeh ? vehModel : null; }, ground: hAt, lang: function () { return LANG; }, muted: function () { return muted; }, run: function () { return S && S.run; }, cold: function () { return true; }, mudColor: 0x6e665c, horn: true, hornBefore: "bUse", patches: { anchors: [[231, -208], [-176.9, -254.6], [252.1, -212.6], [85.8, -155.1]], info: [["Seit 2022 in der Ukraine", "Seit 2022 hilft 3MRT in der Ukraine: Beschaffung, Transport und Verteilung, immer gemeinsam mit lokalen Partnern.", "In Ukraine since 2022", "3MRT has been helping in Ukraine since 2022: procurement, transport and distribution, always together with local partners."], ["140 Öfen", "140 gespendete Holzöfen gehen an Pflegefamilien in frontnahen Regionen der Ostukraine. Dort leben 180 Waisenkinder, die 3MRT seit Jahren unterstützt.", "140 stoves", "140 donated wood stoves go to foster families in frontline regions of eastern Ukraine, home to 180 orphaned children whom 3MRT has supported for years."], ["Wärme in Kilo", "Zu jedem Ofen gehören 200 kg Holzbriketts. 35 € reichen für 100 kg.", "Warmth by the kilo", "Every stove comes with 200 kg of wood briquettes. 35 € pays for 100 kg."], ["Vor Ort einkaufen", "Wo es geht, kauft 3MRT direkt in der Ukraine ein. Das stärkt die heimische Wirtschaft.", "Buy locally", "Wherever possible, 3MRT buys directly in Ukraine. That supports the local economy."]] } });
-  var hemi = new T.HemisphereLight(0xaab4c4, 0x5d5a58, .9); scene.add(hemi);
+  var hemi = new T.HemisphereLight(LOOK ? 0xa9b9d2 : 0xaab4c4, LOOK ? 0x6b5f54 : 0x5d5a58, .9); scene.add(hemi);
   var SUN = new T.Vector3(.7, .38, .6).normalize();
   var sun = new T.DirectionalLight(0xffcf9a, 1.35);
   sun.castShadow = true;
@@ -1368,7 +1370,7 @@ html:not(.touch) .touchonly{display:none!important}
   function addLamp(x, z) {
     var y = hAt(x, z), pm = new T.MeshLambertMaterial({ color: 0x4a4f57, flatShading: true }), post = new T.Mesh(new T.CylinderGeometry(.09, .12, 4.6, 6), pm); post.position.set(x, y + 2.3, z); post.castShadow = true; scene.add(post);
     var head = new T.Mesh(new T.BoxGeometry(.5, .22, .5), new T.MeshBasicMaterial({ color: 0xffe2a8 })); head.position.set(x, y + 4.7, z); scene.add(head);
-    var gl = glowSprite(0xffd08a, 5, 0); gl.position.set(x, y + 4.6, z); LAMPS.push({ gl: gl }); addC(x, z, .3);
+    var gl = glowSprite(0xffd08a, 5, 0); gl.position.set(x, y + 4.6, z); var lo = { gl: gl }; if (LOOK) { lo.halo = glowSprite(0xffc070, 16, 0); lo.halo.position.copy(gl.position); lo.core = glowSprite(0xfff6e0, 1.3, 0); lo.core.position.copy(gl.position); } LAMPS.push(lo); addC(x, z, .3);
   }
   RUINS.forEach(function (q, i) { if (i % 3 === 0) addFire(q.x + 1.2, q.z + .8, 1 + (i % 2) * .4); });
   [[-6, 7], [BIDUR.x - BIDUR.x + 0, 0]].forEach(function () {});
@@ -1385,7 +1387,7 @@ html:not(.touch) .touchonly{display:none!important}
       f.fl.forEach(function (c, k) { var q = 1 + .35 * Math.sin(t * (9 + k * 2) + f.ph + k) + .12 * Math.sin(t * 23 + k * 4); c.scale.set(1 + .15 * Math.sin(t * 13 + k), q, 1 + .15 * Math.cos(t * 11 + k)); c.rotation.y = t * 2 + k; });
       f.gl.material.opacity = .45 + .15 * Math.sin(t * 17 + f.ph) + .3 * lampK;
     });
-    LAMPS.forEach(function (l) { l.gl.material.opacity = lampK * .45; });
+    LAMPS.forEach(function (l) { l.gl.material.opacity = lampK * .45; if (l.halo) { l.halo.material.opacity = lampK * .13; l.core.material.opacity = lampK * .9; } });
     if (typeof fosters !== "undefined") fosters.forEach(function (f) { if (f.gl) f.gl.material.opacity = f.lit ? .55 + .35 * lampK : 0; });
     if (mistP && fxOff("nomist")) mistP.visible = false;
     if (mistP) {
@@ -4002,7 +4004,7 @@ html:not(.touch) .touchonly{display:none!important}
       goalBeam.material.color.setHex(S.fpv && S.fpv.on ? (S.netgun ? 0xff3b2e : 0x4aa3ff) : 0x5cc98a);
     }
   }
-  var lastD = -1, FOGD = new T.Color(0x9ba2a9), FOGU = new T.Color(0x6b6a74), FOGN = new T.Color(0x1c2236), tmpC = new T.Color();
+  var lastD = -1, FOGD = new T.Color(LOOK ? 0xa2aab6 : 0x9ba2a9), FOGU = new T.Color(0x6b6a74), FOGN = new T.Color(0x1c2236), tmpC = new T.Color();
   var SKYD = new T.Color(0xffffff), SKYU = new T.Color(0xc9b3bb), SKYN = new T.Color(0x39425e);
   var CLD = new T.Color(0xb4b9c0), CLU = new T.Color(0xb0a4ac), CLN = new T.Color(0x1e2230);
   function mix3(out, a, b, c, d) { if (d < .5) out.copy(a).lerp(b, d * 2); else out.copy(b).lerp(c, (d - .5) * 2); return out; }
@@ -4012,10 +4014,10 @@ html:not(.touch) .touchonly{display:none!important}
     sky.material.color.copy(mix3(tmpC, SKYD, SKYU, SKYN, d));
     cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d));
     hemi.intensity = lerp(.7, .22, d); sun.intensity = lerp(1.25, 0, sstep(.3, .95, d));
-    sun.color.copy(mix3(tmpC, new T.Color(0xe6ecf5), new T.Color(0xd9a58a), new T.Color(0x445577), d));
-    SUN.set(.7, lerp(.38, .05, Math.min(1, d * 1.4)), .6).normalize();
+    sun.color.copy(mix3(tmpC, new T.Color(LOOK ? 0xffd8a8 : 0xe6ecf5), new T.Color(LOOK ? 0xe8a37e : 0xd9a58a), new T.Color(0x445577), d));
+    SUN.set(.7, lerp(LOOK ? .32 : .38, .05, Math.min(1, d * 1.4)), .6).normalize();
     sunDisc.visible = sunHalo.visible = false;
-    renderer.toneMappingExposure = lerp(1.18, 1.08, d);
+    renderer.toneMappingExposure = lerp(LOOK ? 1.14 : 1.18, 1.08, d);
     headL.intensity = sstep(.12, .5, d) * 4.2; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.12, .5, d) * .9; }); goalBeam.material.opacity = .45 + .3 * (d / .78);
   }
   function skyFollow(now) {
@@ -4091,6 +4093,29 @@ html:not(.touch) .touchonly{display:none!important}
   $("shopClose").addEventListener("click", function () { $("shop").hidden = true; });
   $("go").addEventListener("click", function () { if (!AVSEL) return; var sg2 = $("stage"); if (sg2 && sg2.classList) sg2.classList.remove("pre"); initAudio(); reset(); $("start").hidden = true; last = performance.now(); FILM.stop(); FILM.hook(renderer, camera); COMIC.start("intro", [0], function () { FILM.play({ title: ["Donbas · Ukraine", "Donbas · Ukraine"], sub: ["Basis der Musketiere · Winter", "Musketeers base · winter"], shot: function (e) { var A = active(), v = S.veh, cx = (A.x + v.x) / 2, cz = (A.z + v.z) / 2, gy = hAt(cx, cz), a = v.yaw + 1.1 + e * 1.5, r = 30 - e * 16, h = 13 - e * 8, fx = cx + Math.sin(a) * r, fz = cz + Math.cos(a) * r; return [fx, Math.max(gy + h, hAt(fx, fz) + 2), fz, cx, gy + 1.6, cz]; } }); }); });
   $("again").addEventListener("click", function () { var sg3 = $("stage"); if (sg3 && sg3.classList) sg3.classList.add("pre"); $("end").hidden = true; $("start").hidden = false; FILM.stop(); S.run = false; reset(); S.run = false; });
+  /* Neuer Look: feines Rauschen auf allen einfarbigen Flächen, großflächige Schneewellen auf dem Gelände */
+  var NZ = (function () {
+    var NOISE = "varying vec3 vNZ;\nfloat nzH(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat nzV(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(nzH(i), nzH(i + vec3(1,0,0)), f.x), mix(nzH(i + vec3(0,1,0)), nzH(i + vec3(1,1,0)), f.x), f.y), mix(mix(nzH(i + vec3(0,0,1)), nzH(i + vec3(1,0,1)), f.x), mix(nzH(i + vec3(0,1,1)), nzH(i + vec3(1,1,1)), f.x), f.y), f.z); }\n";
+    function patch(sh) {
+      sh.vertexShader = "varying vec3 vNZ;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvec4 nzW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nnzW = instanceMatrix * nzW;\n#endif\nvNZ = (modelMatrix * nzW).xyz;");
+      sh.fragmentShader = NOISE + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n#ifdef NZ_T\nfloat nzM = nzV(vNZ * 0.04) * 0.55 + nzV(vNZ * vec3(0.06, 0.1, 0.22)) * 0.45; float nzD = nzV(vNZ * 1.1) * 0.6 + nzV(vNZ * 4.0) * 0.4;\ndiffuseColor.rgb *= 0.84 + 0.28 * nzM + 0.12 * (nzD - 0.5);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.97, 1.05), smoothstep(0.55, 0.25, nzM));\n#else\nfloat nzA = nzV(vNZ * 0.55) * 0.55 + nzV(vNZ * 2.2) * 0.3 + nzV(vNZ * 7.0) * 0.15;\ndiffuseColor.rgb *= 0.84 + 0.3 * nzA;\n#endif");
+    }
+    function apply() {
+      var seen = [];
+      scene.traverse(function (o) {
+        if (!o.isMesh || !o.material) return; var ms = Array.isArray(o.material) ? o.material : [o.material];
+        ms.forEach(function (m) {
+          if (!m || m.type !== "MeshLambertMaterial" || m.transparent || seen.indexOf(m) >= 0) return; seen.push(m);
+          if (m.map && !m.vertexColors) return;
+          if (m.map && m.vertexColors) { m.defines = m.defines || {}; m.defines.NZ_T = ""; }
+          m.onBeforeCompile = patch; m.needsUpdate = true;
+        });
+      });
+      return seen.length;
+    }
+    return { apply: apply };
+  })();
+  if (LOOK) { try { window.__nz = NZ.apply(); } catch (e) {} }
   reset(); S.run = false;
   window.__port = { x2: { start: x2Start, choose: x2Choose, tgt: x2Target, txt: x2Text, XD: XD, XT: XT, BIDUR: BIDUR, interact: interact, prompt: promptText, crates: crates, rearPt: rearPt, target: target }, startRadio: startRadio, canRadio: canRadio, collide: collide, obst: obst, doorPt: doorPt, nearCab: nearCab, setAvatar: setAvatar, AVS: AVS, frame: frame, S: function () { return S; }, damage: damage, reset: reset, getAV: function () { return AV; } };
   requestAnimationFrame(frame);
