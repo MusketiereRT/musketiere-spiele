@@ -1781,12 +1781,12 @@ html:not(.touch) .touchonly{display:none!important}
   /* Reifenspuren im Schnee: zwei Spuren der Hinterräder, Ringpuffer */
   var TRK = (function () {
     var N = 900, geo = new T.PlaneGeometry(.34, .66); geo.rotateX(-Math.PI / 2);
-    var mat = new T.MeshBasicMaterial({ color: 0x7f8a9a, transparent: true, opacity: .42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    var mat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     var im = new T.InstancedMesh(geo, mat, N); im.frustumCulled = false; im.userData.noCam = true; im.renderOrder = 1;
     var o = new T.Object3D(); o.rotation.order = "YXZ"; o.scale.set(0, 0, 0); o.updateMatrix(); for (var i = 0; i < N; i++) im.setMatrixAt(i, o.matrix); im.instanceMatrix.needsUpdate = true; scene.add(im);
-    var idx = 0, last = null;
+    var idx = 0, last = null, cSn = new T.Color(0x7f8a9a), cMud = new T.Color(0x1a120c), cT = new T.Color(); for (var j = 0; j < N; j++) im.setColorAt(j, cSn);
     function put(x, z, yaw, len) { var f = { x: -Math.sin(yaw), z: -Math.cos(yaw) }, r = { x: Math.cos(yaw), z: -Math.sin(yaw) }; var hF = hAt(x + f.x * .4, z + f.z * .4), hB = hAt(x - f.x * .4, z - f.z * .4), hR = hAt(x + r.x * .3, z + r.z * .3), hL = hAt(x - r.x * .3, z - r.z * .3);
-      o.position.set(x, (hF + hB) / 2 + .035, z); o.rotation.set(Math.atan2(hF - hB, .8), yaw, Math.atan2(hR - hL, .6)); o.scale.set(1, 1, len / .66); o.updateMatrix(); im.setMatrixAt(idx, o.matrix); idx = (idx + 1) % N; }
+      o.position.set(x, (hF + hB) / 2 + .035, z); o.rotation.set(Math.atan2(hF - hB, .8), yaw, Math.atan2(hR - hL, .6)); o.scale.set(1, 1, len / .66); o.updateMatrix(); im.setMatrixAt(idx, o.matrix); var pk = Math.max(1 - sstep(3.0, 5.8, distPath(x, z)), 1 - sstep(MUD.r * .75, MUD.r * 1.05, mudD(x, z))); im.setColorAt(idx, cT.copy(cSn).lerp(cMud, pk)); idx = (idx + 1) % N; }
     function upd(v) {
       if (!S || !S.inVeh && !S.tow) { last = null; return; }
       var b = { x: v.x + Math.sin(v.yaw) * 1.25, z: v.z + Math.cos(v.yaw) * 1.25 };
@@ -1794,7 +1794,7 @@ html:not(.touch) .touchonly{display:none!important}
       var d = Math.hypot(b.x - last.x, b.z - last.z); if (d > 6) { last = b; return; } if (d < .55) return;
       var mx = (b.x + last.x) / 2, mz = (b.z + last.z) / 2, sy = Math.atan2(-(b.x - last.x), -(b.z - last.z)); last = b; if (riverD(mx, mz) < RW) return;
       var r = { x: Math.cos(v.yaw), z: -Math.sin(v.yaw) };
-      put(mx + r.x * .82, mz + r.z * .82, sy, d + .1); put(mx - r.x * .82, mz - r.z * .82, sy, d + .1); im.instanceMatrix.needsUpdate = true;
+      put(mx + r.x * .82, mz + r.z * .82, sy, d + .1); put(mx - r.x * .82, mz - r.z * .82, sy, d + .1); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
     function clear() { o.scale.set(0, 0, 0); o.updateMatrix(); for (var i = 0; i < N; i++) im.setMatrixAt(i, o.matrix); im.instanceMatrix.needsUpdate = true; idx = 0; last = null; }
     return { upd: upd, clear: clear };
