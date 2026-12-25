@@ -1794,7 +1794,7 @@ html:not(.touch) .touchonly{display:none!important}
       var d = Math.hypot(b.x - last.x, b.z - last.z); if (d > 6) { last = b; return; } if (d < .55) return;
       var mx = (b.x + last.x) / 2, mz = (b.z + last.z) / 2, sy = Math.atan2(-(b.x - last.x), -(b.z - last.z)); last = b; if (riverD(mx, mz) < RW) return;
       var r = { x: Math.cos(v.yaw), z: -Math.sin(v.yaw) };
-      put(mx + r.x * .82, mz + r.z * .82, sy, d + .1); put(mx - r.x * .82, mz - r.z * .82, sy, d + .1); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      put(mx + r.x * .82, mz + r.z * .82, sy, d + .01); put(mx - r.x * .82, mz - r.z * .82, sy, d + .01); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
     function clear() { o.scale.set(0, 0, 0); o.updateMatrix(); for (var i = 0; i < N; i++) im.setMatrixAt(i, o.matrix); im.instanceMatrix.needsUpdate = true; idx = 0; last = null; }
     return { upd: upd, clear: clear };
