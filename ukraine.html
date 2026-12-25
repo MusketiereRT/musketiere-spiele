@@ -1882,6 +1882,22 @@ html:not(.touch) .touchonly{display:none!important}
     betuel: { id: "betuel", name: "Betül", role: "Koordinatorin", vest: 0x1f8a8a, skin: 0xd8a982, helm: 0xf4f4ee, walk: 1.08, dmg: 1, fcMax: 1, fcRegen: 1, fcDrain: 1, radio: .65, hp: .9, fuel: 1,
       plus: ["Läuft 8 % schneller", "Hilfe per Funk 35 % schneller"], minus: ["10 % weniger Gesundheit"] }
   }, AV = AVS.markus, AVSEL = false;
+  /* Winterkleidung für die Schnee-Level: wattierte Jacke im Westenblau, dunkle Handschuhe, Stiefel bis über die Knöchel */
+  function winterize(g, jacketHex, vestHex, skinHex) {
+    var BLUE = 0x2a5aa6, J = new T.MeshLambertMaterial({ color: BLUE }), Q = new T.MeshLambertMaterial({ color: 0x1b3f7c }), GL = new T.MeshLambertMaterial({ color: 0x23272e }), BT = new T.MeshLambertMaterial({ color: 0x2a2420, flatShading: true }), FUR = new T.MeshLambertMaterial({ color: 0xd9d2c4 });
+    var body = g.children[0]; function hx(o) { return o && o.material && o.material.color && o.material.color.getHex ? o.material.color.getHex() : -1; }
+    function add(par, geo, m, x, y, z) { var o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; }
+    body.children.slice().forEach(function (c) { var h = hx(c); if (h === jacketHex) { c.material = J; c.scale.x *= 1.07; c.scale.z *= 1.1; } else if (h === vestHex) { c.material = J; c.scale.x *= 1.04; c.scale.z *= 1.06; } else if (h === 0xf3f6fb && Math.abs(c.position.y - 1.39) < .15) c.visible = false; });
+    add(body, new T.CylinderGeometry(.285, .27, .22, 20), J, 0, 1.05, 0).scale.z = .7;
+    [1.15, 1.39, 1.61].forEach(function (y) { add(body, new T.CylinderGeometry(.302, .302, .025, 20), Q, 0, y, 0).scale.z = .72; });
+    add(body, new T.CylinderGeometry(.17, .2, .16, 16), J, 0, 1.74, 0).scale.z = .9;
+    var hood = add(body, new T.TorusGeometry(.17, .065, 8, 16, Math.PI * 1.2), J, 0, 1.79, .1); hood.rotation.x = Math.PI / 2; hood.rotation.z = Math.PI * .9;
+    (g.userData.ar || []).forEach(function (piv) { piv.traverse(function (o) { var h = hx(o); if (h === jacketHex) { o.material = J; o.scale.x *= 1.22; o.scale.z *= 1.22; } else if (h === skinHex && o.isMesh) { o.material = GL; o.scale.multiplyScalar(1.12); } }); add(piv, new T.CylinderGeometry(.1, .1, .022, 12), Q, 0, -.17, 0); });
+    (g.userData.lg || []).forEach(function (piv) { var kn = null; piv.children.forEach(function (c) { if (c.isGroup) kn = c; }); if (!kn) return; var w = .22, hh = .95;
+      add(kn, new T.CylinderGeometry(w * .42, w * .4, .24, 12), BT, 0, -hh * .48 + .17, 0); add(kn, new T.CylinderGeometry(w * .45, w * .45, .05, 12), FUR, 0, -hh * .48 + .29, 0);
+      kn.children.forEach(function (o) { if (o.isMesh && hx(o) === 0x2a2420 && o.geometry.type === "SphereGeometry") { o.scale.x *= 1.12; o.scale.z *= 1.08; o.scale.y *= 1.15; } }); });
+    return g;
+  }
   function figure(vest, skin, scale, scarf, helmHex, uni) {
     var g = new T.Group(), L = function (c) { return new T.MeshLambertMaterial({ color: c, flatShading: true }); };
     var jacket = L(uni ? 0xf1f3f6 : vest), pants = L(uni ? 0xb08c52 : 0x1c2433), skinM = L(skin), white = L(0xf3f6fb), boot = L(0x2a2420);
@@ -1900,7 +1916,7 @@ html:not(.touch) .touchonly{display:none!important}
     g.scale.setScalar(scale || 1); g.userData = { lg: lg, ar: ar, ph: 0 }; g.userData.fig = true; return g;
   }
   function buildAvatar(id) {
-    var a = AVS[id], g = figure(a.vest, a.skin, 1, null, a.helm, true), body = g.children[0], H = new T.Group(); body.add(H);
+    var a = AVS[id], g = winterize(figure(a.vest, a.skin, 1, null, a.helm, true), 0xf1f3f6, 0x2a5aa6, a.skin), body = g.children[0], H = new T.Group(); body.add(H);
     body.children.slice().forEach(function (c) { if (c === H || !c.geometry) return; if (c.position.y >= 1.75 && c.position.z <= .05) { H.add(c); var gp = c.geometry.parameters || {}; if (FACE && [FACE.gE, FACE.gP, FACE.gB, FACE.gN, FACE.gM].indexOf(c.geometry) >= 0) c.visible = false; if ((gp.radius === .2 && gp.widthSegments === 10) || gp.height === .03) c.visible = false; if (gp.radius === .215 && !a.helm) c.visible = false; /* runde Haarkappe ersetzt die alte Haube */ } });
     function mk(par, geo, col, x, y, z) { var o = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, flatShading: true })); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; }
     function xp(geo, col, x, y, z) { return mk(body, geo, col, x, y, z); }
