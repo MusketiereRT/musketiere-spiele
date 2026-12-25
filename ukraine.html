@@ -1778,6 +1778,27 @@ html:not(.touch) .touchonly{display:none!important}
     return g;
   }
   var vehModel = makeVehicle(); vehModel.rotation.order = "YXZ"; scene.add(vehModel);
+  /* Reifenspuren im Schnee: zwei Spuren der Hinterräder, Ringpuffer */
+  var TRK = (function () {
+    var N = 900, geo = new T.PlaneGeometry(.34, .66); geo.rotateX(-Math.PI / 2);
+    var mat = new T.MeshBasicMaterial({ color: 0x7f8a9a, transparent: true, opacity: .42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    var im = new T.InstancedMesh(geo, mat, N); im.frustumCulled = false; im.userData.noCam = true; im.renderOrder = 1;
+    var o = new T.Object3D(); o.rotation.order = "YXZ"; o.scale.set(0, 0, 0); o.updateMatrix(); for (var i = 0; i < N; i++) im.setMatrixAt(i, o.matrix); im.instanceMatrix.needsUpdate = true; scene.add(im);
+    var idx = 0, last = null;
+    function put(x, z, yaw, len) { var f = { x: -Math.sin(yaw), z: -Math.cos(yaw) }, r = { x: Math.cos(yaw), z: -Math.sin(yaw) }; var hF = hAt(x + f.x * .4, z + f.z * .4), hB = hAt(x - f.x * .4, z - f.z * .4), hR = hAt(x + r.x * .3, z + r.z * .3), hL = hAt(x - r.x * .3, z - r.z * .3);
+      o.position.set(x, (hF + hB) / 2 + .035, z); o.rotation.set(Math.atan2(hF - hB, .8), yaw, Math.atan2(hR - hL, .6)); o.scale.set(1, 1, len / .66); o.updateMatrix(); im.setMatrixAt(idx, o.matrix); idx = (idx + 1) % N; }
+    function upd(v) {
+      if (!S || !S.inVeh && !S.tow) { last = null; return; }
+      var b = { x: v.x + Math.sin(v.yaw) * 1.25, z: v.z + Math.cos(v.yaw) * 1.25 };
+      if (!last) { last = b; return; }
+      var d = Math.hypot(b.x - last.x, b.z - last.z); if (d > 6) { last = b; return; } if (d < .55) return;
+      var mx = (b.x + last.x) / 2, mz = (b.z + last.z) / 2, sy = Math.atan2(-(b.x - last.x), -(b.z - last.z)); last = b; if (riverD(mx, mz) < RW) return;
+      var r = { x: Math.cos(v.yaw), z: -Math.sin(v.yaw) };
+      put(mx + r.x * .82, mz + r.z * .82, sy, d + .1); put(mx - r.x * .82, mz - r.z * .82, sy, d + .1); im.instanceMatrix.needsUpdate = true;
+    }
+    function clear() { o.scale.set(0, 0, 0); o.updateMatrix(); for (var i = 0; i < N; i++) im.setMatrixAt(i, o.matrix); im.instanceMatrix.needsUpdate = true; idx = 0; last = null; }
+    return { upd: upd, clear: clear };
+  })();
   var headL = new T.SpotLight(0xfff0cc, 0, 110, .62, .45, 1), headT = new T.Object3D(); headL.position.set(0, 1.2, -2.9); headT.position.set(0, .2, -28); vehModel.add(headL); vehModel.add(headT); headL.target = headT;
   // Ladeplätze auf der Pritsche
   var truckSlots = [[-.5, 1.35, 0], [.5, 1.35, 0], [-.5, 2.3, 0], [.5, 2.3, 0], [.5, 2.3, .86]].map(function (p, i) {
@@ -2434,7 +2455,7 @@ html:not(.touch) .touchonly{display:none!important}
     x2Reset(); truckSlots.forEach(function (c) { c.visible = false; });
     palletCrates.forEach(function (c) { c.visible = false; });
     applyHort(0); confetti.forEach(function (c) { c.live = false; c.m.visible = false; }); $("cheer").hidden = true; $("talk").hidden = true; engineOff(); droneSound(0); resetHazards();
-    applyPerks();
+    applyPerks(); TRK.clear();
     S.run = true;
   }
 
@@ -2910,6 +2931,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (Math.hypot(px - WS.x, pz - WS.z) < 18 || Math.hypot(px - HAM.x, pz - HAM.z) < 32 || Math.hypot(px - HORT.x, pz - HORT.z) < 45 || Math.hypot(px - BIDUR.x, pz - BIDUR.z) < 22 || Math.hypot(px - CAMP.x, pz - CAMP.z) < 30) return false;
       for (var i = 0; i < SHELTERS.length; i++) if (Math.hypot(px - SHELTERS[i].x, pz - SHELTERS[i].z) < 32) return false;
       var mv = window.MILV || []; for (var j = 0; j < mv.length; j++) if (Math.hypot(px - mv[j].x, pz - mv[j].z) < 12) return false;
+      for (var k = 0; k < obst.length; k++) { var qq = { x: px, z: pz }; if (pushOut(qq, 4.2, obst[k])) return false; }
       return true;
     }
     var side = 1;
@@ -2997,7 +3019,7 @@ html:not(.touch) .touchonly{display:none!important}
         explode(q.x, q.z, q.r);
         var vq = Math.hypot(S.veh.x - q.x, S.veh.z - q.z); if (vq < q.r + 1.4) damage(q.dv, true);
         if (vq < q.r + 9 && S.tth && S.tk < S.tth.length && !S.tow && !S.hitBreak && S.dst > 120 && (S.stage === 3 || S.stage === 5) && Math.random() < (vq < q.r + 1.4 ? .55 : .3)) S.hitBreak = S.time || .01;
-        else if (vq < q.r + 7 && S.inVeh && !S.flatDone && !S.flat && Math.random() < .35) S.flatHit = true;
+        else if (vq < q.r + 7 && S.inVeh && !S.flatDone && !S.flat && (S.stage === 3 || S.stage === 5) && S.time > 180 && Math.random() < .35) S.flatHit = true;
         if (!S.inVeh && Math.hypot(S.pl.x - q.x, S.pl.z - q.z) < q.r * .85) damage(q.dp);
         q.ring.use = false; q.ring.m.visible = false; S.imp.splice(i, 1);
       }
@@ -3470,9 +3492,9 @@ html:not(.touch) .touchonly{display:none!important}
   function updateFlat(dt) {
     var v = S.veh;
     if (!S.flat) {
-      if (!S.run || !S.inVeh || S.tow || S.flatDone || S.stage < 1 || S.stage === 2 || S.stage === 4 || x2On() || inMF(v.x, v.z, 25) || NETZ.inside(v.x, v.z) || Math.hypot(v.x - CAMP.x, v.z - CAMP.z) < 60 || (S.fpv && S.fpv.on) || CPX.near() || S.time - (S.towDoneT || -1e9) < 45) return;
-      if (S.flatAt === undefined) S.flatAt = Math.random() < .75 ? 380 + Math.random() * 900 : 1e9;
-      var sp = Math.abs(v.speed), hot = clamp((sp - 12) / 10, 0, 1.5); S.drv = (S.drv || 0) + sp * dt * (1 + hot * 1.6 + (terrainAt(v.x, v.z) === "mud" ? 1.5 : 0));
+      if (!S.run || !S.inVeh || S.tow || S.flatDone || S.stage < 3 || S.stage === 4 || S.time < 180 || x2On() || inMF(v.x, v.z, 25) || NETZ.inside(v.x, v.z) || Math.hypot(v.x - CAMP.x, v.z - CAMP.z) < 60 || (S.fpv && S.fpv.on) || CPX.near() || S.time - (S.towDoneT || -1e9) < 45) return;
+      if (S.flatAt === undefined) S.flatAt = Math.random() < .75 ? 250 + Math.random() * 700 : 1e9;
+      var sp = Math.abs(v.speed), hot = clamp((sp - 12) / 10, 0, 1.5); S.drv = (S.drv || 0) + sp * dt * (1 + hot * .9 + (terrainAt(v.x, v.z) === "mud" ? 1 : 0));
       if (sp > 3 && (S.flatHit || S.drv > S.flatAt)) { S.flatWhy = S.flatHit ? "Splitter vom Beschuss haben einen Reifen aufgeschlitzt. Steigt aus und wechselt das Rad." : (hot > .8 ? "Bei dem Tempo hat ein Schlagloch den Reifen zerstört. Steigt aus und wechselt das Rad." : null); flatStart(); }
       return;
     }
@@ -3935,7 +3957,7 @@ html:not(.touch) .touchonly{display:none!important}
   function updateVisuals(now, A, dt, on) {
     var v = S.veh;
     var hF = hAt(v.x - Math.sin(v.yaw) * 1.8, v.z - Math.cos(v.yaw) * 1.8), hB = hAt(v.x + Math.sin(v.yaw) * 1.8, v.z + Math.cos(v.yaw) * 1.8);
-    vehModel.position.set(v.x, (hF + hB) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0), v.z); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6) + (S.flat ? -.04 : 0); var rgx = Math.cos(v.yaw) * .95, rgz = -Math.sin(v.yaw) * .95, hRr = hAt(v.x + rgx, v.z + rgz), hLl = hAt(v.x - rgx, v.z - rgz); vehModel.position.y = Math.max(vehModel.position.y, (hRr + hLl) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0)); vehModel.rotation.z = clamp(Math.atan2(hRr - hLl, 1.9), -.45, .45) + (S.flat ? (S.flat.work > 1.2 ? .015 : -.07) : 0); if (S.flat && S.flat.work > 1.2) vehModel.position.y += .08;
+    vehModel.position.set(v.x, (hF + hB) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0), v.z); TRK.upd(v); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6) + (S.flat ? -.04 : 0); var rgx = Math.cos(v.yaw) * .95, rgz = -Math.sin(v.yaw) * .95, hRr = hAt(v.x + rgx, v.z + rgz), hLl = hAt(v.x - rgx, v.z - rgz); vehModel.position.y = Math.max(vehModel.position.y, (hRr + hLl) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0)); vehModel.rotation.z = clamp(Math.atan2(hRr - hLl, 1.9), -.45, .45) + (S.flat ? (S.flat.work > 1.2 ? .015 : -.07) : 0); if (S.flat && S.flat.work > 1.2) vehModel.position.y += .08;
     vehModel.updateMatrixWorld(true);
     wheelPivots.forEach(function (w) { w.rotation.x -= v.speed * dt * 1.8; });
     if (S.hp < 40 && Math.random() < dt * 9) puff(v.x - Math.sin(v.yaw) * 1.8, hAt(v.x, v.z) + 1.6, v.z - Math.cos(v.yaw) * 1.8, 1, 0x2a2724);
