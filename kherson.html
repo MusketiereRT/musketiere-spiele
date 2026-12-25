@@ -1599,7 +1599,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (id === "markus") { [-1, 1].forEach(function (s) { mk(H, new T.TorusGeometry(.07, .012, 6, 14), gc, s * .085, 1.845, -.178); }); xh(.05, .014, .014, gc, 0, 1.86, -.178); }
       else { [-1, 1].forEach(function (s) { var ex = s * .085; xh(.14, .016, .018, gc, ex, 1.892, -.178); xh(.14, .016, .018, gc, ex, 1.798, -.178); xh(.016, .1, .018, gc, ex - .064, 1.845, -.178); xh(.016, .1, .018, gc, ex + .064, 1.845, -.178); }); xh(.04, .016, .018, gc, 0, 1.87, -.178); /* feinere Brille */ }
     }
-    if (id === "betuel") { xp(new T.BoxGeometry(.05, .37, .02), 0x1d3f7a, -.085, 1.475, -.207).rotation.z = .25; xp(new T.BoxGeometry(.05, .37, .02), 0x1d3f7a, .085, 1.475, -.207).rotation.z = -.25; xp(new T.BoxGeometry(.17, .23, .03), 0xf6f6f2, 0, 1.2, -.217); xp(new T.BoxGeometry(.17, .06, .035), 0x2f62b8, 0, 1.28, -.219); xp(new T.BoxGeometry(.07, .07, .035), 0xc99a73, 0, 1.19, -.219); }
+    if (id === "betuel") { xp(new T.BoxGeometry(.05, .37, .02), 0x1d3f7a, -.07, 1.475, -.207).rotation.z = .17; xp(new T.BoxGeometry(.05, .37, .02), 0x1d3f7a, .07, 1.475, -.207).rotation.z = -.17; xp(new T.BoxGeometry(.17, .23, .03), 0xf6f6f2, 0, 1.2, -.217); xp(new T.BoxGeometry(.17, .06, .035), 0x2f62b8, 0, 1.28, -.219); xp(new T.BoxGeometry(.07, .07, .035), 0xc99a73, 0, 1.19, -.219); }
     var blg = logoPlane(.42); blg.position.set(0, 1.46, a.helm != null ? .455 : .205); body.add(blg);
     H.position.y = .14; var HSC = 1.16; H.scale.setScalar(HSC); H.position.y = .14 + 1.7 * (1 - HSC); /* größerer Kopf: aus der Ferne besser erkennbar */
     return g;
