@@ -2061,7 +2061,7 @@ html:not(.touch) .touchonly{display:none!important}
     }
     /* abgeschattete oder zu steile Punkte unter das Gelände senken: der Lichtfleck endet dort, statt sich über die Kante zu spannen */
     for (var k2 = 0; k2 < NU * NV; k2++) if (Cc[k2] < .99) P[k2 * 3 + 1] -= (1 - Cc[k2]) * 3.5;
-    BEAM.m.geometry.attributes.position.needsUpdate = true; BEAM.m.material.opacity = .8 * k;
+    BEAM.m.geometry.attributes.position.needsUpdate = true; BEAM.m.material.opacity = .55 * k;
   }
   // Ladefläche: 3 Reihen × 2 Plätze, je Reihe ein Spanngurt
   var BEDY = 1.455, BSC = .85, ROWZ = [.97, 1.69, 2.41], ROWN = ["vorn", "Mitte", "hinten"], BSLOT = [], BIT = [], STRAPS = [];
@@ -3830,19 +3830,19 @@ function updateRiver(A, dt) {
     if (el > 5000) { WP.done = true; if (WP.n / el * 1000 < 36) { WATER.visible = false; WATER0.visible = true; } }
   }
   function applyDay() {
-    var d = S ? clamp((S.time - 150) / 320, 0, 1) * .78 : 0; lampK = sstep(.04, .4, d / .78); if (Math.abs(d - lastD) < .002 && Math.abs(RAIN.k - (applyDay.rk || 0)) < .004) return; lastD = d; applyDay.rk = RAIN.k;
+    /* Dämmerung statt schwarzer Nacht: wird langsamer dunkel und bleibt bei Abendstimmung (DMAX) */ var DMAX = .55, d = S ? sstep(0, 1, clamp((S.time - 180) / 620, 0, 1)) * DMAX : 0; lampK = sstep(.04, .4, d / DMAX); if (Math.abs(d - lastD) < .002 && Math.abs(RAIN.k - (applyDay.rk || 0)) < .004) return; lastD = d; applyDay.rk = RAIN.k;
     mix3(tmpC, FOGD, FOGU, FOGN, d); if (RAIN.k > .005) tmpC.lerp(RAINC, RAIN.k * .55); scene.background.copy(tmpC); scene.fog.color.copy(tmpC); scene.fog.far = lerp(lerp(560, 170, d), 120, RAIN.k);
     sky.material.color.copy(mix3(tmpC, SKYD, SKYU, SKYN, d));
     cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d));
-    hemi.intensity = lerp(.64, .22, d); sun.intensity = lerp(1.8, 0, sstep(.3, .95, d));
+    hemi.intensity = lerp(.64, .55, d / DMAX); sun.intensity = lerp(1.8, .7, sstep(.1, 1, d / DMAX));
     sun.color.copy(mix3(tmpC, new T.Color(0xffc68c), new T.Color(0xff8a4a), new T.Color(0x445577), d));
-    SUN.set(.7, lerp(.31, .05, Math.min(1, d * 1.4)), .6).normalize();
-    sky.material.uniforms.sunDir.value.copy(SUN); sky.material.uniforms.glowC.value.copy(mix3(tmpC, new T.Color(0xffe6b8), new T.Color(0xff9a5a), new T.Color(0x553a40), d)); sky.material.uniforms.glowK.value = lerp(.45, .1, sstep(.6, .95, d / .78));
+    SUN.set(.7, lerp(.31, .17, d / DMAX), .6).normalize(); /* Sonne bleibt etwas höher: weniger lange, schwarze Schatten über dem Weg */
+    sky.material.uniforms.sunDir.value.copy(SUN); sky.material.uniforms.glowC.value.copy(mix3(tmpC, new T.Color(0xffe6b8), new T.Color(0xff9a5a), new T.Color(0x553a40), d)); sky.material.uniforms.glowK.value = lerp(.45, .22, sstep(.6, .95, d / DMAX));
     sunDisc.visible = sunHalo.visible = d < .8; sunDisc.material.color.copy(mix3(tmpC, new T.Color(0xfff0cf), new T.Color(0xff9a50), new T.Color(0xff7a40), d));
     if (RAIN.k > .005) { var rg = new T.Color(0x7d858e); sky.material.color.lerp(rg, RAIN.k * .65); cloudMat.color.copy(mix3(tmpC, CLD, CLU, CLN, d).lerp(new T.Color(0x6a7079), RAIN.k * .7)); sun.intensity *= 1 - .7 * RAIN.k; if (RAIN.k > .35) sunDisc.visible = sunHalo.visible = false; if (sky.material.uniforms && sky.material.uniforms.glowK) sky.material.uniforms.glowK.value *= 1 - .8 * RAIN.k; }
     renderer.toneMappingExposure = lerp(1.17, 1.08, d);
     if (WATER) { var wu = WATER.material.uniforms; wu.sunColor.value.copy(sun.color).multiplyScalar(.35 + sun.intensity * .5); wu.waterColor.value.setHex(0x5a5236).lerp(new T.Color(0x1b2433), d); wu.sunDirection.value.copy(SUN); }
-    headL.intensity = sstep(.12, .5, d) * 9; headN.intensity = sstep(.12, .5, d) * 3.2; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.12, .5, d) * .9; }); goalBeam.material.opacity = .28 + .4 * (d / .78);
+    headL.intensity = sstep(.2, .5, d) * 5; headN.intensity = sstep(.2, .5, d) * 1.8; dustK = lerp(1, .22, sstep(.2, .7, d)); dust.forEach(function (u) { u.m.material.color.copy(DUSTC).multiplyScalar(dustK); }); HLG.forEach(function (g2) { g2.material.opacity = sstep(.2, .5, d) * .9; }); goalBeam.material.opacity = .28 + .4 * (d / DMAX);
   }
   function skyFollow(now) {
     sky.position.copy(camera.position);
