@@ -310,7 +310,7 @@ html.touch #joy{display:block}
       var self = selfFn ? selfFn() : null, c = new T.Vector3(), lowEnd = qOf(3.1, new T.Vector3()), blk = [];
       for (var i = 0; i < roots.length; i++) { var q = roots[i], o = q.o; if (!o.visible || !o.parent || q.small || q.pole) continue; c.copy(q.lc).applyMatrix4(o.matrixWorld);
         if (Math.min(segDist(c, P, C), segDist(c, P, lowEnd)) > q.r + .6) continue; if (q.flat && c.y < .3) continue; if (!vis(o)) continue; if (self && (o === self || isIn(o, self))) continue;
-        var me = o.matrixWorld.elements; if (me[12] !== q.me[0] || me[13] !== q.me[1] || me[14] !== q.me[2]) { q.box.setFromObject(o); q.me = me.slice(12, 15); } if (q.box.containsPoint(C)) continue; blk.push(o); }
+        var me = o.matrixWorld.elements; if (me[12] !== q.me[0] || me[13] !== q.me[1] || me[14] !== q.me[2]) { q.box.setFromObject(o); q.me = me.slice(12, 15); } if (q.box.containsPoint(P)) continue; /* nur auslassen, wenn die Figur selbst drinsteht (Zelt, Schutzraum), nicht wenn die Kamera schon in der Wand steckt */ blk.push(o); }
       // Strahlen von Brust und Kopf zur Kamera. Kleine Hindernisse nahe der Figur (Pfosten, Dächer, Stapel) werden
       // ausgeblendet, große weiter weg (Wände, Häuser, Fahrzeuge) holen die Kamera heran.
       var tdr = 1, tf = 1; H.copy(P); H.y += .4;
