@@ -1359,15 +1359,15 @@ html:not(.touch) .touchonly{display:none!important}
   var bagMat = new T.MeshLambertMaterial({ color: 0xb89a6a, flatShading: true }), strapMat2 = new T.MeshLambertMaterial({ color: 0x2f6fdb });
   function solMats() {
     if (!solMats.m) {
-      var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d"); x.fillStyle = "#1f62d6"; x.fillRect(0, 0, 128, 128); x.strokeStyle = "#ffffff"; x.lineWidth = 6; x.strokeRect(8, 8, 112, 112); x.fillStyle = "#ffffff"; x.textAlign = "center"; x.font = "bold 52px Barlow, Arial, sans-serif"; x.fillText("SoL", 64, 82);
-      var side = new T.MeshLambertMaterial({ map: new T.CanvasTexture(c), flatShading: true }), plain = new T.MeshLambertMaterial({ color: 0x1f62d6, flatShading: true });
-      solMats.m = [side, side, plain, plain, side, side];
+      var plain = new T.MeshLambertMaterial({ color: 0x1f62d6, flatShading: true });
+      solMats.m = [plain, plain, plain, plain, plain, plain];
+      solMats.logo = logoTex ? new T.MeshLambertMaterial({ map: logoTex, polygonOffset: true, polygonOffsetFactor: -2 }) : null;
     }
     return solMats.m;
   }
   function makeCrate(kind) {
     var g = new T.Group();
-    if (kind === 2) { var sbm = solMats(), sbx = new T.Mesh(new T.BoxGeometry(.86, .62, .74), sbm); sbx.castShadow = true; g.add(sbx); return g; }
+    if (kind === 2) { var sbm = solMats(), sbx = new T.Mesh(new T.BoxGeometry(.86, .62, .74), sbm); sbx.castShadow = true; g.add(sbx); /* 3MRT-Logo auf allen vier Seiten */ if (solMats.logo) [[0, .3705, 0, .66], [Math.PI, -.3705, 0, .66], [Math.PI / 2, 0, .4305, .58], [-Math.PI / 2, 0, -.4305, .58]].forEach(function (q) { var lp = new T.Mesh(new T.PlaneGeometry(q[3], q[3] / LOGO_AR), solMats.logo); lp.rotation.y = q[0]; lp.position.set(q[2], .02, q[1]); g.add(lp); }); return g; }
     if (!kind) {
       var b = new T.Mesh(new T.BoxGeometry(.7, .85, .6), ironMat); b.castShadow = true; g.add(b);
       var top = new T.Mesh(new T.BoxGeometry(.78, .08, .68), ironMat); top.position.y = .46; g.add(top);
