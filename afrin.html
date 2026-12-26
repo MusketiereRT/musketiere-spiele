@@ -2685,7 +2685,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   }
 
   function buildAvatar(id) {
-    var a = AVS[id] || AVX[id], g = figure(a.vest, a.skin, 1, null, a.helm, true), body = g.children[0], H = new T.Group(); body.add(H);
+    var a = AVS[id] || AVX[id], g = figure(a.vest, a.skin, id === "pervin" ? 1.02 : id === "betuel" ? .95 : 1, null, a.helm, true), body = g.children[0], H = new T.Group(); body.add(H);
     body.children.slice().forEach(function (c) { if (c === H || !c.geometry) return; if (c.position.y >= 1.75 && c.position.z <= .05) { H.add(c); var gp = c.geometry.parameters || {}; if (FACE && [FACE.gE, FACE.gP, FACE.gB, FACE.gN, FACE.gM].indexOf(c.geometry) >= 0) c.visible = false; if ((gp.radius === .2 && gp.widthSegments === 10) || gp.height === .03 || (gp.radius === .215 && !a.helm)) c.visible = false; if (gp.radius === .215 && id === "andy") c.material.color.setHex(0x1c1815); } });
     function mk(par, geo, col, x, y, z) { var o = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, flatShading: true })); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; }
     function xp(geo, col, x, y, z) { return mk(body, geo, col, x, y, z); }
@@ -2702,8 +2702,8 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     }
     if (id === "andy") { xp(new T.CylinderGeometry(.285, .285, .09, 20), 0x5a3d22, 0, 1.06, 0).scale.z = .7; xp(new T.BoxGeometry(.16, .2, .1), 0xf0c33c, .3, .98, -.2); beard(0x1c1815, 0x0e0b09); }
     if (id === "markus") { xp(new T.BoxGeometry(.34, .5, .05), 0xe9e6dc, -.26, 1.12, -.2); beard(0xa8a8a8, 0xc8c8c8); }
-    if (id === "betuel") { xh(.09, .022, .02, 0xb4524f, 0, 1.7, -.168); roundHair(0x2a1a14, "bun", a.helm != null); }
-    if (id === "pervin") { xh(.09, .022, .02, 0xb4524f, 0, 1.7, -.168); roundHair(0x24170f, "long", a.helm != null); }
+    if (id === "betuel") { xh(.09, .022, .02, 0xb4524f, 0, 1.7, -.168); roundHair(0x2a1a14, "short", a.helm != null); }
+    if (id === "pervin") { xh(.09, .022, .02, 0xb4524f, 0, 1.7, -.168); roundHair(0x24170f, "medium", a.helm != null); }
     if (id === "andy") roundHair(0x1c1815, "short", a.helm != null);
     if (id === "markus" && !a.helm) { hb.scale.y = .155; hb.position.y = 1.73; var dome = mk(H, new T.SphereGeometry(.5, 16, 12), sk, 0, 1.88, 0); dome.scale.set(.385, .42, .35); }
     if (id === "markus" || id === "betuel" || id === "pervin") {
