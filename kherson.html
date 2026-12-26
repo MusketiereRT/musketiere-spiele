@@ -2434,7 +2434,64 @@ html:not(.touch) .touchonly{display:none!important}
     var gr = lx2.createLinearGradient(0, lc.height * .6, 0, lc.height); gr.addColorStop(0, "rgba(110,90,60,0)"); gr.addColorStop(1, "rgba(110,90,60,.35)"); lx2.fillStyle = gr; lx2.fillRect(0, 0, lc.width, lc.height);
     var wlm = new T.MeshLambertMaterial({ map: new T.CanvasTexture(lc), polygonOffset: true, polygonOffsetFactor: -2 });
     var tent = teamTent(9, 13, 4.8, 0xd9d5c8, 0x1c2433, false, wlm, LOGO_AR); tent.position.set(TP.x, ty0, TP.z); add(tent);
-    obst.push({ t: "b", x: TP.x, z: TP.z, hw: 4.6, hd: 6.6, rot: 0 }); CAMB.push({ t: "b", x: TP.x, z: TP.z, hw: 4.5, hd: 6.5, rot: 0, y0: ty0 - 1, y1: ty0 + 4.8 });
+    /* Das Zelt ist begehbar: Wände und Dach von innen sichtbar, vorn eine offene Tür, hinten eine Giebelwand. Drinnen Feldküche,
+       Wassertank und zwei Tische mit Bänken, an denen zwei Frauen und drei Kinder sitzen und Wasser trinken. */
+    (function () {
+      var TW = 9, TD = 13, TH = 4.8, WH = TH * .45, DW = TW * .28, DH = WH + (TH - WH) * .4;
+      var body = tent.children[0], g0 = body.geometry, sg = null; (g0.groups || []).forEach(function (gr) { if (gr.materialIndex === 1) sg = gr; });
+      if (sg && !g0.index) { var ng = new T.BufferGeometry(); ["position", "normal", "uv"].forEach(function (k) { var at = g0.attributes[k]; if (at) ng.setAttribute(k, new T.Float32BufferAttribute(at.array.slice(sg.start * at.itemSize, (sg.start + sg.count) * at.itemSize), at.itemSize)); }); body.geometry = ng; }
+      var tm = new T.MeshLambertMaterial({ color: 0xd9d5c8, flatShading: true, side: T.DoubleSide }); body.material = tm;
+      function gable(hole) { var sh = new T.Shape(); sh.moveTo(-TW / 2, 0); sh.lineTo(TW / 2, 0); sh.lineTo(TW / 2, WH); sh.lineTo(0, TH); sh.lineTo(-TW / 2, WH); sh.lineTo(-TW / 2, 0);
+        if (hole) { var hp = new T.Path(); hp.moveTo(-DW / 2, 0.01); hp.lineTo(-DW / 2, DH); hp.lineTo(DW / 2, DH); hp.lineTo(DW / 2, 0.01); hp.lineTo(-DW / 2, 0.01); sh.holes.push(hp); }
+        var m = new T.Mesh(new T.ShapeGeometry(sh), tm); m.castShadow = true; m.receiveShadow = true; return m; }
+      var gb = gable(false); gb.position.z = -TD / 2; tent.add(gb); var gf = gable(true); gf.position.z = TD / 2; tent.add(gf);
+      tent.children.forEach(function (c) { if (c.geometry && c.geometry.type === "PlaneGeometry" && Math.abs(c.position.z - (TD / 2 + .02)) < .01 && c.material && c.material.color && c.material.color.getHex() === 0x1c2433) c.visible = false; });
+      var M = function (c) { return new T.MeshLambertMaterial({ color: c, flatShading: true }); };
+      function bx(w, h, d, c, x, y, z, par) { var o = new T.Mesh(new T.BoxGeometry(w, h, d), M(c)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; (par || tent).add(o); return o; }
+      function cy(rt, rb, h, c, x, y, z, seg, par) { var o = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 14), M(c)); o.position.set(x, y, z); o.castShadow = true; (par || tent).add(o); return o; }
+      // aufgerollte Türplane über der Öffnung, Boden aus Plane
+      cy(.13, .13, DW + .3, 0x1c2433, 0, DH + .1, TD / 2 + .1, 10).rotation.z = Math.PI / 2;
+      var fl = new T.Mesh(new T.PlaneGeometry(TW - .2, TD - .2), M(0x5a5e55)); fl.rotation.x = -Math.PI / 2; fl.position.y = .04; fl.receiveShadow = true; tent.add(fl);
+      // Feldküche (Gulaschkanone) hinten links: Fahrgestell, Räder, Kessel mit Deckel, Feuerung, Schornstein
+      var FK = new T.Group(); FK.position.set(-2.5, 0, -4.4); tent.add(FK); var OL = 0x4f5a3c;
+      bx(1.3, .12, 2.4, 0x2c2f2a, 0, .52, 0, FK); bx(.08, .08, 1.0, 0x2c2f2a, 0, .5, 1.7, FK);
+      [-1, 1].forEach(function (sx) { var wh2 = cy(.36, .36, .16, 0x1c1c1c, sx * .74, .36, .1, 16, FK); wh2.rotation.z = Math.PI / 2; cy(.12, .12, .18, 0x6a6a62, sx * .74, .36, .1, 8, FK).rotation.z = Math.PI / 2; });
+      bx(1.1, .55, 1.1, OL, 0, .86, -.35, FK); cy(.5, .5, .75, OL, 0, 1.45, -.35, 18, FK); cy(.54, .54, .06, 0x3e4730, 0, 1.85, -.35, 18, FK); cy(.06, .06, .14, 0x2a2a2a, 0, 1.93, -.35, 8, FK);
+      bx(.5, .5, .55, OL, 0, .95, .6, FK); cy(.07, .07, 1.35, 0x3a3a38, .3, 1.75, .7, 8, FK); bx(.28, .18, .04, 0x1a1a1a, 0, .85, .89, FK);
+      bx(.9, .06, .5, 0x8a8e94, .95, .95, -.4, FK); cy(.17, .15, .3, 0xb8bcc2, .95, 1.13, -.4, 12, FK);
+      // großer Wassertank (IBC im Gitterkäfig) hinten rechts mit Zapfhahn, daneben Becher
+      var WT = new T.Group(); WT.position.set(2.6, 0, -4.6); tent.add(WT);
+      bx(1.25, .14, 1.05, 0x8a6a48, 0, .07, 0, WT); var tank = new T.Mesh(new T.BoxGeometry(1.15, 1.05, .95), new T.MeshLambertMaterial({ color: 0xdfe8ee, transparent: true, opacity: .9 })); tank.position.set(0, .68, 0); WT.add(tank);
+      var wl = new T.Mesh(new T.BoxGeometry(1.12, .62, .92), new T.MeshLambertMaterial({ color: 0x8fc4e6, transparent: true, opacity: .55 })); wl.position.set(0, .47, 0); WT.add(wl);
+      for (var gi = -2; gi <= 2; gi++) { bx(.03, 1.08, .98, 0x9aa0a6, gi * .28, .68, 0, WT); bx(1.18, .03, .98, 0x9aa0a6, 0, .18 + (gi + 2) * .26, 0, WT); }
+      cy(.09, .09, .14, 0xe8e4d8, 0, 1.27, 0, 10, WT); bx(.1, .1, .16, 0x2f6fdb, 0, .3, .55, WT);
+      bx(.9, .05, .5, 0xe0dcd2, -1.05, .78, .3, WT); [[-.4, -.2], [.4, -.2], [-.4, .2], [.4, .2]].forEach(function (q) { bx(.04, .76, .04, 0x555555, -1.05 + q[0], .38, .3 + q[1], WT); });
+      for (var ci = 0; ci < 6; ci++) cy(.04, .035, .1, 0xf2f2ee, -1.35 + (ci % 3) * .14, .86, .2 + Math.floor(ci / 3) * .16, 8, WT);
+      // zwei Tische mit Bänken, Becher und Flaschen
+      var seats = [];
+      [-1.9, 1.9].forEach(function (tx, ti) {
+        bx(.8, .06, 2.3, 0xb89a72, tx, .76, .9, null); [[-.32, -1], [.32, -1], [-.32, 1], [.32, 1]].forEach(function (q) { bx(.05, .74, .05, 0x5a4632, tx + q[0], .37, .9 + q[1]); });
+        [-1, 1].forEach(function (sd) { bx(.3, .05, 2.2, 0xa88a62, tx + sd * .72, .45, .9, null); [-.95, .95].forEach(function (lz) { bx(.05, .44, .26, 0x5a4632, tx + sd * .72, .22, .9 + lz); }); });
+        for (var k = 0; k < 4; k++) cy(.04, .035, .1, 0xf2f2ee, tx + (k % 2 ? .18 : -.2), .84, .2 + k * .45, 8);
+        cy(.06, .06, .26, 0x9fd0f0, tx + .05, .92, 1.5, 10);
+        seats.push({ x: tx - .72, z: .35, ry: -Math.PI / 2, t: ti }, { x: tx - .72, z: 1.35, ry: -Math.PI / 2, t: ti }, { x: tx + .72, z: .6, ry: Math.PI / 2, t: ti }, { x: tx + .72, z: 1.5, ry: Math.PI / 2, t: ti });
+      });
+      // zwei Frauen, drei Kinder; einige trinken gerade, andere halten den Becher auf dem Tisch
+      [["w", 0, 0, true], ["c", 2, 1, false], ["c", 1, 2, true], ["w", 4, 5, false], ["c", 6, 6, true]].forEach(function (pp) {
+        var st = seats[pp[1]], h = civPerson(pp[0], pp[2]), sc = h.g.scale.x || 1; h.g.userData.fig = true;
+        h.g.position.set(st.x, .475 - .78 * sc, st.z); h.g.rotation.y = st.ry; sitPose(h, true); tent.add(h.g);
+        var cup = new T.Mesh(new T.CylinderGeometry(.045, .038, .11, 8), M(0xf2f2ee)); cup.position.set(0, -.62, -.04); h.armR.add(cup);
+        if (pp[3]) { h.armR.rotation.x = 2.25; h.armR.rotation.z = -.3; } else { h.armR.rotation.x = h.armL.rotation.x = .9; }
+      });
+      // Kollision: Wände mit Türöffnung, Einbauten; Kamera bleibt unter dem Dach
+      var X = TP.x, Z = TP.z, y0 = ty0;
+      obst.push({ t: "b", x: X - TW / 2, z: Z, hw: .2, hd: TD / 2 + .1, rot: 0 }, { t: "b", x: X + TW / 2, z: Z, hw: .2, hd: TD / 2 + .1, rot: 0 }, { t: "b", x: X, z: Z - TD / 2, hw: TW / 2 + .1, hd: .2, rot: 0 });
+      [-1, 1].forEach(function (sd) { var cx = sd * (DW / 2 + (TW / 2 - DW / 2) / 2), hw = (TW / 2 - DW / 2) / 2; obst.push({ t: "b", x: X + cx, z: Z + TD / 2, hw: hw, hd: .2, rot: 0 }); CAMB.push({ t: "b", x: X + cx, z: Z + TD / 2, hw: hw, hd: .15, rot: 0, y0: y0 - 1, y1: y0 + TH }); });
+      CAMB.push({ t: "b", x: X, z: Z + TD / 2, hw: DW / 2, hd: .15, rot: 0, y0: y0 + DH, y1: y0 + TH });
+      [[0, 1.5, TH], [1.5, 3, TH - (TH - WH) * 1.5 / (TW / 2)], [3, TW / 2 + .3, TH - (TH - WH) * 3 / (TW / 2)]].forEach(function (st) { [-1, 1].forEach(function (sd) { if (st[0] === 0 && sd > 0) return; var hw = st[0] === 0 ? 1.5 : (st[1] - st[0]) / 2, cx = st[0] === 0 ? 0 : sd * (st[0] + st[1]) / 2; CAMB.push({ t: "b", x: X + cx, z: Z, hw: hw, hd: TD / 2, rot: 0, y0: y0 + st[2] - .15, y1: y0 + 12 }); }); });
+      obst.push({ t: "b", x: X - 2.5, z: Z - 4.4, hw: .8, hd: 1.4, rot: 0 }, { t: "b", x: X + 2.2, z: Z - 4.4, hw: 1.2, hd: .7, rot: 0 });
+      [-1.9, 1.9].forEach(function (tx) { obst.push({ t: "b", x: X + tx, z: Z + .9, hw: .95, hd: 1.25, rot: 0 }); });
+    })();
     // davor Tisch mit Wasser und zwei Bänke für die Geretteten
     var fz = TP.z + 8.2, tab = new T.Mesh(new T.BoxGeometry(2.4, .08, .9), M2(0xe8e4dc)); tab.position.set(TP.x + 5.6, ty0 + .8, fz - .6); add(tab);
     [[-1.1, -.35], [1.1, -.35], [-1.1, .35], [1.1, .35]].forEach(function (q) { var lg = new T.Mesh(new T.BoxGeometry(.06, .8, .06), M2(0x555555)); lg.position.set(TP.x + 5.6 + q[0], ty0 + .4, fz - .6 + q[1]); add(lg); });
@@ -2507,7 +2564,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (i % 3 !== 2) { // Einschlag mit Ruß auf der Seite zum Fluss
         var hx = p.x + (r() - .5) * w * .5, hy = y + h * (.45 + r() * .35), hs = 2 + r() * 1.6;
         var hole = new T.Mesh(new T.BoxGeometry(hs * .55, hs * .45, .6), M2(0x0e0e0e)); hole.position.set(hx, hy, p.z + d / 2 - .22); add(hole);
-        var so = new T.Mesh(new T.PlaneGeometry(hs * 1.9, hs * 2.3), sootM); so.position.set(hx, hy + hs * .55, p.z + d / 2 + .04); add(so);
+        var so = new T.Mesh(new T.PlaneGeometry(hs * 1.7, hs * 2.0), sootM); so.position.set(hx, hy + hs * .1, p.z + d / 2 + .04); add(so);
         var rub = new T.Mesh(new T.DodecahedronGeometry(.9, 0), M2(0x6d6a64)); rub.scale.set(1.6, .45, 1); rub.position.set(hx, y + .2, p.z + d / 2 + 1); add(rub);
       }
     });
