@@ -3107,8 +3107,48 @@ html:not(.touch) .touchonly{display:none!important}
   /* ---------- Spielschleife ---------- */
   var last = performance.now();
   window.__mStage = function () { return S.stage >= 5 ? x2Etp() : S.stage + 1; };
+  /* Entlastung beim Zeichnen (wie in Kherson): Instanzen bekommen eine Hüllkugel über alle Exemplare und werden außerhalb des Bildes
+     weggeschnitten (ändern sich ihre Exemplare später, bleiben sie wie bisher immer sichtbar); winzige Teile werfen keinen Schatten,
+     und Kleinteile entfernter Figuren (Augen, Knöpfe) werden ab 30 m nicht mehr gezeichnet. */
+  var PERFX = (function () {
+    var MODE = "far", INST = [], LODM = [], tC = -1e9, tL = 0, m = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), sc = new T.Vector3(), ws = new T.Vector3();
+    function plain(o) { var mt = o.material; if (Array.isArray(mt)) mt = mt[0]; if (!mt) return false; return !(mt.isMeshBasicMaterial || mt.transparent || (mt.emissive && mt.emissive.getHex && mt.emissive.getHex() !== 0)); }
+    function scan() {
+      if (MODE === "mirror") scene.traverse(function (l) { if (l.isLight && l.shadow && l.shadow.camera) l.shadow.camera.layers.enable(4); });
+      scene.traverse(function (o) {
+        if (o.isInstancedMesh) {
+          if (o.userData.pxC) return; o.userData.pxC = 1;
+          try {
+            var g = o.geometry.clone(); o.geometry = g; if (!g.boundingSphere) g.computeBoundingSphere(); var gc = g.boundingSphere.center, gr = g.boundingSphere.radius, bb = new T.Box3(), P = [], R = [];
+            for (var i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(p, q, sc); var c = gc.clone().applyMatrix4(m); P.push(c); R.push(gr * Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z))); bb.expandByPoint(c); }
+            if (!P.length) return; var cen = bb.getCenter(new T.Vector3()), rr = 0; for (var j = 0; j < P.length; j++) rr = Math.max(rr, P[j].distanceTo(cen) + R[j]);
+            g.boundingSphere = new T.Sphere(cen, rr + .5); o.frustumCulled = true; o.userData.pxV = o.instanceMatrix.version; INST.push(o);
+          } catch (e) { }
+          return;
+        }
+        if (!o.isMesh || o.userData.pxS) return; o.userData.pxS = 1;
+        var gg = o.geometry; if (!gg) return; if (!gg.boundingSphere) gg.computeBoundingSphere(); if (!gg.boundingSphere) return;
+        o.getWorldScale(ws); var r = gg.boundingSphere.radius * Math.max(Math.abs(ws.x), Math.abs(ws.y), Math.abs(ws.z));
+        if (o.castShadow && r < .1) o.castShadow = false;
+        if (o.isSkinnedMesh || !plain(o)) return;
+        if (r < .1) { o.userData.pxM = o.layers.mask; LODM.push(o); if (MODE === "mirror") o.layers.set(4); }
+        else if (MODE === "mirror" && r < .26) o.layers.set(4);
+      });
+    }
+    function tick(now, cam) {
+      for (var i = 0; i < INST.length; i++) { var o = INST[i]; if (!o.userData.pxD && o.instanceMatrix.version !== o.userData.pxV) { o.userData.pxD = 1; o.frustumCulled = false; } }
+      if (now - tC > 4000) { tC = now; scan(); }
+      if (now - tL < 200) return; tL = now; var c = cam.position;
+      for (var j = 0; j < LODM.length; j++) {
+        var o2 = LODM[j], e = o2.matrixWorld.elements, dx = e[12] - c.x, dy = e[13] - c.y, dz = e[14] - c.z, far = dx * dx + dy * dy + dz * dz > 900;
+        if (far !== !!o2.userData.pxF) { o2.userData.pxF = far; if (far) o2.layers.set(5); else if (MODE === "mirror") o2.layers.set(4); else o2.layers.mask = o2.userData.pxM; }
+      }
+    }
+    if (MODE === "mirror") camera.layers.enable(4);
+    return { tick: tick };
+  })();
   function frame(now) {
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame); PERFX.tick(now, camera);
     if (window.__asking) { last = now; keys = {}; joy.x = 0; joy.y = 0; return; }
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (!S || !S.run) { renderSceneIdle(now); return; }

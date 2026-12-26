@@ -4387,7 +4387,7 @@ html:not(.touch) .touchonly{display:none!important}
       if (o.isMesh && !o.isInstancedMesh && !o.userData.lodOK) { o.userData.lodOK = 1; var g3 = o.geometry; if (g3) { if (!g3.boundingSphere) g3.computeBoundingSphere(); o.getWorldScale(ws); var rr3 = g3.boundingSphere.radius * Math.max(ws.x, ws.y, ws.z); if (rr3 < .1) { LODM.push(o); o.layers.set(4); } else if (rr3 < .26) o.layers.set(4); } }
       if (!o.isInstancedMesh || o.userData.cullOK) return; o.userData.cullOK = 1;
       try {
-        var g = o.geometry; if (CULLG) { if (CULLG.has(g)) { g = o.geometry = g.clone(); } CULLG.add(g); }
+        var g = o.geometry = o.geometry.clone();
         if (!g.boundingSphere) g.computeBoundingSphere(); var gc = g.boundingSphere.center, gr = g.boundingSphere.radius, bb = new T.Box3(), P = [], Rr = [];
         for (var i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(p, q, sc); var c = gc.clone().applyMatrix4(m); P.push(c); Rr.push(gr * Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z))); bb.expandByPoint(c); }
         if (!P.length) return; var cen = bb.getCenter(new T.Vector3()), R = 0; for (var j = 0; j < P.length; j++) R = Math.max(R, P[j].distanceTo(cen) + Rr[j]);
