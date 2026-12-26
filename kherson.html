@@ -409,7 +409,9 @@ html:not(.touch) .touchonly{display:none!important}
   function stairH(x, z) { var dx = x - STN.x, dz = z - STN.z, c = Math.cos(STN.ry), s = Math.sin(STN.ry), u = dx * c - dz * s, w = dx * s + dz * c; if (Math.abs(u) > 8 || w < 2 || w > 7.7) return 0; if (w < 5) return .9; return Math.max(0, .9 - .3 * Math.ceil((w - 5) / .9)); }
   function gH(x, z) { return hAt(x, z) + stairH(x, z); }
   var MONP = roadAt(S_MON), MON = roadSide(S_MON, 17);
-  var BAY = { s: S_MON - 2, off: 7.7, w: 4.6, len: 21 }; BAY.p = roadSide(BAY.s, BAY.off);
+  var BAY = { s0: S_MON - 74, s1: S_MON - 15, w: 4.2 }; BAY.p = roadSide(S_MON - 32, 5.7);
+  function bayW(sx) { var a = sstep(BAY.s0, BAY.s0 + 22, sx), b = 1 - sstep(BAY.s1 - 7, BAY.s1, sx); return BAY.w * Math.min(a, b); }
+  function inBay(x, z) { var pr = roadProj(x, z); if (pr.s < BAY.s0 + 14 || pr.s > BAY.s1 - 1.5) return false; var q = roadAt(pr.s), l = Math.hypot(q.tx, q.tz) || 1, off = (-(x - q.x) * q.tz + (z - q.z) * q.tx) / l; return off > 3.5 && off < 3.9 + bayW(pr.s); }
   var FLAT = [{ x: BASE.x, z: BASE.z, r: 64 }, { x: MON.x, z: MON.z, r: 30 }];
   var S_TUN0 = S_MON - 430, FLAGF = null; // Netztunnel ab hier; FLAGF: Sonnenblumenfeld bis zum Horizont
   var CAMP = BASE, TENT = BASE;
@@ -1806,17 +1808,32 @@ html:not(.touch) .touchonly{display:none!important}
     for (var k2 = S_TUN0; k2 < RLEN; k2 += 30) NOGROW.push((function () { var q = roadSide(k2, 0); return { x: q.x, z: q.z, r: 9 }; })());
   })();
 
-  /* Parkbucht rechts vor dem Monument und Betonsperre quer über die Straße dahinter: weiter geht es nicht */
+  /* Parkbucht rechts vor dem Monument: schwingt weit vorher aus der Fahrbahn heraus, ist nahtlos mit ihr verbunden und endet 5 m vor dem Monument.
+     Dahinter eine Betonsperre quer über die Straße: weiter geht es nicht */
   (function () {
-    var q = roadSide(BAY.s, BAY.off), y = hAt(q.x, q.z), g = new T.Group(); g.position.set(q.x, y, q.z); g.rotation.y = q.yaw; scene.add(g);
-    function bx(w, h, d, c, x, yy, z) { var m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color: c })); m.position.set(x, yy, z); m.receiveShadow = true; g.add(m); return m; }
-    bx(BAY.w + .6, .08, BAY.len, 0x5a5d61, -.3, .04, 0);
-    [-1.5, -.5, .5, 1.5].forEach(function (k) { bx(BAY.w - .2, .02, .14, 0xeeeeea, -.1, .09, k * BAY.len / 3); });
-    bx(.14, .02, BAY.len, 0xeeeeea, BAY.w / 2 - .25, .09, 0);
-    bx(.28, .18, BAY.len + .3, 0xbdb8ad, BAY.w / 2 + .1, .09, 0);
+    var c = document.createElement("canvas"); c.width = 64; c.height = 256; var x = c.getContext("2d"), r = rng(5);
+    x.fillStyle = "#4a4a4c"; x.fillRect(0, 0, 64, 256);
+    for (var i = 0; i < 900; i++) { var v = 50 + Math.floor(r() * 60); x.fillStyle = "rgba(" + v + "," + v + "," + v + ",.5)"; x.fillRect(r() * 64, r() * 256, 1 + r() * 2, 1 + r() * 2); }
+    var tex = new T.CanvasTexture(c); tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    var pos = [], uv = [], idx = [], n = 0, E0 = 3.25, curb = [], dash = [], ticks = [];
+    for (var sx = BAY.s0; sx <= BAY.s1 + .01; sx += 1) {
+      var w = bayW(sx), a = roadSide(sx, E0), b = roadSide(sx, 3.6 + w);
+      pos.push(a.x, hAt(a.x, a.z) + .12, a.z, b.x, hAt(b.x, b.z) + .12, b.z); uv.push(0, sx / 14, (3.6 + w - E0) / 7.2, sx / 14);
+      if (n) { var k = (n - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } n++;
+      if (sx > BAY.s0 + 1) { var cq = roadSide(sx, 3.72 + w), yy = hAt(cq.x, cq.z); curb.push({ x: cq.x, y: yy + .2, z: cq.z, sx: .24, sy: .2, sz: 1.06, c: 0xb3afa6, ry: Math.atan2(-(roadSide(sx + .5, 3.72 + bayW(sx + .5)).x - roadSide(sx - .5, 3.72 + bayW(sx - .5)).x), -(roadSide(sx + .5, 3.72 + bayW(sx + .5)).z - roadSide(sx - .5, 3.72 + bayW(sx - .5)).z)) }); }
+      if (w > .6 && Math.round(sx) % 3 === 0) { var dq = roadSide(sx + .75, 3.42); dash.push({ x: dq.x, y: hAt(dq.x, dq.z) + .145, z: dq.z, sx: .12, sy: .01, sz: 1.5, c: 0xe8e4d8, ry: dq.yaw }); }
+    }
+    for (var t = BAY.s0 + 26; t < BAY.s1 - 6; t += 6) { var tq = roadSide(t, 3.6 + BAY.w - .7); ticks.push({ x: tq.x, y: hAt(tq.x, tq.z) + .145, z: tq.z, sx: 1.2, sy: .01, sz: .12, c: 0xe8e4d8, ry: tq.yaw }); }
+    var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    var m = new T.Mesh(g, new T.MeshLambertMaterial({ map: tex, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.receiveShadow = true; scene.add(m);
+    inst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xffffff, map: TX.conc }), curb, false);
+    inst(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), dash.concat(ticks), false);
     var pc = document.createElement("canvas"); pc.width = pc.height = 64; var px = pc.getContext("2d"); px.fillStyle = "#1d4fa8"; px.fillRect(0, 0, 64, 64); px.strokeStyle = "#fff"; px.lineWidth = 3; px.strokeRect(3, 3, 58, 58); px.fillStyle = "#fff"; px.font = "700 46px Arial"; px.textAlign = "center"; px.textBaseline = "middle"; px.fillText("P", 32, 35);
-    bx(.08, 2.3, .08, 0x8a8e94, BAY.w / 2 + .5, 1.15, -BAY.len / 2 + .6);
-    var sg = new T.Mesh(new T.PlaneGeometry(.6, .6), new T.MeshBasicMaterial({ map: cleanTex(pc), side: T.DoubleSide })); sg.position.set(BAY.w / 2 + .5, 2.3, -BAY.len / 2 + .62); sg.rotation.y = Math.PI; g.add(sg);
+    var sp = roadSide(BAY.s0 + 22, 3.6 + BAY.w + .7), sy = hAt(sp.x, sp.z);
+    var post = new T.Mesh(new T.BoxGeometry(.08, 2.3, .08), new T.MeshLambertMaterial({ color: 0x8a8e94 })); post.position.set(sp.x, sy + 1.15, sp.z); scene.add(post);
+    var sg = new T.Mesh(new T.PlaneGeometry(.6, .6), new T.MeshBasicMaterial({ map: cleanTex(pc), side: T.DoubleSide })); sg.position.set(sp.x, sy + 2.3, sp.z); sg.rotation.y = sp.yaw; scene.add(sg);
+    addC(sp.x, sp.z, .15);
+    NOGROW.push({ x: BAY.p.x, z: BAY.p.z, r: 34 });
     // Betonsperre: Leitwandblöcke von Netzwand zu Netzwand
     var sB = S_MON + 20, L0 = -6.8, L1 = 32.6, bl = [], n = Math.ceil((L1 - L0) / 2.05);
     for (var i = 0; i < n; i++) { var o = L0 + (i + .5) * (L1 - L0) / n, b = roadSide(sB, o), yb = hAt(b.x, b.z); bl.push({ x: b.x, y: yb + .45, z: b.z, sx: 2, sy: .9, sz: .62, c: i % 2 ? 0xcfcac0 : 0xb9b4aa, ry: b.yaw + Math.PI / 2 }); }
@@ -1824,7 +1841,6 @@ html:not(.touch) .touchonly{display:none!important}
     var stripes = []; for (var j = 0; j < n; j += 2) { var o2 = L0 + (j + .5) * (L1 - L0) / n, b2 = roadSide(sB - .32, o2), y2 = hAt(b2.x, b2.z); stripes.push({ x: b2.x, y: y2 + .62, z: b2.z, sx: 1.6, sy: .18, sz: .02, c: 0xc0392b, ry: b2.yaw + Math.PI / 2 }); }
     inst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xffffff }), stripes, false);
     var c0 = roadSide(sB, (L0 + L1) / 2); obst.push({ t: "b", x: c0.x, z: c0.z, hw: (L1 - L0) / 2 + .3, hd: .45, rot: c0.yaw });
-    NOGROW.push({ x: q.x, z: q.z, r: 14 });
   })();
 
   /* Stadtrand: Wohnblocks mit OSB vor den Fenstern, Oberleitung, Pappeln */
@@ -1851,7 +1867,7 @@ html:not(.touch) .touchonly{display:none!important}
       var q = roadSide(b[0], b[1]); block(q.x, q.z, q.yaw + Math.PI / 2, b[2], b[3], b[4], b[5]);
     });
     var tp = [], wire = [], prev = null;
-    for (var s = S_MON - 40; s < RLEN; s += 22) { if (s > S_MON - 17 && s < S_MON + 13) continue; var q = roadSide(s, 5.8), y = hAt(q.x, q.z); tp.push({ x: q.x, y: y + 4.5, z: q.z, sx: .16, sy: 9, sz: .16, c: 0x6a6e74 }); addC(q.x, q.z, .25); var t2 = [q.x - q.tz * -2.2, y + 7, q.z + q.tx * -2.2]; if (prev) wire.push(prev[0], prev[1], prev[2], t2[0], t2[1], t2[2]); prev = t2; }
+    for (var s = S_MON - 40; s < RLEN; s += 22) { var q = roadSide(s, s > BAY.s0 - 2 && s < BAY.s1 + 2 ? 4.4 + bayW(s) + 1.2 : 5.8), y = hAt(q.x, q.z); tp.push({ x: q.x, y: y + 4.5, z: q.z, sx: .16, sy: 9, sz: .16, c: 0x6a6e74 }); addC(q.x, q.z, .25); var t2 = [q.x - q.tz * -2.2, y + 7, q.z + q.tx * -2.2]; if (prev) wire.push(prev[0], prev[1], prev[2], t2[0], t2[1], t2[2]); prev = t2; }
     inst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xffffff }), tp, true);
     var wg = new T.BufferGeometry(); wg.setAttribute("position", new T.Float32BufferAttribute(wire, 3)); scene.add(new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x2a2a2a })));
   })();
@@ -2387,7 +2403,7 @@ html:not(.touch) .touchonly{display:none!important}
       // Garagenreihe am hinteren Rand, Tore zum Platz
       var gm = new T.MeshLambertMaterial({ color: 0xb4ad9e, map: TX.conc }), roofM = M2(0x4a4a48), doorM = new T.MeshLambertMaterial({ color: 0xffffff, map: rust });
       for (var i = 0; i < 7; i++) {
-        var gx = RX - 43 + i * 3.6, gz = Z0 - 3.2, gy = meshH(gx, gz), wob = (rr() - .5) * .06;
+        var gx = RX - 10.2 + i * 3.6, gz = Z0 - 3.2, gy = meshH(gx, gz), wob = (rr() - .5) * .06;
         var bx = new T.Mesh(new T.BoxGeometry(3.5, 2.5, 6), gm); bx.position.set(gx, gy + 1.2, gz); bx.castShadow = bx.receiveShadow = true; add(bx);
         var rf = new T.Mesh(new T.BoxGeometry(3.7, .14, 6.5), roofM); rf.position.set(gx, gy + 2.5, gz + .15); rf.rotation.x = .035; rf.castShadow = true; add(rf);
         var dr = new T.Mesh(new T.PlaneGeometry(2.7, 2.05), doorM); dr.position.set(gx, gy + 1.05, gz + 3.01); dr.rotation.y = wob; add(dr);
@@ -2399,7 +2415,7 @@ html:not(.touch) .touchonly{display:none!important}
       for (var k = 0; k < 520; k++) {
         var lx, lz, t = rr();
         if (t < .45) { lx = -46 + rr() * 62.5; lz = Z0 + rr() * (Z1 - Z0); }
-        else if (t < .6) { lx = -46 + rr() * 26; lz = Z0 - .5 + rr() * 1.2; }
+        else if (t < .6) { lx = -12 + rr() * 26; lz = Z0 - .5 + rr() * 1.2; }
         else if (t < .8) { lx = 23.4 + (rr() < .5 ? 0 : 3) + (rr() - .5) * .3; lz = Z0 - 70 + rr() * (Z1 - Z0 + 66); }
         else { lx = 16.6 + rr() * .5; lz = Z0 - 70 + rr() * (Z1 - Z0 + 66); }
         if (Math.abs(lx - TP.x + RX) < 5.5 && Math.abs(lz - TP.z) < 7.5) continue;
@@ -2464,10 +2480,36 @@ html:not(.touch) .touchonly{display:none!important}
     K2.helpers = [0, 1].map(function (i) { var h = buildPerson(0x2b4f7a, null, 1, false, true), v = new T.Mesh(new T.BoxGeometry(.64, .5, .4), M2(0x1f8a8a)); v.position.set(0, 1.4, 0); h.body.add(v); var q = L2(-9 + i * 4, SZ0 - 5.5); h.g.position.set(q.x, k2G(q.x, q.z), q.z); h.g.rotation.y = Math.PI * .9; add(h.g); return h; });
     // Häuser am Hang mit OSB vor den Fenstern, Bäume, Laternen
     var town = [];
+    /* Fassaden im Krieg: grauer Putz, Klinker, Betonplatten; Fenster teils mit OSB, teils ausgebrannt; Einschläge mit Ruß */
+    var FAC = [0, 1, 2].map(function (kind) {
+      var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d"), rr = rng(900 + kind);
+      x.fillStyle = ["#8e8b85", "#7a4a3a", "#74726c"][kind]; x.fillRect(0, 0, 256, 256);
+      if (kind === 1) { for (var by = 0; by < 256; by += 6) { x.fillStyle = "rgba(190,180,165,.55)"; x.fillRect(0, by, 256, 1.2); for (var bx = (by / 6) % 2 ? 0 : 7; bx < 256; bx += 14) x.fillRect(bx, by, 1.2, 6); } for (var q = 0; q < 500; q++) { x.fillStyle = "rgba(" + (rr() < .5 ? "60,30,22" : "140,80,60") + "," + (rr() * .35) + ")"; x.fillRect(Math.floor(rr() * 18) * 14, Math.floor(rr() * 42) * 6, 13, 5); } }
+      if (kind === 2) { x.strokeStyle = "rgba(40,40,40,.45)"; x.lineWidth = 2; for (var k = 0; k <= 256; k += 64) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k, 256); x.stroke(); x.beginPath(); x.moveTo(0, k - 2); x.lineTo(256, k - 2); x.stroke(); } }
+      for (var st = 0; st < 26; st++) { var gx2 = rr() * 256, g = x.createLinearGradient(0, 0, 0, 90); g.addColorStop(0, "rgba(40,38,34,.28)"); g.addColorStop(1, "rgba(40,38,34,0)"); x.fillStyle = g; x.fillRect(gx2, rr() * 200, 3 + rr() * 6, 90); }
+      for (var fy2 = 0; fy2 < 5; fy2++) for (var fx = 0; fx < 6; fx++) {
+        var px = 10 + fx * 41, py = 14 + fy2 * 49, kk = rr();
+        x.fillStyle = kk < .32 ? "#a6845a" : (kk < .5 ? "#141414" : "#4f5a64"); x.fillRect(px, py, 26, 30);
+        if (kk < .32) { x.fillStyle = "rgba(70,50,25,.5)"; x.fillRect(px + 2, py + 4, 22, 2); x.fillRect(px + 2, py + 20, 22, 2); }
+        if (kk >= .32 && kk < .5) { var sg = x.createLinearGradient(0, py, 0, py - 46); sg.addColorStop(0, "rgba(10,10,10,.85)"); sg.addColorStop(1, "rgba(10,10,10,0)"); x.fillStyle = sg; x.beginPath(); x.moveTo(px - 4, py); x.lineTo(px + 30, py); x.lineTo(px + 22, py - 46); x.lineTo(px + 4, py - 46); x.fill(); }
+        x.fillStyle = "rgba(60,58,54,.6)"; x.fillRect(px - 2, py + 31, 30, 3);
+      }
+      var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+    });
+    var sootC = document.createElement("canvas"); sootC.width = sootC.height = 128; (function (x) { var g = x.createRadialGradient(64, 70, 4, 64, 64, 62); g.addColorStop(0, "rgba(5,5,5,1)"); g.addColorStop(.35, "rgba(12,11,10,.85)"); g.addColorStop(1, "rgba(20,18,16,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); var g2 = x.createLinearGradient(0, 64, 0, 0); g2.addColorStop(0, "rgba(10,10,10,.7)"); g2.addColorStop(1, "rgba(10,10,10,0)"); x.fillStyle = g2; x.beginPath(); x.moveTo(40, 64); x.lineTo(88, 64); x.lineTo(104, 0); x.lineTo(24, 0); x.fill(); })(sootC.getContext("2d"));
+    var sootM = new T.MeshBasicMaterial({ map: new T.CanvasTexture(sootC), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     [[-60, -60], [-25, -55], [55, -58], [95, -52], [-95, -66], [140, -62], [25, -88], [-45, -92]].forEach(function (q, i) {
-      var p = L2(q[0], SZ0 + q[1]), y = rivH(p.x, p.z), w = 12 + r() * 6, d = 9 + r() * 3, h = 9 + r() * 8;
-      var m = new T.Mesh(new T.BoxGeometry(w, h, d), [M2(0xd8d2c6), M2(0xd8d2c6), M2(0x7a746c), M2(0x7a746c), new T.MeshLambertMaterial({ map: facadeTex }), new T.MeshLambertMaterial({ map: facadeTex })]);
+      var p = L2(q[0], SZ0 + q[1]), y = rivH(p.x, p.z), w = 12 + r() * 6, d = 9 + r() * 3, h = 9 + r() * 8, kind = [1, 0, 2, 1, 0, 2, 0, 1][i];
+      var fm = new T.MeshLambertMaterial({ map: FAC[kind].clone() }); fm.map.needsUpdate = true; fm.map.repeat.set(Math.max(1, Math.round(w / 13)), Math.max(1, Math.round(h / 9)));
+      var sideC = [0x7c7973, 0x6e4436, 0x67655f][kind];
+      var m = new T.Mesh(new T.BoxGeometry(w, h, d), [M2(sideC), M2(sideC), M2(0x5c5a56), M2(0x5c5a56), fm, fm]);
       m.position.set(p.x, y + h / 2 - .3, p.z); m.castShadow = true; add(m); obst.push({ t: "b", x: p.x, z: p.z, hw: w / 2, hd: d / 2, rot: 0 });
+      if (i % 3 !== 2) { // Einschlag mit Ruß auf der Seite zum Fluss
+        var hx = p.x + (r() - .5) * w * .5, hy = y + h * (.45 + r() * .35), hs = 2 + r() * 1.6;
+        var hole = new T.Mesh(new T.BoxGeometry(hs * .55, hs * .45, .6), M2(0x0e0e0e)); hole.position.set(hx, hy, p.z + d / 2 - .22); add(hole);
+        var so = new T.Mesh(new T.PlaneGeometry(hs * 1.9, hs * 2.3), sootM); so.position.set(hx, hy + hs * .55, p.z + d / 2 + .04); add(so);
+        var rub = new T.Mesh(new T.DodecahedronGeometry(.9, 0), M2(0x6d6a64)); rub.scale.set(1.6, .45, 1); rub.position.set(hx, y + .2, p.z + d / 2 + 1); add(rub);
+      }
     });
     for (var lt = 0; lt < 18; lt++) { var tq = L2(-130 + lt * 16 + r() * 6, SZ0 - 34 - r() * 10); if (Math.abs(tq.x - RX - 20) < 9) continue; var yy = rivH(tq.x, tq.z); trunks.push({ x: tq.x, y: yy + 1.4, z: tq.z, sx: .3, sy: 2.8, sz: .3, c: 0x5a4632 }); fol.push({ x: tq.x, y: yy + 4, z: tq.z, sx: 2.4, sy: 2.2, sz: 2.4, c: 0x5f7f3e }); obst.push({ t: "c", x: tq.x, z: tq.z, r: .4 }); }
     // Weiden am Ufer zwischen Anlegestelle und Brücke: darunter Deckung vor Drohnen
@@ -4248,7 +4290,7 @@ html:not(.touch) .touchonly{display:none!important}
     if (S.stage === 2 && S.cp === 2) { S.stage = 3; }
     if (S.stage === 2 && S.inVeh && !S.ev.chic && pr.s > S_CP - 115) { S.ev.chic = true; S.alertT = 4; S.alertTxt = "Betonsperren! Langsam im S durchfahren"; talk("Petro · Partner", "Vorsicht, Betonsperren. Langsam fahren und im S um die Blöcke herum.", 6000); }
     if (S.stage === 3 && !S.ev.city && pr.s > S_MON - 220) { S.ev.city = true; talk("Funk · Basis", "Gleich seid ihr am Stadteingang. Über der Straße hängen Netze gegen Drohnen. Petro wartet am Monument.", 7000); }
-    if (S.stage === 3 && Math.hypot(S.veh.x - BAY.p.x, S.veh.z - BAY.p.z) < 7.5 && Math.abs(S.veh.speed) < 3) { S.stage = 4; S.ev.arrT = 0; talk("Petro · Partner", "Ласкаво просимо! Willkommen in Kherson. Das Wasser am Ufer steigt seit Tagen, viele sitzen auf ihren Dächern fest. Ich zeige euch, wo ihr das Boot zu Wasser lasst.", 9000); sDeliver(); }
+    if (S.stage === 3 && inBay(S.veh.x, S.veh.z) && Math.abs(S.veh.speed) < 3) { S.stage = 4; S.ev.arrT = 0; talk("Petro · Partner", "Ласкаво просимо! Willkommen in Kherson. Das Wasser am Ufer steigt seit Tagen, viele sitzen auf ihren Dächern fest. Ich zeige euch, wo ihr das Boot zu Wasser lasst.", 9000); sDeliver(); }
     if (S.stage === 4) { S.ev.arrT += dt; if (S.ev.arrT > 6.5 && !S.ev.card) { S.ev.card = true; S.res1 = { t: S.time, hp: Math.round(S.hp / S.hpMax * 100) }; chapterCard(2); } }
   }
   function target() {
@@ -4261,7 +4303,7 @@ html:not(.touch) .touchonly{display:none!important}
     if (!S.inVeh || S.stage === 4) return tgt;
     var pr = roadProj(A.x, A.z); if (pr.d > 40) return tgt;
     var goal = S.stage === 2 && S.cp !== 2 ? Math.min(S_CP - 12, RLEN) : S_MON;
-    if (S.stage === 3 && pr.s > S_MON - 45) return BAY.p;
+    if (S.stage === 3 && pr.s > BAY.s0 - 10) return BAY.p;
     return roadAt(Math.min(goal, pr.s + 35));
   }
 
