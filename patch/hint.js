@@ -2,8 +2,8 @@
    Findet die Spendenlinks selbst (auch später eingeblendete) und folgt dem Sprachumschalter. */
 (function () {
   var T = {
-    de: ["Als Dank gestaltest du nach der Spende deinen eigenen Patch für unsere ", "Patch-Wand", "."],
-    en: ["As a thank-you, you design your own patch for our ", "patch wall", " after donating."]
+    de: ["Wer spendet, wird Teil unserer ", "Patch-Wand", ", mit einem eigenen Patch, den es nirgends zu kaufen gibt."],
+    en: ["Donors become part of our ", "patch wall", ", with a patch of their own that you can't buy anywhere."]
   };
   var ICON = '<svg viewBox="0 0 200 220" aria-hidden="true"><path d="M22 18H178V118C178 166 142 192 100 208C58 192 22 166 22 118Z" fill="#09147C" stroke="#FFD500" stroke-width="16"/><path d="M100 160C66 136 54 120 54 103C54 89 65 80 77 80C86 80 92 85 100 92C108 85 114 80 123 80C135 80 146 89 146 103C146 120 134 136 100 160Z" fill="#F4F1EA"/></svg>';
   function lang() { return /^en/i.test(document.documentElement.lang || "") ? "en" : "de"; }

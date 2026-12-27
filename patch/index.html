@@ -33,6 +33,7 @@ button{font:inherit;cursor:pointer}
 header{padding:28px 0 22px}
 header h1{font-size:clamp(34px,5vw,50px);color:light-dark(var(--navy),#fff)}
 header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
+header .pwsub{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;font-size:clamp(22px,3vw,28px);color:light-dark(var(--blue),#ffd479);margin-top:2px}
 .steps{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:14px;font-weight:600;font-size:15px}
 .steps span{padding:4px 12px;border-radius:99px;border:1.5px solid light-dark(#c9cde0,#2a3266);color:var(--mute)}
 .steps span.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -44,7 +45,8 @@ header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
 <nav class="top"><div class="wrap"><a href="/">← Musketiere Missionen</a><a href="https://donate.raisenow.io/skckf">Spenden</a></div></nav>
 <header class="wrap">
   <h1>Patch-Wand</h1>
-  <p>In der Ukraine schenkt man sich Patches. In einer kleinen Cafébar in Kherson und an einer Tankstelle im Donbas hängen Wände voller Aufnäher, auch unserer ist dabei. Wer für unsere Arbeit spendet, bekommt hier seinen eigenen Patch an der Wand.</p>
+  <p class="pwsub">Spielen. Spenden. Dein Patch an der Wand.</p>
+  <p>In der Ukraine ist ein Patch mehr als ein Aufnäher. Man kauft ihn nicht, man bekommt ihn geschenkt, als Zeichen, dass man dazugehört. In einer Cafébar in Kherson und an einer Tankstelle im Donbas hängen Hunderte davon, auch unserer. Diese Wand gehört allen, die unsere Einsätze möglich machen. Jeder Patch steht für einen Menschen, der nicht nur zuschaut, sondern hilft.</p>
   <div class="steps" id="steps"><span class="on">Spenden</span><span>Patch gestalten</span><span>Freigabe</span><span>An der Wand</span></div>
   <p class="thanks" id="thanks" hidden><b>Danke für deine Spende!</b> Jetzt kannst du deinen Patch gestalten. Nimm unten bitte dieselbe E-Mail-Adresse wie bei der Spende.</p>
   <p class="demo">Noch nicht gespendet? <a href="https://donate.raisenow.io/skckf">Hier geht es zur Spende</a>, oder spende am Ende einer Mission im Spiel. Danach kommst du hierher zurück. Der Patch ist ein Dankeschön und bringt im Spiel keinen Vorteil.</p>
@@ -155,7 +157,7 @@ label.f small{font-weight:400;color:#aeb8e0}
 <section id="wallsec">
  <div class="wrap">
   <div class="wh">
-   <div><h2>Die Wand</h2><p>Hier sehen sie alle. Bald hängt die Wand auch im Spiel, in einer kleinen Cafébar in Kherson.</p><div class="cnt" id="cnt"></div></div>
+   <div><h2>Die Wand</h2><p>Jeder Patch hier ist ein Mensch, der hilft. Bald hängt die Wand auch im Spiel, in einer kleinen Cafébar in Kherson.</p><div class="cnt" id="cnt"></div></div>
    <label class="q">Finde deinen Patch<input id="q" type="search" placeholder="Name eingeben"></label>
   </div>
   <div class="frame"><div class="wall" id="wall"></div></div>
