@@ -1941,7 +1941,7 @@ html.touch #joy{display:block}
   function karimFig() { var f = personFig(7); f.rotation.order = "YXZ"; var pk = new T.Mesh(new T.BoxGeometry(.36, .44, .2), mat(0x3a4a3a)); pk.position.set(0, 1.36, .27); f.children[0].add(pk); var st = new T.Mesh(new T.BoxGeometry(.3, .04, .26), mat(0x2a3a2a)); st.position.set(0, 1.6, .26); f.children[0].add(st); f.userData.bag.visible = false; return f; }
   function hallPt(ang, r) { return { x: HALL.x + Math.sin(ang) * r, z: HALL.z + Math.cos(ang) * r }; }
   /* Fahrzeuge als Hindernis für Fußgänger (Etappe 3): gedrehte Box je Auto, Umweg über die Ecken, sanftes Herausschieben */
-  function VEHS() { var a = []; if (pick.visible && !(S.e3 && S.e3.mode === "drive")) a.push({ x: CAR.x, z: CAR.z, h: CAR.h, hw: 1.15, hl: 2.95 }); if (JG.pcar && JG.pcar.visible) a.push({ x: JG.pcar.position.x, z: JG.pcar.position.z, h: JG.pcar.rotation.y, hw: 1.02, hl: 2.32 }); return a; }
+  function VEHS() { var a = []; if (pick.visible && pick.parent && !(S.e3 && S.e3.mode === "drive")) a.push({ x: pick.position.x, z: pick.position.z, h: pick.rotation.y, hw: 1.15, hl: 2.95 }); if (JG.pcar && JG.pcar.visible) a.push({ x: JG.pcar.position.x, z: JG.pcar.position.z, h: JG.pcar.rotation.y, hw: 1.02, hl: 2.32 }); return a; }
   function vL(v, p) { var dx = p.x - v.x, dz = p.z - v.z, c = Math.cos(v.h), s = Math.sin(v.h); return { x: dx * c - dz * s, z: dx * s + dz * c }; }
   function vW(v, l) { var c = Math.cos(v.h), s = Math.sin(v.h); return { x: v.x + l.x * c + l.z * s, z: v.z - l.x * s + l.z * c }; }
   function vIn(l, v, m) { return Math.abs(l.x) < v.hw + m && Math.abs(l.z) < v.hl + m; }
