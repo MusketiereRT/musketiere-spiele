@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch-Wand · Musketiere Missionen</title>
+<link rel="icon" href="/app/favicon-32.png">
+<meta name="description" content="Gestalte deinen eigenen Patch für die Patch-Wand der Musketiere Missionen – ein Dankeschön für deine Spende an die Drei Musketiere Reutlingen e.V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#050a2a);--ink:light-dark(#0b1030,#eef0f8);--mute:light-dark(#4a5070,#aab0cc);--navy:#09147C;--blue:#4963AE;--yel:#FFD500}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pt text{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<pattern id="tw" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="4" height="2" fill="#fff" fill-opacity=".06"/><rect y="2" width="4" height="2" fill="#000" fill-opacity=".08"/></pattern>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-opacity=".55"/></filter>
+<filter id="em" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.1" stdDeviation=".5" flood-opacity=".6"/></filter>
+</defs>
+</svg>
+
+<style>
+header{padding:28px 0 22px}
+header h1{font-size:clamp(34px,5vw,50px);color:light-dark(var(--navy),#fff)}
+header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
+.steps{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:14px;font-weight:600;font-size:15px}
+.steps span{padding:4px 12px;border-radius:99px;border:1.5px solid light-dark(#c9cde0,#2a3266);color:var(--mute)}
+.steps span.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.steps span.done{border-color:var(--blue);color:light-dark(var(--blue),#c9d3f2)}
+.demo{font-size:15px;color:var(--mute);margin-top:12px}.demo a{color:light-dark(var(--navy),#fff);font-weight:600}
+.top{background:var(--navy);color:#fff;font-size:14px}.top .wrap{display:flex;justify-content:space-between;gap:12px;padding-block:10px}.top a{color:#fff;text-decoration:none;font-weight:600}
+</style>
+<nav class="top"><div class="wrap"><a href="/">← Musketiere Missionen</a><a href="https://www.3musketiere.org/unterstuetzen/game">Spenden</a></div></nav>
+<header class="wrap">
+  <h1>Patch-Wand</h1>
+  <p>In der Ukraine schenkt man sich Patches. In einer kleinen Cafébar in Kherson und an einer Tankstelle im Donbas hängen Wände voller Aufnäher, auch unserer ist dabei. Wer für unsere Arbeit spendet, bekommt hier seinen eigenen Patch an der Wand.</p>
+  <div class="steps" id="steps"><span class="on">Spenden</span><span>Patch gestalten</span><span>Freigabe</span><span>An der Wand</span></div>
+  <p class="demo">Noch nicht gespendet? <a href="https://www.3musketiere.org/unterstuetzen/game">Hier geht es zur Spende</a>. Danach kommst du hierher zurück. Der Patch ist ein Dankeschön und bringt im Spiel keinen Vorteil.</p>
+</header>
+
+<style>
+#build{background:var(--navy);color:#fff;padding:28px 0 34px}
+#build .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){#build .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.stage{background:#232524;border:12px solid #a7865d;border-radius:6px;box-shadow:inset 0 0 40px #000a,0 10px 30px #0006;aspect-ratio:1/1;display:grid;place-items:center;padding:8%}
+@media(min-width:860px){.stage{position:sticky;top:12px}}
+.stage svg{width:78%;height:auto;transform:rotate(-3deg);transition:transform .3s}
+.stage:hover svg{transform:rotate(0)}
+.ctl h2{font-size:30px;margin-bottom:10px}
+.shapes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.shp{border:2px solid #ffffff30;background:#ffffff10;border-radius:12px;padding:8px 6px 4px;display:grid;justify-items:center;gap:2px;color:#c9d3f2;font-size:13px;font-weight:600;min-height:44px}
+.shp svg{width:100%;max-width:72px;height:auto}
+.shp[aria-pressed=true]{border-color:var(--yel);background:#ffffff26;color:#fff}
+@media(max-width:420px){.shapes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grp{border:0;margin:0 0 16px;padding:0}
+.grp legend{font-weight:600;font-size:14px;color:#c9d3f2;margin-bottom:6px;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+.sw{width:44px;height:44px;border:0;background:none;padding:6px;border-radius:50%}
+.sw i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid #ffffff55}
+.sw[aria-pressed=true] i{box-shadow:0 0 0 3px var(--navy),0 0 0 6px var(--yel)}
+.tile{width:52px;height:52px;border-radius:10px;border:2px solid #ffffff30;background:#ffffff12;padding:7px;display:grid;place-items:center}
+.tile svg{width:100%;height:100%}
+.tile[aria-pressed=true]{border-color:var(--yel);background:#ffffff26}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 18px}
+label.f{display:block;font-weight:600;font-size:14px;color:#c9d3f2;margin-bottom:12px}
+label.f input{display:block;width:100%;margin-top:5px;font:16px Barlow,sans-serif;padding:11px 12px;border-radius:8px;border:2px solid transparent;background:#fff;color:#0b1030}
+label.f small{font-weight:400;color:#aeb8e0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 18px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:600}
+.btn:hover{background:#ffffff18}
+.btn.main{background:var(--yel);border-color:var(--yel);color:#0b1030;font-weight:800;padding:10px 22px}
+.btn.main:hover{filter:brightness(1.05)}
+.btn:disabled{opacity:.45;cursor:default}
+.for{margin:-4px 0 16px;font-size:14px;color:#c9d3f2;max-width:62ch}
+.kind{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.kind label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid #ffffff40;border-radius:8px;font-weight:600}
+.kind input{width:18px;height:18px;accent-color:var(--yel)}
+.firm{font-size:14px;color:#dfe5fb;background:#ffffff14;border-left:4px solid var(--yel);padding:8px 12px;margin:6px 0 12px}
+.ok{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px}
+.ok input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--yel)}
+.err{color:#ffd0d0;background:#c628282e;border-radius:8px;padding:8px 12px;font-size:15px;margin:10px 0 0}
+.err:empty{display:none}
+.queue{margin-top:16px;background:#fff;color:#0b1030;border-radius:10px;padding:16px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+.queue svg{width:84px}
+.queue b{display:block;font-size:18px}
+.queue p{margin:4px 0 10px;font-size:15px;color:#3b4160}
+.queue .btn{color:#0b1030;border-color:#0b103040}
+.queue .btn.main{border-color:var(--navy);background:var(--navy);color:#fff}
+.queue:empty{display:none}
+</style>
+<section id="build">
+ <div class="wrap">
+  <div class="stage" id="stage" aria-live="polite"></div>
+  <form class="ctl" id="f" autocomplete="off">
+   <h2>Wähle dein Patch</h2>
+   <div class="shapes" id="shapes" role="group" aria-label="Form"></div>
+   <div class="tools">
+    <button type="button" class="btn" id="undo" disabled>Rückgängig</button>
+   </div>
+   <div class="cols">
+    <label class="f">Name <small>Vorname, Spitzname oder Firma · max. 16 Zeichen</small><input id="nm" maxlength="16" placeholder="z. B. Lena"></label>
+    <label class="f">Für wen oder was hast du gespendet? <small>optional · max. 32 Zeichen</small><input id="ln" maxlength="32" placeholder="z. B. Für Kinder in Gaza"></label>
+   </div>
+   <label class="f">E-Mail-Adresse deiner Spende <small>wird nicht veröffentlicht</small><input id="mail" type="email" maxlength="120" placeholder="die Adresse aus dem Spendenformular" autocomplete="email"></label>
+   <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+   <p class="for">Das steht auf deinem Patch, damit alle sehen, wofür du gespendet hast. Zum Beispiel: „Für Waisenkinder in der Ukraine“, „Für Kinder in Gaza“ oder „Für medizinische Versorgung“.</p>
+   <fieldset class="grp"><legend>Motiv</legend><div class="row" id="motifs"></div></fieldset>
+   <div id="colors"></div>
+   <fieldset class="grp"><legend>Der Patch ist</legend>
+    <div class="kind"><label><input type="radio" name="kind" id="k1" value="me" checked>für mich</label><label><input type="radio" name="kind" id="k2" value="firm">für eine Firma</label></div>
+    <div class="firm" id="firm" hidden>Firmen-Patches mit Logo-Wirkung laufen als Sponsoring, nicht als Spende. Die Details klären wir persönlich mit euch.</div>
+   </fieldset>
+   <label class="ok"><input type="checkbox" id="ok1"><span>Ich bin einverstanden, dass mein Patch mit diesem Namen öffentlich an der Patch-Wand im Spiel und auf 3musketiere.org erscheint. Ich kann das jederzeit widerrufen, dann wird er entfernt.</span></label>
+   <label class="ok"><input type="checkbox" id="ok2"><span>Ich bin mindestens 16 Jahre alt oder meine Eltern sind einverstanden.</span></label>
+   <p class="for" style="margin-top:8px">Deine E-Mail-Adresse nutzen wir nur, um deinen Patch deiner Spende zuzuordnen. Sie erscheint nirgends. Zum Widerrufen schreib uns über das Kontaktformular auf 3musketiere.org, dann nehmen wir deinen Patch ab.</p>
+   <div class="tools" style="margin-top:14px"><button type="submit" class="btn main" id="send">Patch einreichen</button></div>
+   <div class="err" id="err" role="alert"></div>
+   <div class="queue" id="queue"></div>
+  </form>
+ </div>
+</section>
+
+<style>
+#wallsec{background:#161817;color:#eef0f8;padding:30px 0 44px}
+.wh{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+.wh h2{font-size:clamp(30px,4vw,42px)}
+.wh p{margin:4px 0 0;color:#b9bdb8;max-width:60ch}
+.cnt{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:var(--yel)}
+.q{display:block;font-size:14px;color:#b9bdb8;font-weight:600}
+.q input{display:block;margin-top:4px;width:min(260px,80vw);font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:2px solid #3a3d3b;background:#232524;color:#fff}
+.frame{border:16px solid #a7865d;border-image:repeating-linear-gradient(100deg,#9c7b53 0 14px,#b4936a 14px 22px,#a17f57 22px 40px) 16;box-shadow:0 14px 40px #000a;background:#262827;overflow:hidden}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(84px,22vw),1fr));align-items:start;align-content:start;padding:22px 18px 30px;min-height:220px}
+.wp{border:0;background:none;padding:0;margin:-9px -7px;transition:transform .2s,opacity .2s;position:relative}
+.wp svg{width:100%;height:auto;display:block}
+.wp:hover{z-index:3;transform:scale(1.18)!important}
+.wall.f .wp{opacity:.18}.wall.f .wp.hit{opacity:1;z-index:2}
+.wp.mine{z-index:4!important}.wp.mine::after{content:'Dein Patch';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--yel);color:#0b1030;font:800 11px/1 Barlow,sans-serif;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.wp.new{animation:pin .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pin{0%{transform:translateY(-120px) scale(1.8) rotate(25deg);opacity:0}100%{opacity:1}}
+.sample{font-size:13px;color:#8f948e;margin-top:10px}
+.wall img{width:100%;height:auto}
+</style>
+<section id="wallsec">
+ <div class="wrap">
+  <div class="wh">
+   <div><h2>Die Wand</h2><p>Hier sehen sie alle. Bald hängt die Wand auch im Spiel, in einer kleinen Cafébar in Kherson.</p><div class="cnt" id="cnt"></div></div>
+   <label class="q">Finde deinen Patch<input id="q" type="search" placeholder="Name eingeben"></label>
+  </div>
+  <div class="frame"><div class="wall" id="wall"></div></div>
+  <div class="sample" id="wnote"></div>
+ </div>
+</section>
+
+<style>
+#zoom{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:20;padding:20px}
+#zoom[hidden]{display:none}
+.zc{background:#232524;border:10px solid #a7865d;border-radius:8px;padding:22px;max-width:380px;width:100%;color:#fff;text-align:center}
+.zc svg{width:min(240px,70vw)}
+.zc b{display:block;font:800 26px 'Barlow Condensed',sans-serif;margin-top:8px}
+.zc p{margin:2px 0 14px;color:#b9bdb8}
+.zc .btn{margin:4px}
+</style>
+<div id="zoom" hidden><div class="zc" role="dialog" aria-modal="true" aria-label="Patch ansehen"><div id="zbody"></div><button class="btn" id="zx">Schließen</button></div></div>
+
+<script>
+{
+const LOGO='data:image/png;base64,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';
+const PAL=[['Marine','#09147C'],['3MRT-Blau','#4963AE'],['Ukraine-Blau','#0057B7'],['Gelb','#FFD500'],['Rot','#C62828'],['Orange','#E8742A'],['Grün','#2E7D32'],['Oliv','#4B5320'],['Sand','#C8B28A'],['Grau','#6D6F6A'],['Schwarz','#1B1B1B'],['Weiß','#F4F1EA']];
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const SH={
+ schild:{t:'Schild',d:'M22 18H178V118C178 166 142 192 100 208C58 192 22 166 22 118Z',m:[100,98,64],n:[100,160,128],l:[100,47,128]},
+ kreis:{t:'Kreis',d:'M100 22A88 88 0 1 1 100 198A88 88 0 1 1 100 22Z',circ:1,m:[100,112,60]},
+ rechteck:{t:'Rechteck',d:'M24 40H176Q186 40 186 50V170Q186 180 176 180H24Q14 180 14 170V50Q14 40 24 40Z',m:[100,107,54],n:[100,165,150],l:[100,67,150]},
+ banner:{t:'Banner',d:'M20 26H180V194L100 162L20 194Z',m:[100,99,58],n:[100,149,150],l:[100,55,150]},
+ wimpel:{t:'Nepal-Wimpel',d:'M30 14L176 112H74L176 206H30Z',m:[58,62,34],n:[88,196,96],l:[82,102,88]},
+ bogen:{t:'Bogen',d:'M18 62Q100 6 182 62V192H18Z',m:[100,115,58],n:[100,177,150],l:[100,73,112]}
+};
+const star=()=>{let s='';for(let i=0;i<10;i++){const r=i%2?19:45,a=Math.PI/5*i-Math.PI/2;s+=`${(50+r*Math.cos(a)).toFixed(1)},${(53+r*Math.sin(a)).toFixed(1)} `}return s};
+const STAR=star();
+const MO={
+ melone:{t:'Wassermelone',nat:1,f:()=>`<g transform="translate(50 50) scale(1.25) translate(-50 -52)"><path fill="#2f7d32" d="M6 30A44 44 0 0 0 94 30Z"/><path fill="#c8eab0" d="M12 30A38 38 0 0 0 88 30Z"/><path fill="#e53935" d="M17 30A33 33 0 0 0 83 30Z"/>${[[34,40],[50,48],[66,40],[42,54],[58,54]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="4" fill="#1b1b1b"/>`).join('')}</g>`},
+ herz:{t:'Herz',f:c=>`<path fill="${c}" d="M50 88C20 66 8 50 8 33C8 19 19 10 31 10C40 10 46 15 50 22C54 15 60 10 69 10C81 10 92 19 92 33C92 50 80 66 50 88Z"/>`},
+ sol:{t:'Star of Life',f:c=>[0,60,120].map(a=>`<rect x="39" y="6" width="22" height="88" rx="3" fill="${c}" transform="rotate(${a} 50 50)"/>`).join('')},
+ tropfen:{t:'Wassertropfen',f:c=>`<path fill="${c}" d="M50 6C50 6 18 46 18 64C18 82 32 94 50 94C68 94 82 82 82 64C82 46 50 6 50 6Z"/><path fill="#fff" opacity=".35" d="M34 62C34 52 40 42 44 36C42 46 40 54 40 64C40 72 44 78 48 80C40 80 34 72 34 62Z"/>`},
+ sonne:{t:'Sonnenblume',nat:1,f:()=>Array.from({length:12},(_,i)=>`<ellipse cx="50" cy="20" rx="8" ry="17" fill="#f6c400" stroke="#d99a00" stroke-width="1.5" transform="rotate(${i*30} 50 50)"/>`).join('')+'<circle cx="50" cy="50" r="17" fill="#5b3412"/><circle cx="50" cy="50" r="10" fill="#7a4a1c"/>'},
+ aehre:{t:'Ähre',f:c=>`<path d="M50 96V18" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`+[28,42,56,70].map(y=>`<ellipse cx="41" cy="${y}" rx="6" ry="11" fill="${c}" transform="rotate(-32 41 ${y})"/><ellipse cx="59" cy="${y}" rx="6" ry="11" fill="${c}" transform="rotate(32 59 ${y})"/>`).join('')+`<ellipse cx="50" cy="13" rx="5.5" ry="10" fill="${c}"/>`},
+ taube:{t:'Taube',f:(c,b)=>`<path fill="${c}" d="M8 62C22 52 40 52 54 58L70 46C76 41 84 42 88 47L80 52C81 62 74 72 60 76C44 82 24 78 8 62Z"/><path fill="${c}" opacity=".85" d="M34 58C32 36 46 20 70 12C62 30 60 44 56 58Z"/><path fill="${c}" d="M12 62L0 74L18 68Z"/><circle cx="80" cy="48" r="1.8" fill="${b}"/><path d="M88 49L97 60" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="95" cy="52" rx="2.6" ry="5" fill="${c}" transform="rotate(-40 95 52)"/>`},
+ haus:{t:'Haus',f:c=>`<path fill="${c}" d="M50 10L92 46H81V90H59V64H41V90H19V46H8Z"/>`},
+ brot:{t:'Brot',f:(c,b)=>`<path fill="${c}" d="M12 62C12 36 28 24 50 24C72 24 88 36 88 62V78C88 83 85 86 80 86H20C15 86 12 83 12 78Z"/><path d="M32 38L40 56M48 34L55 54M64 38L70 56" stroke="${b}" stroke-width="4" stroke-linecap="round"/>`},
+ werkzeug:{t:'Werkzeug',f:c=>`<path fill="${c}" d="M72 8C59 8 49 19 51 32L12 71C7 76 7 84 12 89C17 94 25 94 30 89L69 50C82 52 93 42 93 29C93 26 92 24 91 22L79 34L66 31L63 18L75 7C74 7 73 8 72 8Z"/>`},
+ flocke:{t:'Schneeflocke',f:c=>`<g stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none">${[0,60,120,180,240,300].map(a=>`<path d="M50 50V9M50 25L39 15M50 25L61 15" transform="rotate(${a} 50 50)"/>`).join('')}</g>`},
+ tasse:{t:'Kaffeetasse',f:c=>`<path fill="${c}" d="M18 42H72V66C72 81 61 90 45 90C29 90 18 81 18 66Z"/><path d="M72 48C86 48 90 54 90 60C90 68 82 72 72 70" stroke="${c}" stroke-width="6" fill="none"/><path d="M34 32C28 24 40 20 34 10M52 32C46 24 58 20 52 10" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`},
+ berg:{t:'Berge',f:c=>`<path fill="${c}" d="M4 86L36 34L50 56L64 26L96 86Z"/><path fill="#fff" opacity=".9" d="M36 34L27 49L35 45L42 51L44 47ZM64 26L55 41L63 37L70 43L73 39Z"/>`},
+ tor:{t:'Tübinger Tor',f:(c,b)=>`<path fill="${c}" d="M50 0L76 28H24Z"/><path fill="${c}" d="M21 28H79V50H21Z"/><path fill="${c}" d="M27 50H73V96H27Z"/><path d="M21 39H79M35 28V50M50 28V50M65 28V50M21 28L35 50M35 28L50 50M50 28L65 50M65 28L79 50" stroke="${b}" stroke-width="2"/><path fill="${b}" d="M38 96V74Q38 62 50 60Q62 62 62 74V96Z"/><path fill="${b}" d="M45 16h10v7H45z"/>`},
+ kirche:{t:'Marienkirche',f:(c,b)=>`<path fill="${c}" d="M31 0L41 34H21Z"/><path fill="${c}" d="M18 34H44V96H18Z"/><path fill="${c}" d="M17 34L19.5 24L22 34ZM40 34L42.5 24L45 34Z"/><path fill="${c}" d="M44 56L70 36L96 56V96H44Z"/><path fill="${b}" d="M26 64Q31 52 36 64V80H26Z"/><path fill="${b}" d="M29 42Q31 38 33 42V49H29Z"/>${[55,70,85].map(x=>`<path fill="${b}" d="M${x-4.5} 90V70Q${x} 59 ${x+4.5} 70V90Z"/>`).join('')}`},
+ achalm:{t:'Achalm',f:(c,b)=>`<path fill="${c}" d="M0 96C14 92 24 72 34 54C38 48 42 46 50 46C58 46 62 48 66 54C76 72 86 92 100 96Z"/><path fill="${c}" d="M42 48V18H39V8H44V12H48V8H52V12H56V8H61V18H58V48Z"/><path fill="${b}" d="M48 24h4v9h-4z"/><path fill="${c}" d="M60 50V38H67V42H71V52Z"/>`},
+ fahnen:{t:'Gebetsfahnen',f:c=>{const C=['#1f5fbf','#f4f1ea','#d32f2f','#2e7d32','#f6c400'];let o='';[[4,20],[48,64]].forEach(([y0,y1])=>{const q=Math.max(y0,y1)+12;o+=`<path d="M-4 ${y0}Q50 ${q} 104 ${y1}" stroke="${c}" stroke-width="2.4" fill="none"/>`;for(let i=0;i<5;i++){const t=(i*21+8)/100,x=-4+t*108,y=(1-t)**2*y0+2*t*(1-t)*q+t*t*y1,d=2*(1-t)*(q-y0)+2*t*(y1-q),r=Math.atan2(d,108)*180/Math.PI;o+=`<rect x="${(x-9).toFixed(1)}" y="${y.toFixed(1)}" width="18" height="28" fill="${C[i]}" stroke="#0005" stroke-width=".8" transform="rotate(${r.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}});return o}},
+ durbar:{t:'Nuwakot Durbar',f:(c,b)=>`<path d="M50 2V-4" stroke="${c}" stroke-width="2.5"/><path fill="${c}" d="M50 1L68 14H32Z"/><path fill="${c}" d="M43 14H57V20H43Z"/><path fill="${c}" d="M40 20H60L78 31H22Z"/><path fill="${c}" d="M37 31H63V38H37Z"/><path fill="${c}" d="M34 38H66L88 50H12Z"/><path fill="${c}" d="M30 50H70V96H30Z"/>${[58,72,86].map(y=>[36,46,54,64].map(x=>`<path fill="${b}" d="M${x-2.5} ${y}h5v7h-5z"/>`).join('')).join('')}<path fill="${b}" d="M47 33h6v3h-6zM45 64h10v4H45z" opacity=".0"/><path d="M30 66H70M30 80H70" stroke="${b}" stroke-width="1.5"/>`},
+ rhodo:{t:'Rhododendron',nat:1,f:()=>{let o='';[[-60,28,72],[-20,40,80],[20,60,80],[60,72,72],[180,50,84]].forEach(([a,x,y])=>{o+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="20" fill="#2e7d32" stroke="#1b5e20" stroke-width="1.2" transform="rotate(${a} ${x} ${y})"/>`});[[34,40],[66,40],[50,58]].forEach(([cx,cy])=>{for(let i=0;i<5;i++){const a=i*72*Math.PI/180;o+=`<circle cx="${(cx+9*Math.sin(a)).toFixed(1)}" cy="${(cy-9*Math.cos(a)).toFixed(1)}" r="8.5" fill="#d81b3c" stroke="#9c1029" stroke-width="1"/>`}o+=`<circle cx="${cx}" cy="${cy}" r="4.5" fill="#f6c400"/>`});return o}},
+ olive:{t:'Olivenzweig',f:(c,b)=>{const P=[[12,92],[36,58],[88,10]],pt=t=>[0,1].map(k=>(1-t)**2*P[0][k]+2*t*(1-t)*P[1][k]+t*t*P[2][k]),leaf=(x,y,a,L)=>`<path fill="${c}" d="M0 0Q${L/2} ${-L*.36} ${L} 0Q${L/2} ${L*.36} 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;let o=`<path d="M${P[0]}Q${P[1]} ${P[2]}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`;[.14,.28,.42,.56,.7,.84].forEach((t,i)=>{const [x,y]=pt(t),[x2,y2]=pt(t+.01),ang=Math.atan2(y2-y,x2-x)*180/Math.PI;o+=leaf(x,y,ang+(i%2?46:-46),36)});o+=leaf(...pt(1),-50,30);[[.36,1],[.64,-1]].forEach(([t,sd])=>{const [x,y]=pt(t),ox=x+sd*15,oy=y+15;o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ox.toFixed(1)} ${(oy-6).toFixed(1)}" stroke="${c}" stroke-width="2"/><ellipse cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" rx="8" ry="10.5" fill="${c}"/><circle cx="${(ox-2.5).toFixed(1)}" cy="${(oy-4).toFixed(1)}" r="2.4" fill="${b}" opacity=".7"/>`});return o}},
+ uhr:{t:'Uhrturm Izmir',f:(c,b)=>{const cren=(x1,x2,y)=>{let o='';for(let x=x1;x<x2-1;x+=4)o+=`<path fill="${c}" d="M${x} ${y}h2.4v-2.4h-2.4z"/>`;return o};return `<path d="M50 -4V2" stroke="${c}" stroke-width="1.6"/><path fill="${c}" d="M44.5 8Q44.5 1 50 1Q55.5 1 55.5 8Z"/><path fill="${c}" d="M43 8H57V15H43Z"/><path fill="${b}" d="M45.5 14V11Q46.5 9.4 47.5 11V14ZM52.5 14V11Q53.5 9.4 54.5 11V14Z"/><path fill="${c}" d="M38 15H62V18H38Z"/>${cren(38,62,15)}<path fill="${c}" d="M40 18H60V35H40Z"/><circle cx="50" cy="26.5" r="6.2" fill="${b}"/><path d="M50 26.5V22.4M50 26.5L53 28" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/><path fill="${c}" d="M39 35H61V37.5H39Z"/><path fill="${c}" d="M41.5 37.5H58.5L57.5 62H42.5Z"/><path fill="${b}" d="M47.5 52V46Q50 42.5 52.5 46V52Z"/><path fill="${c}" d="M30 62H70V65.5H30Z"/>${cren(30,70,62)}<path fill="${c}" d="M32 65.5H68V78H32Z"/>${[37,44.3,51.6,58.9].map(x=>`<path fill="${b}" d="M${x} 77V71Q${x+2.1} 67.6 ${x+4.2} 71V77Z"/>`).join('')}<path fill="${c}" d="M23 78H77V81.5H23Z"/>${cren(23,77,78)}<path fill="${c}" d="M25 81.5H75V98H25Z"/><path fill="${b}" d="M44.5 98V88Q50 81.5 55.5 88V98Z"/><path fill="${b}" d="M29.5 96V89Q33 84.5 36.5 89V96ZM63.5 96V89Q67 84.5 70.5 89V96Z"/>`}},
+ zelt:{t:'Zelt',f:(c,b)=>`<path fill="${c}" d="M50 14L92 86H8Z"/><path fill="${b}" d="M50 46L64 86H36Z"/><path d="M50 14V5" stroke="${c}" stroke-width="3"/>`},
+ stern:{t:'Stern',f:c=>`<polygon fill="${c}" points="${STAR}"/>`}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fit=(s,w,mx)=>Math.min(mx,w/(Math.max(s.length,3)*.56)).toFixed(1);
+let uid=0;
+function patch(p){
+ const s=SH[p.shape]||SH.schild,m=MO[p.motif]||MO.herz,id=++uid,[mx,my,ms]=s.m;
+ const N=(p.name||'').toUpperCase(),L=p.line||'';
+ let t='';
+ if(s.circ){
+  t=`<path id="ta${id}" d="M38 112A62 62 0 0 1 162 112" fill="none"/><path id="tb${id}" d="M24 112A76 76 0 0 0 176 112" fill="none"/>`;
+  if(N)t+=`<text font-size="${fit(N,165,24)}" fill="${p.tc}" text-anchor="middle"><textPath href="#ta${id}" startOffset="50%">${esc(N)}</textPath></text>`;
+  if(L)t+=`<text font-size="${fit(L,175,15)}" fill="${p.tc}" text-anchor="middle" font-weight="700"><textPath href="#tb${id}" startOffset="50%">${esc(L)}</textPath></text>`;
+ }else{
+  if(N)t+=`<text x="${s.n[0]}" y="${s.n[1]}" font-size="${fit(N,s.n[2],30)}" fill="${p.tc}" text-anchor="middle">${esc(N)}</text>`;
+  if(L&&L.length>18){
+   const w=L.split(' ');let best=[L,''],d=1e9;
+   for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),x=Math.max(a.length,b.length);if(x<d){d=x;best=[a,b]}}
+   const fs=fit(best[0].length>best[1].length?best[0]:best[1],s.l[2],15);
+   best.forEach((ln,k)=>{t+=`<text x="${s.l[0]}" y="${s.l[1]-7+k*(+fs+1)}" font-size="${fs}" fill="${p.tc}" text-anchor="middle" font-weight="700">${esc(ln)}</text>`});
+  }else if(L)t+=`<text x="${s.l[0]}" y="${s.l[1]}" font-size="${fit(L,s.l[2],17)}" fill="${p.tc}" text-anchor="middle" font-weight="700">${esc(L)}</text>`;
+ }
+ const art=p.img?`<image href="${p.img}" x="26" y="58" width="148" height="101"/>`:`<g transform="translate(${mx-ms/2} ${my-ms/2}) scale(${ms/100})">${m.f(p.fg,p.bg)}</g>`;
+ return `<svg viewBox="0 0 200 220" class="pt" role="img" aria-label="Patch ${esc(p.name||'')}"><g filter="url(#sh)"><path d="${s.d}" fill="${p.bg}"/><path d="${s.d}" fill="url(#tw)"/><g filter="url(#em)">${art}${t}</g><path d="${s.d}" fill="none" stroke="${p.rim}" stroke-width="11"/><path d="${s.d}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="11" stroke-dasharray="1 2"/><path d="${s.d}" fill="none" stroke="${p.rim}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".8" transform="translate(100 110) scale(.87) translate(-100 -110)"/></g></svg>`;
+}
+
+/* ---------- Zustand ---------- */
+const API='https://script.google.com/macros/s/AKfycbxl4wC2ADXFW4AN3bpTFM05I7QGwR9qOQgnLhHjLM4pFH3g7LXXQXv_F9Qg4dL43uw/exec';
+const DEF={shape:'schild',bg:'#09147C',rim:'#FFD500',fg:'#F4F1EA',tc:'#F4F1EA',motif:'herz',name:'',line:''};
+const $=i=>document.getElementById(i);
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const S={p:Object.assign({},DEF,ls('patchwand-draft')||{}),kind:'me',ok1:false,ok2:false,msg:'',sent:null,busy:false,onWall:false};
+const mineIds=()=>ls('patchwand-mine')||[];
+const hist=[];
+function push(){hist.push(JSON.stringify(S.p));if(hist.length>60)hist.shift()}
+function set(o){push();Object.assign(S.p,o);S.msg='';draw()}
+
+/* ---------- Bedienelemente ---------- */
+const CF=[['bg','Stoff'],['rim','Rand'],['fg','Motivfarbe'],['tc','Schrift']];
+$('colors').innerHTML=CF.map(([k,t])=>`<fieldset class="grp"><legend>${t}</legend><div class="row">${PAL.map(([n,h])=>`<button type="button" class="sw" data-k="${k}" data-v="${h}" aria-label="${t}: ${n}" title="${n}"><i style="background:${h}"></i></button>`).join('')}</div></fieldset>`).join('');
+$('motifs').innerHTML=Object.entries(MO).map(([k,m])=>`<button type="button" class="tile" data-m="${k}" aria-label="Motiv: ${m.t}" title="${m.t}"><svg viewBox="0 0 100 100">${m.f('#fff','#09147C')}</svg></button>`).join('');
+
+function draw(){
+ const p=S.p;
+ $('stage').innerHTML=patch({...p,name:p.name||'Dein Name'});
+ $('shapes').innerHTML=Object.entries(SH).map(([k,x])=>`<button type="button" class="shp" data-s="${k}" aria-label="Form: ${x.t}">${patch({...p,shape:k,name:'',line:''})}<span>${x.t}</span></button>`).join('');
+ document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',p[b.dataset.k]===b.dataset.v));
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',p.shape===b.dataset.s));
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',p.motif===b.dataset.m));
+ const mo=MO[p.motif];document.querySelectorAll('[data-k=fg]').forEach(b=>b.disabled=!!mo.nat);
+ if($('nm').value!==p.name)$('nm').value=p.name;
+ if($('ln').value!==p.line)$('ln').value=p.line;
+ $('ok1').checked=S.ok1;$('ok2').checked=S.ok2;
+ $(S.kind==='firm'?'k2':'k1').checked=true;$('firm').hidden=S.kind!=='firm';
+ $('undo').disabled=!hist.length;
+ $('send').disabled=S.busy;$('send').textContent=S.busy?'Wird gesendet …':'Patch einreichen';
+ $('err').textContent=S.msg;
+ ls('patchwand-draft',p);
+ drawQueue();
+}
+
+function drawQueue(){
+ const q=$('queue'),st=[...$('steps').children];
+ st.forEach(e=>e.className='');
+ if(S.onWall){st[0].className=st[1].className=st[2].className='done';st[3].className='on'}
+ else if(S.sent){st[0].className=st[1].className='done';st[2].className='on'}
+ else{st[0].className='done';st[1].className='on'}
+ if(S.sent){
+  q.innerHTML=`${patch(S.sent)}<div><b>${S.onWall?'Dein Patch hängt an der Wand.':'Danke! Dein Patch ist eingereicht.'}</b><p>${S.onWall?'Schön, dass du dabei bist. Zeig ihn gern deinen Freunden.':'Wir ordnen ihn deiner Spende zu, schauen kurz drüber und hängen ihn dann an die Wand. Das dauert meist nicht länger als einen Tag.'}</p>${S.onWall?'<button type="button" class="btn main" id="see">Zur Wand</button> ':''}<button type="button" class="btn" id="again">Noch einen gestalten</button></div>`;
+ }else q.innerHTML='';
+}
+
+const BAD=/(^|[^a-zäöüß])(arsch\w*|schei(ß|ss)\w*|fick\w*|hure\w*|nazi\w*|hitler|wichser|fotze|spast\w*|heil|putin\w*|idiot\w*|fuck\w*|shit)(?![a-zäöüß])/i;
+const LINK=/(https?:|www\.|@|\.(com|de|net|org|ru)\b)/i;
+const MAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+$('f').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k)set({[b.dataset.k]:b.dataset.v});
+ else if(b.dataset.s)set({shape:b.dataset.s});
+ else if(b.dataset.m)set({motif:b.dataset.m});
+ else if(b.id==='undo'&&hist.length){S.p=JSON.parse(hist.pop());S.msg='';draw()}
+ else if(b.id==='again'){S.sent=null;S.onWall=false;draw();$('f').scrollIntoView({behavior:'smooth'})}
+ else if(b.id==='see'){const el=document.querySelector('.wp.mine');(el||$('wall')).scrollIntoView({behavior:'smooth',block:'center'})}
+});
+let typing=null;
+['nm','ln'].forEach(id=>{
+ $(id).addEventListener('input',e=>{if(typing!==id){push();typing=id}S.p[id==='nm'?'name':'line']=e.target.value;S.msg='';draw()});
+ $(id).addEventListener('blur',()=>typing=null);
+});
+$('ok1').addEventListener('change',e=>{S.ok1=e.target.checked});
+$('ok2').addEventListener('change',e=>{S.ok2=e.target.checked});
+document.querySelectorAll('[name=kind]').forEach(r=>r.addEventListener('change',e=>{S.kind=e.target.value;draw()}));
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(S.busy)return;
+ const p=S.p,n=p.name.trim(),l=p.line.trim(),em=$("mail").value.trim();
+ let m='';
+ if(n.length<2)m='Bitte gib einen Namen mit mindestens 2 Zeichen ein.';
+ else if(BAD.test(' '+n+' ')||BAD.test(' '+l+' '))m='Dieser Text kann so nicht an die Wand. Bitte wähle einen anderen Namen oder Text.';
+ else if(LINK.test(n)||LINK.test(l))m='Links, Web-Adressen und @-Namen sind auf Patches nicht möglich.';
+ else if(!MAIL.test(em))m='Bitte gib die E-Mail-Adresse an, mit der du gespendet hast.';
+ else if(!S.ok1)m='Bitte bestätige, dass dein Patch öffentlich erscheinen darf.';
+ else if(!S.ok2)m='Bitte bestätige die Altersangabe.';
+ S.msg=m;
+ if(m){draw();return}
+ S.busy=true;draw();
+ const body={name:n,spruch:l,email:em,art:S.kind,einwilligung:true,alter16:true,website:$('website').value,
+  design:{shape:p.shape,motif:p.motif,bg:p.bg,rim:p.rim,fg:p.fg,tc:p.tc}};
+ try{
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.ok){
+   if(d.id){const a=mineIds();a.push(d.id);ls('patchwand-mine',a)}
+   S.sent={...p,name:n,line:l,id:d.id};S.ok1=S.ok2=false;S.msg='';
+  }else S.msg=d.error||'Das hat leider nicht geklappt. Bitte versuch es noch einmal.';
+ }catch(x){S.msg='Das hat leider nicht geklappt. Bitte prüf deine Verbindung und versuch es noch einmal.'}
+ S.busy=false;draw();
+ if(S.sent)$('queue').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+/* ---------- Wand ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const TEAM={name:'',line:'',shape:'rechteck',bg:'#F4F1EA',rim:'#09147C',fg:'#09147C',tc:'#09147C',motif:'sol',img:LOGO,team:1};
+let ALL=[TEAM];
+function render(){
+ const r=rng(77);
+ $('wall').innerHTML=ALL.map((p,i)=>{const rot=(r()*22-11).toFixed(1),dx=(r()*12-6).toFixed(1),dy=(r()*14-7).toFixed(1),sc=(.88+r()*.26).toFixed(2);return`<button type="button" class="wp${p.mine?' mine':''}" data-i="${i}" style="transform:translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${sc});z-index:${Math.floor(r()*2)}" aria-label="${p.team?'3MRT':esc(p.name)}">${patch(p)}</button>`}).join('');
+ filter();
+}
+async function loadWall(){
+ $('wnote').textContent='Die Wand wird geladen …';
+ try{
+  const d=await (await fetch(API)).json();
+  const mine=mineIds(),okKeys=['shape','motif','bg','rim','fg','tc'];
+  const list=(d.patches||[]).filter(x=>x&&x.design&&okKeys.every(k=>x.design[k])).map(x=>({...x.design,name:String(x.name||''),line:String(x.spruch||''),id:x.id,mine:mine.includes(x.id)}));
+  list.reverse();
+  ALL=[TEAM,...list];
+  const n=list.length;
+  $('cnt').textContent=n===1?'1 Patch an der Wand':`${n} Patches an der Wand`;
+  $('wnote').textContent=n?'Der weiße Patch mit dem Star of Life ist unserer.':'Die Wand ist noch ganz neu. Häng den ersten Patch dazu!';
+  if(S.sent&&list.some(x=>x.id===S.sent.id)){S.onWall=true;drawQueue()}
+ }catch(x){$('wnote').textContent='Die Wand konnte gerade nicht geladen werden. Versuch es später noch einmal.'}
+ render();
+}
+function filter(){
+ const q=$('q').value.trim().toLowerCase(),w=$('wall');
+ w.classList.toggle('f',!!q);
+ w.querySelectorAll('.wp').forEach(b=>{const p=ALL[b.dataset.i];b.classList.toggle('hit',!!q&&(p.name||(p.team?'3mrt':'')).toLowerCase().includes(q))});
+}
+$('q').addEventListener('input',filter);
+$('wall').addEventListener('click',e=>{
+ const b=e.target.closest('.wp');if(!b)return;const p=ALL[b.dataset.i];
+ $('zbody').innerHTML=patch(p)+`<b>${p.team?'3MRT':esc(p.name)}</b><p>${p.team?'Drei Musketiere Reutlingen e.V.':esc(p.line||'')}</p>`+(p.mine?'<p>Das ist dein Patch. Zum Abhängen schreib uns über das Kontaktformular auf 3musketiere.org.</p>':'');
+ $('zoom').hidden=false;$('zx').focus();
+});
+const closeZ=()=>{$('zoom').hidden=true};
+$('zoom').addEventListener('click',e=>{if(e.target.id==='zoom'||e.target.id==='zx')closeZ()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeZ()});
+
+const doodle=`<svg xmlns='http://www.w3.org/2000/svg' width='280' height='280'><g fill='none' stroke='white' stroke-opacity='.13' stroke-width='2' stroke-linecap='round'><path d='M20 44c30-34 64 8 42 30s-52 0-30-22'/><path d='M150 30q22 42 64 30'/><circle cx='214' cy='150' r='15'/><circle cx='214' cy='150' r='6'/><path d='M36 186c20-22 40 22 60 0s40 22 60 0'/><path d='M120 112l11-19 11 19z'/><path d='M250 236c-22 0-32-32-10-42'/><path d='M62 246q12-32 42-22'/><path d='M180 210c8-14 20-14 28 0'/><path d='M96 70c6 10 16 10 22 0'/></g></svg>`;
+$('wall').style.background=`#262827 url("data:image/svg+xml,${encodeURIComponent(doodle)}")`;
+
+/* ---------- Start ---------- */
+draw();render();loadWall();
+document.fonts?.ready.then(()=>{draw();render()});
+}
+</script>
+</body>
+</html>
