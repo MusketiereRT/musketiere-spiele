@@ -682,12 +682,14 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   var MATES = [];
   function mateCarry(m, k) { m.k = k; if (m.mesh) { m.f.children[0].remove(m.mesh); m.mesh = null; } if (k) { m.mesh = new T.Mesh(new T.BoxGeometry(.5, .3, .4), mat(ITEMS[k].c)); m.mesh.position.set(0, 1.15, -.55); m.f.children[0].add(m.mesh); } }
   function needsOf(g, k) { return openNeeds(g).indexOf(k) >= 0; }
+  function anyNeeds(k, ex) { return GROUPS.some(function (g) { return needsOf(g, k) && (!ex || ex.indexOf(g) < 0); }); }  // braucht irgendwer noch k?
   function pickTarget(m, k) { var taken = MATES.filter(function (o) { return o !== m && o.g; }).map(function (o) { return o.g; }), best = null, bd = 1e9;
-    GROUPS.forEach(function (g) { if (!needsOf(g, k) || taken.indexOf(g) >= 0) return; var d = Math.hypot(g.door.x - m.f.position.x, g.door.z - m.f.position.z) + (Math.hypot(g.door.x - pl.x, g.door.z - pl.z) < 4 ? 30 : 0); if (d < bd) { bd = d; best = g; } }); return best; }
+    var surplus = k !== "med" && !anyNeeds(k, taken); m.surplus = surplus;
+    GROUPS.forEach(function (g) { if ((!surplus && !needsOf(g, k)) || taken.indexOf(g) >= 0) return; var d = Math.hypot(g.door.x - m.f.position.x, g.door.z - m.f.position.z) + (Math.hypot(g.door.x - pl.x, g.door.z - pl.z) < 4 ? 30 : 0); if (d < bd) { bd = d; best = g; } }); return best; }
   function teamTake(k) { MATES.forEach(function (m) { if (m.k || S.stock[k] <= 0) return; S.stock[k]--; mateCarry(m, k); m.g = pickTarget(m, k); m.ret = !m.g; }); }
   function stepMates(dt) { MATES.forEach(function (m) {
       if (!m.k) { follow(m.f, pl, dt, m.off); return; }
-      if (m.g && !needsOf(m.g, m.k)) { m.g = pickTarget(m, m.k); m.ret = !m.g; }
+      if (m.g && !m.surplus && !needsOf(m.g, m.k)) { m.g = pickTarget(m, m.k); m.ret = !m.g; }
       var tgt = m.ret ? vanRear() : m.g.door; follow(m.f, tgt, dt, { x: 0, z: 0 }, 6);
       if (Math.hypot(m.f.position.x - tgt.x, m.f.position.z - tgt.z) < 1.6) {
         if (m.ret) { S.stock[m.k]++; mateCarry(m, null); m.ret = false; m.g = null; checkDone(false); return; }
@@ -733,7 +735,8 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   function nearGroup() { var best = null, bd = 2.6; GROUPS.forEach(function (g) { var d = Math.hypot(pl.x - g.door.x, pl.z - g.door.z); if (d < bd) { bd = d; best = g; } }); return best; }
   function openNeeds(g) { var ks = g.need.filter(function (k) { return g.got.indexOf(k) < 0; }); if (g.plane && !g.planeDone) ks.push("plane"); return ks; }
   function giveTo(g) { var k = S.carry, need = openNeeds(g);
-    if (k === "med") { if (g.sick) { sickChild(g, true); } else talk("Mutter", "Danke, aber bei uns ist niemand krank. Vielleicht weiter hinten?", 5000); return; }
+    if (k === "med") { if (g.sick && !S.sickDone) { sickChild(g, true); } else if (S.sickDone) { S.given++; setCarry(null); thump(); talk("Mutter", "Danke, wir heben es für den Notfall auf.", 4500); checkDone(false); } else talk("Mutter", "Danke, aber bei uns ist niemand krank. Vielleicht weiter hinten?", 5000); return; }
+    if (need.indexOf(k) < 0 && !anyNeeds(k)) { g.got.push(k); S.given++; setCarry(null); thump(); talk("Familie", "Danke! Das teilen wir mit den Nachbarn.", 4500); checkDone(false); obj("Hilfsgüter verteilen", "Hol am Van das nächste Bündel"); return; }
     if (need.indexOf(k) < 0) { S.wrong++; talk(g.sick ? "Vater" : "Familie", need.length ? "Danke! Aber das haben wir schon. Uns fehlt " + need.map(function (x) { return ITEMS[x].need; }).join(" und ") + "." : "Danke, wir haben jetzt erst einmal alles. Gib es jemand anderem.", 6500); g.asked = true; return; }
     if (k === "plane") { hangPlane(g); talk("Familie", "Jetzt regnet es nicht mehr herein. Danke!", 5000); }
     else { g.got.push(k); talk("Familie", ["Teşekkürler! Danke!", "Shukran. Die Kinder frieren so.", "Danke. Heute Nacht wird es wärmer.", "Danke, das hilft uns sehr."][S.given % 4], 4500); }
@@ -787,6 +790,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     var g = nearGroup();
     if (g && g.sick && !S.sickDone && (S.sickHint || S.carry === "med")) return "Aktion: Nach dem Kind sehen";
     if (g && S.carry) return "Aktion: " + ITEMS[S.carry].n + " übergeben";
+    if (S.carry && near(pl, vanRear(), 2.4)) return "Aktion: " + ITEMS[S.carry].n + " zurück in den Van legen";
     if (!S.carry && near(pl, vanRear(), 2.4)) return "Aktion: Am Van ein Bündel nehmen";
     if (!S.carry && near(pl, carDoor(), 2.0)) return "Aktion: Einsteigen und vorfahren";
     return ""; }
@@ -796,6 +800,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     var g = nearGroup();
     if (g && g.sick && !S.sickDone && (S.sickHint || S.carry === "med")) return sickChild(g);
     if (g && S.carry) return giveTo(g);
+    if (S.carry && near(pl, vanRear(), 2.4)) { S.stock[S.carry]++; setCarry(null); click(); obj("Hilfsgüter verteilen", "Hol am Van das nächste Bündel"); return; }
     if (g && !S.carry && !S.list && !g.asked) { g.asked = true; var ks = openNeeds(g); talk("Familie", ks.length ? "Uns fehlen " + ks.map(function (k) { return ITEMS[k].need; }).join(" und ") + "." : "Wir haben gerade, was wir brauchen. Danke.", 6000); return; }
     if (!S.carry && near(pl, vanRear(), 2.4)) return openVan();
     if (!S.carry && near(pl, carDoor(), 2.0)) return enterVan(); }
@@ -1011,7 +1016,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     if (S.ph === PH.HALL) { stepCart(dt); follow(betul, pl, dt, MATES[0].off); } else if (S.step === "dist") stepMates(dt); else { follow(betul, pl, dt, MATES[0].off); if (S.step === "empty") follow(ali, ali.position, dt, { x: 0, z: 0 }); }
     var pr = prompt(); $("prompt").hidden = !pr; $("prompt").textContent = pr; $("bAct").classList.toggle("go", !!pr);
     var tg = null; if (S.ph === PH.HALL && 500 - spentNow() < 10) tg = HALL.kasse; else if (S.step === "ali" || S.step === "empty") tg = ali.position; else if (S.step === "dist") { if (!S.carry) tg = vanRear(); else if (S.carry === "med" && S.sickHint) tg = GROUPS.filter(function (g) { return g.sick; })[0].door; }
-    if (!tg && S.step === "dist" && S.carry) { var bg = null, bd = 1e9; GROUPS.forEach(function (g) { if (openNeeds(g).indexOf(S.carry) >= 0 || (S.carry === "med" && g.sick && !S.sickDone)) { var d = Math.hypot(g.door.x - pl.x, g.door.z - pl.z); if (d < bd) { bd = d; bg = g; } } }); if (bg) tg = bg.door; }
+    if (!tg && S.step === "dist" && S.carry) { var bg = null, bd = 1e9; GROUPS.forEach(function (g) { if (openNeeds(g).indexOf(S.carry) >= 0 || (S.carry === "med" && g.sick && !S.sickDone)) { var d = Math.hypot(g.door.x - pl.x, g.door.z - pl.z); if (d < bd) { bd = d; bg = g; } } }); if (!bg && (S.carry !== "med" || S.sickDone)) GROUPS.forEach(function (g) { var d = Math.hypot(g.door.x - pl.x, g.door.z - pl.z); if (d < bd) { bd = d; bg = g; } }); if (bg) tg = bg.door; }
     NAV = tg ? { x: tg.x, z: tg.z, px: pl.x, pz: pl.z } : null;
     if (tg && (pr || near(pl, tg, 2.4))) tg = null; beacon.visible = !!tg; if (tg) beacon.position.set(tg.x, hgt(tg.x, tg.z) + 3.4 + Math.sin(S.t * 3) * .2, tg.z);
   }
@@ -1037,7 +1042,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   $("bGo").onclick = function () { ac(); wind(); $("ovStart").hidden = true; CINE = null; reset(); };
   $("bAgain").onclick = function () { $("ovEnd").hidden = true; setDark(false); clearPeople(); reset(); };
   cine(1e9, function (t) { var a = .4 + t * 1e9 * .015; return [-12 + Math.sin(a) * 40, 14, 45 + Math.cos(a) * 40, -20, 2, 40]; });
-  window.__m0 = { S: function () { return S; }, pl: pl, look: look, act: act, prompt: prompt, cam: cam, R: R, scene: scene, GROUPS: function () { return GROUPS; }, vanRear: vanRear, startNight: function () { startNight(); }, startCoast: function () { TOK++; startCoast(); }, startEmpty: function () { TOK++; startEmpty(); }, finish: function () { finish(); }, car: function () { return [+CAR.x.toFixed(1), +CAR.z.toFixed(1), +CAR.h.toFixed(2), +CAR.v.toFixed(1), S.drive]; }, carDoor: function () { return carDoor(); }, dbgProj: function () { var v = new T.Vector3(); return PEOPLE.filter(function (q) { return Math.abs(q.f.position.x + 31) < 3; }).map(function (q) { v.copy(q.f.position); v.y += 1.5; var w = v.clone().project(cam); return [+q.f.position.x.toFixed(1), +q.f.position.z.toFixed(1), +w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(3), q.f.visible]; }).concat([cam.position.toArray().map(function (a) { return +a.toFixed(1); })]); }, dbgWalk: function () { return nightWalk.slice(0, 5).map(function (w) { return [+w.f.position.x.toFixed(1), +w.f.position.z.toFixed(1), +w.d.toFixed(1), w.f.visible, !!w.f.parent]; }).concat([S.ph, S.pause, PEOPLE.length]); }, coastJump: function (back) { var P = COAST.pts, i = Math.max(0, P.length - 1 - back), q = P[Math.max(0, i - 1)]; CAR.x = P[i].x; CAR.z = P[i].z; CAR.h = Math.atan2(P[i].x - q.x, P[i].z - q.z); CAR.v = 0; S.coastI = i; placeVan(); return P.length; }, skipCine: function () { if (CINE && CINE.dur < 1e8) CINE.t = CINE.dur; } };
+  window.__m0 = { S: function () { return S; }, pl: pl, look: look, act: act, prompt: prompt, cam: cam, R: R, scene: scene, GROUPS: function () { return GROUPS; }, vanRear: vanRear, startNight: function () { startNight(); }, startCoast: function () { TOK++; startCoast(); }, startEmpty: function () { TOK++; startEmpty(); }, finish: function () { finish(); }, car: function () { return [+CAR.x.toFixed(1), +CAR.z.toFixed(1), +CAR.h.toFixed(2), +CAR.v.toFixed(1), S.drive]; }, carDoor: function () { return carDoor(); }, dbgProj: function () { var v = new T.Vector3(); return PEOPLE.filter(function (q) { return Math.abs(q.f.position.x + 31) < 3; }).map(function (q) { v.copy(q.f.position); v.y += 1.5; var w = v.clone().project(cam); return [+q.f.position.x.toFixed(1), +q.f.position.z.toFixed(1), +w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(3), q.f.visible]; }).concat([cam.position.toArray().map(function (a) { return +a.toFixed(1); })]); }, dbgWalk: function () { return nightWalk.slice(0, 5).map(function (w) { return [+w.f.position.x.toFixed(1), +w.f.position.z.toFixed(1), +w.d.toFixed(1), w.f.visible, !!w.f.parent]; }).concat([S.ph, S.pause, PEOPLE.length]); }, arriveNow: function () { S.arrived = true; S.drive = false; arrive(); }, coastJump: function (back) { var P = COAST.pts, i = Math.max(0, P.length - 1 - back), q = P[Math.max(0, i - 1)]; CAR.x = P[i].x; CAR.z = P[i].z; CAR.h = Math.atan2(P[i].x - q.x, P[i].z - q.z); CAR.v = 0; S.coastI = i; placeVan(); return P.length; }, skipCine: function () { if (CINE && CINE.dur < 1e8) CINE.t = CINE.dur; } };
   requestAnimationFrame(frame);
 })();
 
