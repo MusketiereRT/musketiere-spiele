@@ -91,6 +91,7 @@ html.touch #joy{display:block}
 <div class="hud" id="obj"><b id="objT">Wie alles begann</b><span id="objS">Mission 0 · Testversion</span></div>
 <div class="hud" id="talk" hidden><b id="talkW"></b><span id="talkT"></span></div>
 <div class="hud" id="prompt" hidden></div>
+<div class="hud" id="nav" hidden><span id="navD">0 m</span><div class="c"><i id="navA"></i></div></div>
 <div class="hud" id="learn" hidden><b id="learnT"></b><span id="learnX"></span></div>
 <div id="joy"><i id="joyK"></i></div>
 <div id="cap"></div><div id="vig"></div>
@@ -109,10 +110,10 @@ html.touch #joy{display:block}
 </div></div>
 <div class="ov" id="ovStory" hidden><div class="stw"><img id="stImg" alt=""><div id="stCap"></div><div id="stSay"><span id="stWho"></span><span id="stTxt"></span></div><div id="stN"></div><button class="btn" id="stNext">Weiter</button></div></div>
 <div class="ov" id="ovShop" hidden><div class="card">
-  <div class="ey">Izmir · Großhandel</div><h2>Einkaufen mit 500 Euro</h2>
-  <div class="kcard">Ali kennt einen Großhändler. Was kauft ihr? Es reicht nicht für alles. Noch übrig: <b id="shLeft">500 €</b></div>
+  <div class="ey">Izmir · Großhandel · Kasse</div><h2>Euer Wagen</h2>
+  <div class="kcard">Stimmt alles? Mit − legst du etwas zurück. Noch übrig: <b id="shLeft">500 €</b></div>
   <div id="shList"></div>
-  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" id="shGo">Einkauf abschließen</button></div>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" id="shGo">Bezahlen</button><button class="btn" id="shBack" style="background:transparent;border:2px solid #4a6a9a">Weiter einkaufen</button></div>
 </div></div>
 <div class="ov" id="ovPk" hidden><div class="card">
   <div class="ey">Der Van</div><h2>Was nimmst du mit?</h2>
@@ -141,7 +142,7 @@ html.touch #joy{display:block}
 /* ---------- i18n: Deutsch / English (Übersetzung an den Textzielen, Quelltexte bleiben deutsch) ---------- */
 (function () {
   if (typeof Node === "undefined" || !document.createTreeWalker || typeof WeakMap === "undefined") return;
-  var EX = {"Missionsübersicht": "Mission overview", "3MRT-Website": "3MRT website", "Aktion": "Action", "Rennen": "Run", "Ton: an": "Sound: on", "Ton: aus": "Sound: off", "Wähle deine Figur:": "Choose your character:", "Das hast du gelernt": "What you learned", "Danke, dass du mitgespielt hast!": "Thank you for playing!", "Was du gerade erlebt hast, macht unser Team auf echten Einsätzen, mit echten Menschen, die unsere Unterstützung brauchen. Erzähl gern anderen von den Musketiere Missionen und unserem Spiel.": "What you just experienced is what our team does on real missions, with real people who need our support. Feel free to tell others about the Musketeer Missions and our game.", "– Markus und das Team der Drei Musketiere": "– Markus and the Drei Musketiere team", "Mit Freunden teilen": "Share with friends", "Nochmal": "Play again", "Freiwillig spenden": "Donate voluntarily", "Bitte quer halten": "Please turn to landscape", "Die Mission läuft im Querformat.": "The mission runs in landscape mode.", "Steuerung: links laufen, rechts wischen zum Umschauen, Aktion für alles Weitere. Am PC: WASD, Maus ziehen, E oder Leertaste.": "Controls: walk on the left, swipe on the right to look around, Action for everything else. On a PC: WASD, drag the mouse, E or Space.", "Mission starten": "Start mission", "Eine Stunde später": "One hour later", "Musketierin": "Musketeer", "Musketier": "Musketeer", "Weiter": "Continue", "Zwei Stunden später": "Two hours later", "Handschuhe": "Gloves", "Ärztin": "Doctor", "Zelt": "Tent", "Schlafsäcke": "Sleeping bags", "Was nimmst du mit?": "What do you take?", "Nichts mitnehmen": "Take nothing", "Am Morgen": "In the morning", "Schlafsack": "Sleeping bag", "Wir kommen": "We're coming"}, FR = {"Infokarte": "Info card", "Du trägst: ": "Carrying: ", "Ins richtige Regal bringen": "Take it to the right shelf", "Nimm ein Teil vom Spendenberg": "Take an item from the donation pile", "Nimm das nächste Teil vom Spendenberg": "Take the next item from the donation pile", "Aktion: Ins Regal ": "Action: onto the shelf ", " bei minus zwölf Grad? Das hilft hier niemandem. Das kommt in die Kiste zum Aussortieren.": " at minus twelve degrees? That helps nobody here. It goes in the sort-out box.", "Halt, das wird dringend gebraucht! Das gehört ins Regal ": "Stop, that is urgently needed! It belongs on the shelf ", "Schau auf die Schilder: Das gehört ins Regal ": "Check the signs: it belongs on the shelf ", "Wollsocken, fünf Paar": "Wool socks, five pairs", "Winterjacke, Größe M": "Winter jacket, size M", "Sommerkleid mit Pailletten": "Sequinned summer dress", "Lange Unterhose": "Long johns", "Dicker Wollpullover": "Thick wool sweater", "Winterstiefel, Größe 42": "Winter boots, size 42", "Jeans, Größe S": "Jeans, size S", "Stöckelschuhe": "High heels", "Thermosocken": "Thermal socks", "SOCKEN": "SOCKS", "UNTERWÄSCHE": "UNDERWEAR", "PULLOVER": "SWEATERS", "HOSEN": "TROUSERS", "JACKEN": "JACKETS", "SCHUHE": "SHOES", "Socken sind Gold wert": "Socks are worth gold", "Nicht jede Spende hilft": "Not every donation helps", "Was in die Tüte kommt": "What goes in the bag", "Gleiches für alle": "The same for everyone", "Packtisch · Tüte ": "Packing table · Bag ", " von 3": " of 3", "Dose Schweinefleisch": "Can of pork", "Müsliriegel": "Cereal bar", "Brot": "Bread", "Wasser": "Water", "Da fehlt noch etwas: ": "Something is missing: ", "Zu viel drin: ": "Too much in it: ", "Jede Tüte soll gleich sein.": "Every bag should be the same.", " ist fertig. Weiter mit der nächsten.": " is done. On to the next one.", "Tüte ": "Bag ", "Auf die Ladefläche": "Onto the truck bed", "Nächste Kiste holen": "Get the next crate", "Kisten auf dem Pick-up": "Crates on the pickup", "Kisten zum Pick-up tragen": "Carry crates to the pickup", " sagt:": " says:", "Beim Sortieren auf die Schilder achten: Was im Winter niemandem hilft, kommt in die Kiste zum Aussortieren.": "Watch the signs when sorting: whatever helps nobody in winter goes in the sort-out box.", "Jede Tüte gleich packen: 1 Brot, 2 Orangen, 1 Wasser, 1 Müsliriegel.": "Pack every bag the same: 1 bread, 2 oranges, 1 water, 1 cereal bar.", "Sauber sortiert, sauber gepackt. So kommt jede Spende dort an, wo sie gebraucht wird.": "Neatly sorted, neatly packed. That way every donation ends up where it is needed.", "Weiter geht es an den Gleisen: Dort warten viele Menschen auf eine warme Jacke und etwas zu essen.": "Next stop is the railway tracks: many people are waiting there for a warm jacket and something to eat.", "Kisten auf den Tisch": "Crates onto the table", "Einer nach dem anderen": "One at a time", ": „Soll ich ein Foto für Instagram machen? Das zeigt, was hier los ist.“": ": “Shall I take a photo for Instagram? It shows what is going on here.”", "An der Verteilung: ruhig bleiben, gleiche Regeln für alle und keine Fotos ohne Erlaubnis.": "At the distribution: stay calm, the same rules for everyone and no photos without permission.", "Sauber sortiert, sauber gepackt, fair verteilt. So kommt jede Spende dort an, wo sie gebraucht wird.": "Neatly sorted, neatly packed, fairly handed out. That way every donation ends up where it is needed.", "Am Abend geht es in die Ziegelei: Dort leben die Menschen, und ein junger Mann erzählt euch von „The Game“.": "In the evening you go to the brickworks: that is where people live, and a young man tells you about “The Game”.", " km/h": " km/h", "Sägen … ": "Sawing … ", " kommt helfen": " is coming to help", "Zum Eingang der Ziegelei · ": "To the brickworks entrance · ", "Holzbündel auf die Ladefläche · ": "Bundles onto the truck bed · ", "Vor dem ersten Kontakt Handschuhe anziehen.": "Put on gloves before the first contact.", "Bisswunden spülen, steril abdecken, ins Krankenhaus. Bei Nasenbluten den Kopf nach vorn.": "Rinse bite wounds, cover with a sterile dressing, go to hospital. With a nosebleed, head forward.", "Nachts im Wald langsamer fahren, dann bleibt Zeit zum Bremsen.": "Drive more slowly in the forest at night, then there's time to brake.", "Bei Blaulicht und Kelle sofort anhalten.": "Stop immediately for blue lights and a stop paddle.", "Bei Kontrollen: Papiere zeigen, ehrlich bleiben, nicht streiten.": "At checkpoints: show papers, stay honest, don't argue.", "Ein langer Tag: sortiert, verteilt, zwei Verletzte versorgt und sicher durch die Nacht gefahren. Stark!": "A long day: sorted, handed out, two injured people treated and a safe drive through the night. Great work!", "In der Ziegelei sitzt ihr mit Samir und den anderen am Feuer. Dort erzählt euch ein junger Mann von „The Game“.": "In the brickworks you sit by the fire with Samir and the others. There a young man tells you about “The Game”.", "Rote Ampeln gelten auch im Einsatz.": "Red lights apply on missions too.", "Wir entscheiden nicht für andere und helfen nicht beim Grenzübertritt. Aber wir geben mit, was schützt.": "We don't decide for others and don't help with crossing borders. But we give what protects.", "Ins Nachtpaket gehört nur, was schützt: Socken, Rettungsdecke, Essen, Pflaster.": "Only what protects goes into the night pack: socks, rescue blanket, food, plasters.", "Ein langer Tag: sortiert, verteilt, zwei Verletzte versorgt, sicher durch die Nacht gefahren und Karim gut ausgerüstet. Stark!": "A long day: sorted, handed out, two injured people treated, a safe drive through the night and Karim well equipped. Great work!", "Karim ist in die Nacht gegangen, um The Game zu spielen.": "Karim has gone out into the night to play The Game.", "Die Nacht im Jungle folgt bald.": "The night in the Jungle is coming soon.", "Frag die Gruppen, was fehlt · ": "Ask the groups what's missing · ", "Alle versorgt · ": "Everyone supplied · ", "Zelt aufbauen … ": "Putting up the tent … ", "Im Jungle erst fragen, was fehlt, dann das Richtige bringen.": "In the Jungle, first ask what's missing, then bring the right thing.", "Eine Einladung zum Essen nimmt man an. Gastfreundschaft ist eine Frage der Würde.": "You accept an invitation to eat. Hospitality is a matter of dignity.", "Im Verhör: ruhig und ehrlich bleiben, nichts unterschreiben, was du nicht verstehst.": "During questioning: stay calm and honest, don't sign anything you don't understand.", "Ein langer Tag und eine lange Nacht: sortiert, verteilt, Verletzte versorgt, Karim ausgerüstet, den Jungle versorgt und das Verhör ruhig überstanden. Stark!": "A long day and a long night: sorted, handed out, treated the injured, equipped Karim, supplied the Jungle and got through the questioning calmly. Great work!", "Was aus Karim geworden ist, erfahrt ihr an Tag 2.": "You'll find out what became of Karim on day 2.", "Tag 2 folgt bald.": "Day 2 is coming soon.", "Nachts ohne Licht ganz langsam fahren und auf die Brücke achten.": "At night without lights, drive very slowly and watch out for the bridge.", "Erst Handschuhe, dann Wunde spülen und abdecken. Kalte Füße langsam aufwärmen, nie reiben.": "Gloves first, then rinse and cover the wound. Warm cold feet slowly, never rub.", "Bei Krätze: Creme und frische Kleidung samt Schlafsack. Waschen ist im Jungle nicht möglich.": "For scabies: cream and fresh clothes including a sleeping bag. Washing isn't possible in the Jungle.", "Zwei lange Tage: sortiert, verteilt, Verletzte versorgt, Karim ausgerüstet, den Jungle versorgt, das Verhör überstanden, Karim nach dem Pushback behandelt und Krätze versorgt. Stark!": "Two long days: sorted, handed out, treated the injured, equipped Karim, supplied the Jungle, got through the questioning, treated Karim after the pushback and dealt with scabies. Great work!", "Das geräumte Lager zeigt, warum Hilfe hier nie fertig ist.": "The cleared camp shows why help here is never finished.", "Der Schlussteil über Asylrecht und Pushbacks folgt bald.": "The final part about asylum rights and pushbacks is coming soon.", "· Fakten": "· Facts", "Pushbacks verstoßen gegen europäisches Recht. Erzählt weiter, was ihr gesehen habt.": "Pushbacks violate European law. Tell others what you have seen.", "Schau dich um": "Look around", "Infokarte · Beli karton": "Info card · Beli karton"}, LANG = "de", orig = [], seen = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  var EX = {"Missionsübersicht": "Mission overview", "3MRT-Website": "3MRT website", "Aktion": "Action", "Rennen": "Run", "Ton: an": "Sound: on", "Ton: aus": "Sound: off", "Wähle deine Figur:": "Choose your character:", "Das hast du gelernt": "What you learned", "Danke, dass du mitgespielt hast!": "Thank you for playing!", "Was du gerade erlebt hast, macht unser Team auf echten Einsätzen, mit echten Menschen, die unsere Unterstützung brauchen. Erzähl gern anderen von den Musketiere Missionen und unserem Spiel.": "What you just experienced is what our team does on real missions, with real people who need our support. Feel free to tell others about the Musketeer Missions and our game.", "– Markus und das Team der Drei Musketiere": "– Markus and the Drei Musketiere team", "Mit Freunden teilen": "Share with friends", "Nochmal": "Play again", "Freiwillig spenden": "Donate voluntarily", "Bitte quer halten": "Please turn to landscape", "Die Mission läuft im Querformat.": "The mission runs in landscape mode.", "Steuerung: links laufen, rechts wischen zum Umschauen, Aktion für alles Weitere. Am PC: WASD, Maus ziehen, E oder Leertaste.": "Controls: walk on the left, swipe on the right to look around, Action for everything else. On a PC: WASD, drag the mouse, E or Space.", "Mission starten": "Start mission", "Eine Stunde später": "One hour later", "Musketierin": "Musketeer", "Musketier": "Musketeer", "Weiter": "Continue", "Zwei Stunden später": "Two hours later", "Handschuhe": "Gloves", "Bremse": "Brake", "Aktion: Aussteigen": "Action: get out", "Aktion: Einsteigen": "Action: get in", "Ärztin": "Doctor", "Zelt": "Tent", "Schlafsäcke": "Sleeping bags", "Was nimmst du mit?": "What do you take?", "Nichts mitnehmen": "Take nothing", "Am Morgen": "In the morning", "Schlafsack": "Sleeping bag", "Wir kommen": "We're coming"}, FR = {"Infokarte": "Info card", "Du trägst: ": "Carrying: ", "Ins richtige Regal bringen": "Take it to the right shelf", "Nimm ein Teil vom Spendenberg": "Take an item from the donation pile", "Nimm das nächste Teil vom Spendenberg": "Take the next item from the donation pile", "Aktion: Ins Regal ": "Action: onto the shelf ", " bei minus zwölf Grad? Das hilft hier niemandem. Das kommt in die Kiste zum Aussortieren.": " at minus twelve degrees? That helps nobody here. It goes in the sort-out box.", "Halt, das wird dringend gebraucht! Das gehört ins Regal ": "Stop, that is urgently needed! It belongs on the shelf ", "Schau auf die Schilder: Das gehört ins Regal ": "Check the signs: it belongs on the shelf ", "Wollsocken, fünf Paar": "Wool socks, five pairs", "Winterjacke, Größe M": "Winter jacket, size M", "Sommerkleid mit Pailletten": "Sequinned summer dress", "Lange Unterhose": "Long johns", "Dicker Wollpullover": "Thick wool sweater", "Winterstiefel, Größe 42": "Winter boots, size 42", "Jeans, Größe S": "Jeans, size S", "Stöckelschuhe": "High heels", "Thermosocken": "Thermal socks", "SOCKEN": "SOCKS", "UNTERWÄSCHE": "UNDERWEAR", "PULLOVER": "SWEATERS", "HOSEN": "TROUSERS", "JACKEN": "JACKETS", "SCHUHE": "SHOES", "Socken sind Gold wert": "Socks are worth gold", "Nicht jede Spende hilft": "Not every donation helps", "Was in die Tüte kommt": "What goes in the bag", "Gleiches für alle": "The same for everyone", "Packtisch · Tüte ": "Packing table · Bag ", " von 3": " of 3", "Dose Schweinefleisch": "Can of pork", "Müsliriegel": "Cereal bar", "Brot": "Bread", "Wasser": "Water", "Da fehlt noch etwas: ": "Something is missing: ", "Zu viel drin: ": "Too much in it: ", "Jede Tüte soll gleich sein.": "Every bag should be the same.", " ist fertig. Weiter mit der nächsten.": " is done. On to the next one.", "Tüte ": "Bag ", "Auf die Ladefläche": "Onto the truck bed", "Nächste Kiste holen": "Get the next crate", "Kisten auf dem Pick-up": "Crates on the pickup", "Kisten zum Pick-up tragen": "Carry crates to the pickup", " sagt:": " says:", "Beim Sortieren auf die Schilder achten: Was im Winter niemandem hilft, kommt in die Kiste zum Aussortieren.": "Watch the signs when sorting: whatever helps nobody in winter goes in the sort-out box.", "Jede Tüte gleich packen: 1 Brot, 2 Orangen, 1 Wasser, 1 Müsliriegel.": "Pack every bag the same: 1 bread, 2 oranges, 1 water, 1 cereal bar.", "Sauber sortiert, sauber gepackt. So kommt jede Spende dort an, wo sie gebraucht wird.": "Neatly sorted, neatly packed. That way every donation ends up where it is needed.", "Weiter geht es an den Gleisen: Dort warten viele Menschen auf eine warme Jacke und etwas zu essen.": "Next stop is the railway tracks: many people are waiting there for a warm jacket and something to eat.", "Kisten auf den Tisch": "Crates onto the table", "Einer nach dem anderen": "One at a time", ": „Soll ich ein Foto für Instagram machen? Das zeigt, was hier los ist.“": ": “Shall I take a photo for Instagram? It shows what is going on here.”", "An der Verteilung: ruhig bleiben, gleiche Regeln für alle und keine Fotos ohne Erlaubnis.": "At the distribution: stay calm, the same rules for everyone and no photos without permission.", "Sauber sortiert, sauber gepackt, fair verteilt. So kommt jede Spende dort an, wo sie gebraucht wird.": "Neatly sorted, neatly packed, fairly handed out. That way every donation ends up where it is needed.", "Am Abend geht es in die Ziegelei: Dort leben die Menschen, und ein junger Mann erzählt euch von „The Game“.": "In the evening you go to the brickworks: that is where people live, and a young man tells you about “The Game”.", " km/h": " km/h", "Sägen … ": "Sawing … ", " kommt helfen": " is coming to help", "Zum Eingang der Ziegelei · ": "To the brickworks entrance · ", "Holzbündel auf die Ladefläche · ": "Bundles onto the truck bed · ", "Vor dem ersten Kontakt Handschuhe anziehen.": "Put on gloves before the first contact.", "Bisswunden spülen, steril abdecken, ins Krankenhaus. Bei Nasenbluten den Kopf nach vorn.": "Rinse bite wounds, cover with a sterile dressing, go to hospital. With a nosebleed, head forward.", "Nachts im Wald langsamer fahren, dann bleibt Zeit zum Bremsen.": "Drive more slowly in the forest at night, then there's time to brake.", "Bei Blaulicht und Kelle sofort anhalten.": "Stop immediately for blue lights and a stop paddle.", "Bei Kontrollen: Papiere zeigen, ehrlich bleiben, nicht streiten.": "At checkpoints: show papers, stay honest, don't argue.", "Ein langer Tag: sortiert, verteilt, zwei Verletzte versorgt und sicher durch die Nacht gefahren. Stark!": "A long day: sorted, handed out, two injured people treated and a safe drive through the night. Great work!", "In der Ziegelei sitzt ihr mit Samir und den anderen am Feuer. Dort erzählt euch ein junger Mann von „The Game“.": "In the brickworks you sit by the fire with Samir and the others. There a young man tells you about “The Game”.", "Rote Ampeln gelten auch im Einsatz.": "Red lights apply on missions too.", "Wir entscheiden nicht für andere und helfen nicht beim Grenzübertritt. Aber wir geben mit, was schützt.": "We don't decide for others and don't help with crossing borders. But we give what protects.", "Ins Nachtpaket gehört nur, was schützt: Socken, Rettungsdecke, Essen, Pflaster.": "Only what protects goes into the night pack: socks, rescue blanket, food, plasters.", "Ein langer Tag: sortiert, verteilt, zwei Verletzte versorgt, sicher durch die Nacht gefahren und Karim gut ausgerüstet. Stark!": "A long day: sorted, handed out, two injured people treated, a safe drive through the night and Karim well equipped. Great work!", "Karim ist in die Nacht gegangen, um The Game zu spielen.": "Karim has gone out into the night to play The Game.", "Die Nacht im Jungle folgt bald.": "The night in the Jungle is coming soon.", "Frag die Gruppen, was fehlt · ": "Ask the groups what's missing · ", "Alle versorgt · ": "Everyone supplied · ", "Zelt aufbauen … ": "Putting up the tent … ", "Im Jungle erst fragen, was fehlt, dann das Richtige bringen.": "In the Jungle, first ask what's missing, then bring the right thing.", "Eine Einladung zum Essen nimmt man an. Gastfreundschaft ist eine Frage der Würde.": "You accept an invitation to eat. Hospitality is a matter of dignity.", "Im Verhör: ruhig und ehrlich bleiben, nichts unterschreiben, was du nicht verstehst.": "During questioning: stay calm and honest, don't sign anything you don't understand.", "Ein langer Tag und eine lange Nacht: sortiert, verteilt, Verletzte versorgt, Karim ausgerüstet, den Jungle versorgt und das Verhör ruhig überstanden. Stark!": "A long day and a long night: sorted, handed out, treated the injured, equipped Karim, supplied the Jungle and got through the questioning calmly. Great work!", "Was aus Karim geworden ist, erfahrt ihr an Tag 2.": "You'll find out what became of Karim on day 2.", "Tag 2 folgt bald.": "Day 2 is coming soon.", "Nachts ohne Licht ganz langsam fahren und auf die Brücke achten.": "At night without lights, drive very slowly and watch out for the bridge.", "Erst Handschuhe, dann Wunde spülen und abdecken. Kalte Füße langsam aufwärmen, nie reiben.": "Gloves first, then rinse and cover the wound. Warm cold feet slowly, never rub.", "Bei Krätze: Creme und frische Kleidung samt Schlafsack. Waschen ist im Jungle nicht möglich.": "For scabies: cream and fresh clothes including a sleeping bag. Washing isn't possible in the Jungle.", "Zwei lange Tage: sortiert, verteilt, Verletzte versorgt, Karim ausgerüstet, den Jungle versorgt, das Verhör überstanden, Karim nach dem Pushback behandelt und Krätze versorgt. Stark!": "Two long days: sorted, handed out, treated the injured, equipped Karim, supplied the Jungle, got through the questioning, treated Karim after the pushback and dealt with scabies. Great work!", "Das geräumte Lager zeigt, warum Hilfe hier nie fertig ist.": "The cleared camp shows why help here is never finished.", "Der Schlussteil über Asylrecht und Pushbacks folgt bald.": "The final part about asylum rights and pushbacks is coming soon.", "· Fakten": "· Facts", "Pushbacks verstoßen gegen europäisches Recht. Erzählt weiter, was ihr gesehen habt.": "Pushbacks violate European law. Tell others what you have seen.", "Schau dich um": "Look around", "Infokarte · Beli karton": "Info card · Beli karton"}, LANG = "de", orig = [], seen = typeof WeakMap !== "undefined" ? new WeakMap() : null;
   function nm(s) { return s.replace(/\s+/g, " ").trim(); }
   var FRK = {}, EAK = /(^|[\s(„"])E(?=[\s),.:!?“"]|$)/g;
   Object.keys(EX).forEach(function (k) { if (k.length > 12 && /^[^A-Za-zÄÖÜäöüß0-9„(]/.test(k)) FRK[k] = EX[k]; });
@@ -335,7 +336,9 @@ const groundT = ctex(1024, 1024, (x, w, h) => { x.fillStyle = '#6e6252'; x.fillR
 }, [40, 40]);
 const G = new T.PlaneGeometry(800, 800, 200, 200); G.rotateX(-Math.PI / 2);
 const gp = G.attributes.position;
-const hgt = (x, z) => { const d = z - shore(x); let y = d > 0 ? Math.min(1, d / 14) * 1.6 + Math.max(0, d - 60) * .08 : d * .25; y += Math.sin(x * .05) * Math.cos(z * .04) * .5 * Math.min(1, Math.max(0, d / 20)); if (x > 120) y += (x - 120) * .25; if (z > 110) y += (z - 110) * .3; return y; };
+const ROAD = [[400, -14], [350, -24], [300, -26], [250, -14], [200, -8], [150, -12], [105, -5], [75, -18], [45, 0], [30, 20], [20, 38], [14, 47]];
+    function roadZ(x) { for (let k = 0; k < 8; k++) { const a = ROAD[k], b = ROAD[k + 1]; if (x <= a[0] && x >= b[0]) { const t = (a[0] - x) / (a[0] - b[0]); return a[1] + (b[1] - a[1]) * t; } } return x > 400 ? -14 : -18; }
+    const hgt = (x, z) => { const d = z - shore(x); let y = d > 0 ? Math.min(1, d / 14) * 1.6 + Math.max(0, d - 60) * .08 : d * .25; y += Math.sin(x * .05) * Math.cos(z * .04) * .5 * Math.min(1, Math.max(0, d / 20)); if (x > 90) { var rz = roadZ(x); y += Math.max(0, z - rz - 12) * .22 * Math.min(1, (x - 90) / 30); } if (z > 110) y += (z - 110) * .3; return y; };
 for (let i = 0; i < gp.count; i++) gp.setY(i, hgt(gp.getX(i), gp.getZ(i))); G.computeVertexNormals();
 const ground = new T.Mesh(G, M(0xffffff, { map: groundT, roughness: .95 })); ground.receiveShadow = true; scene.add(ground);
 // Kiesstrand
@@ -552,15 +555,15 @@ const pudM = new T.MeshStandardMaterial({ color: new T.Color(0x57524b).convertSR
 for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10; const p = new T.Mesh(new T.CircleGeometry(.4 + rnd() * .9, 16), pudM); p.rotation.x = -Math.PI / 2; p.scale.y = .5 + rnd() * .5; p.position.set(x, hgt(x, z) + .09, z); scene.add(p); }
 
 
-    return { hgt: hgt, shore: shore, BUNG: BUNG, van: van, fire: fire, rain: rain, sun: sun, inB: inB, bagCols: bagCols, blanketCols: blanketCols, roofT: roofT };
+    return { ROAD: ROAD, roadZ: roadZ, hgt: hgt, shore: shore, BUNG: BUNG, van: van, fire: fire, rain: rain, sun: sun, inB: inB, bagCols: bagCols, blanketCols: blanketCols, roofT: roofT };
   })();
 
   if (TOUCH) WORLD.sun.shadow.mapSize.set(2048, 2048);
   /* ---------- Hindernisse ---------- */
-  var hgt = WORLD.hgt, OBST = [];
-  WORLD.BUNG.forEach(function (b) { var sv = Math.abs(Math.sin(b.ry)) > .7; OBST.push({ x: b.x, z: b.z, hw: (sv ? b.d : b.w) / 2 + .3, hd: (sv ? b.w : b.d) / 2 + .35 }); });
-  [[-56, 2, 4, 4], [-39, 0, 5.5, 4.5], [-24, 1, 3.5, 3.5], [-8, -1, 8, 4.5], [7, 1, 3, 3], [-41, 11.6, 11.2, 1.8]].forEach(function (o) { OBST.push({ x: o[0], z: o[1], hw: o[2], hd: o[3] }); });
-  function collide(p, r) { OBST.forEach(function (o) { if (o.off) return; var dx = p.x - o.x, dz = p.z - o.z, ox = o.hw + r - Math.abs(dx), oz = o.hd + r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += ox * Math.sign(dx || 1); else p.z += oz * Math.sign(dz || 1); } }); p.x = clamp(p.x, -120, 110); p.z = clamp(p.z, WORLD.shore(p.x) + 2, 100); }
+  var hgtW = WORLD.hgt, hgt = function (x, z) { return S && S.zone === "hall" ? 0 : hgtW(x, z); }, OBST = [];
+  WORLD.BUNG.forEach(function (b) { var sv = Math.abs(Math.sin(b.ry)) > .7; OBST.push({ x: b.x, z: b.z, hw: (sv ? b.d : b.w) / 2 + .3, hd: (sv ? b.w : b.d) / 2 + .35, h: 4.8 }); });
+  [[-56, 2, 4, 4, 11], [-39, 0, 5.5, 4.5, 14], [-24, 1, 3.5, 3.5, 11], [-8, -1, 8, 4.5, 12.5], [7, 1, 3, 3, 9], [-41, 11.6, 11.2, 1.8, 5]].forEach(function (o) { OBST.push({ x: o[0], z: o[1], hw: o[2], hd: o[3], h: o[4] }); });
+  function collide(p, r) { OBST.forEach(function (o) { if (o.off) return; var dx = p.x - o.x, dz = p.z - o.z, ox = o.hw + r - Math.abs(dx), oz = o.hd + r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += ox * Math.sign(dx || 1); else p.z += oz * Math.sign(dz || 1); } }); if (S && S.zone === "hall") { p.x = clamp(p.x, HALL.x - HALL.w / 2 + .6, HALL.x + HALL.w / 2 - .6); p.z = clamp(p.z, HALL.z - HALL.d / 2 + .6, HALL.z + HALL.d / 2 - .6); return; } p.x = clamp(p.x, -120, 110); p.z = clamp(p.z, WORLD.shore(p.x) + 2, 100); }
   function near(a, b, r) { return Math.hypot(a.x - b.x, a.z - b.z) < r; }
 
   /* ---------- Figuren: Team 2015 in Alltagskleidung, Ali, Menschen in der Bucht ---------- */
@@ -616,6 +619,22 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       { img: "comic/m0/p3.jpg", cap: "Dann klingelt Betüls Telefon. Es ist Ali aus Çeşme an der türkischen Küste." },
       { img: "comic/m0/p3.jpg", who: "Ali (am Telefon)", say: "Hier sind Tausende Menschen an einem Küstenabschnitt gestrandet. Schlepper haben sie hergebracht und allein gelassen. Es ist kalt, es regnet. Viele Kinder. Sie haben nur einen kleinen Rucksack." },
       { img: "comic/m0/p3.jpg", who: "Betül", say: "Wir kommen." }
+    ],
+    arrival: [
+      { img: "comic/m0/a1.jpg", cap: "Flughafen Izmir. Zwei Rucksäcke, 500 Euro und eine Einkaufsliste." },
+      { img: "comic/m0/a1.jpg", who: "Betül", say: "Erst den Van holen, dann einkaufen. Ali hat uns einen Großhändler genannt." },
+      { img: "comic/m0/a2.jpg", cap: "Vor dem Terminal wartet der Miet-Van. Ein weißer Kastenwagen, nicht mehr ganz neu." },
+      { img: "comic/m0/a2.jpg", who: "Markus", say: "Der hat schon einiges gesehen. Passt. Da geht viel rein." }
+    ],
+    empty: [
+      { img: "comic/m0/e1.jpg", cap: "Einige Tage später. Die Bucht ist leer." },
+      { img: "comic/m0/e1.jpg", who: "Ali", say: "In der Nacht kam die Polizei und hat die Bucht geräumt. Die Menschen sind ins Landesinnere gezogen. Sie schlafen jetzt in Zelten an Feldrändern, irgendwo zwischen den Olivenbäumen." },
+      { img: "comic/m0/e1.jpg", who: "Ali", say: "Sie sind die Ärmsten der Armen. Ihr habt gesehen, wie wenig 500 Euro sind. Kommt wieder. Mit mehr." },
+      { img: "comic/m0/e1.jpg", who: "Markus", say: "Wir kommen wieder." }
+    ],
+    ali: [
+      { img: "comic/m0/b1.jpg", who: "Ali", say: "In den Bungalows leben jetzt Familien, oft zehn Menschen in einem Raum. Sie haben fast nichts: keine Decken, kaum Essen, nasse Kleidung." },
+      { img: "comic/m0/b1.jpg", who: "Ali", say: "Viele Kinder sind erkältet. Es reicht nicht für alle. Wir müssen gut überlegen, wie wir verteilen." }
     ]
   };
   function story(key, cb) { var P = STORY[key], i = 0; S.pause = true; $("ovStory").hidden = false;
@@ -643,57 +662,80 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       if (k % 2 === 1 || g.plane || g.sick || k === 4 || k === 6) { GROUPS.push(g); gi++; } else g.need = [];
       var n = 1 + (k % 3); for (var i = 0; i < n; i++) { var kind = i === 2 ? "k" : (k + i) % 2 ? "m" : "w", f = person(k * 3 + i, kind), pp = inB(b, -.8 + i * .9, b.d / 2 + .6 + (i === 2 ? .6 : 0)); f.position.set(pp.x, hgt(pp.x, pp.z), pp.z); f.rotation.y = b.ry + (i - 1) * .3; scene.add(f); PEOPLE.push({ f: f, g: g, home: { x: pp.x, z: pp.z } }); g.fig.push(f); }
     }); }
-  var ICON = {}; function needIcon(g) { if (g.icon) { scene.remove(g.icon); g.icon = null; } if (!S.list || g.done) return; var ks = g.need.filter(function (k) { return g.got.indexOf(k) < 0; }); if (g.plane && !g.planeDone) ks.push("plane"); if (!ks.length) return;
+  var ICON = {}; function needIcon(g) { if (g.icon) { scene.remove(g.icon); g.icon = null; } if (g.done) return; var ks = g.need.filter(function (k) { return g.got.indexOf(k) < 0; }); if (g.plane && !g.planeDone) ks.push("plane"); if (!ks.length) return;
     var grp = new T.Group(); ks.forEach(function (k, i) { var m = new T.Mesh(new T.BoxGeometry(.38, .26, .3), lin(new T.MeshBasicMaterial({ color: ITEMS[k].c, fog: false }))); m.position.set((i - (ks.length - 1) / 2) * .48, 0, 0); grp.add(m); });
     grp.position.set(g.door.x, hgt(g.door.x, g.door.z) + 3.3, g.door.z); scene.add(grp); g.icon = grp; }
 
   /* ---------- Team-Mitglieder folgen ---------- */
-  function follow(f, tgt, dt, off, sp0) { var p = f.position, dx = tgt.x + off.x - p.x, dz = tgt.z + off.z - p.z, d = Math.hypot(dx, dz), sp = 0; if (d > 1.6) { var v = Math.min(d - 1.4, (sp0 || 5.4) * dt); p.x += dx / d * v; p.z += dz / d * v; f.rotation.y = Math.atan2(-dx, -dz); sp = v / dt; } p.y = hgt(p.x, p.z); walkAnimP(f, sp, dt); }
+  function follow(f, tgt, dt, off, sp0) { // ruhig folgen: weiche Geschwindigkeit, weiche Drehung, Abstand mit Spielraum
+    var u = f.userData, p = f.position, tx = tgt.x + off.x, tz = tgt.z + off.z, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
+    var want = d > 2.2 ? Math.min(sp0 || 6.5, (d - 1.2) * 2.2) : (d < 1.1 ? 0 : (u.fv || 0) * .9); u.fv = (u.fv || 0) + (want - (u.fv || 0)) * Math.min(1, dt * 6);
+    if (u.fv > .05 && d > .01) { var st = Math.min(d, u.fv * dt); p.x += dx / d * st; p.z += dz / d * st; var q = { x: p.x, z: p.z }; collide(q, .35); p.x = q.x; p.z = q.z; var ry = Math.atan2(-dx, -dz); f.rotation.y += angDiff(f.rotation.y, ry) * Math.min(1, dt * 8); }
+    p.y = hgt(p.x, p.z); walkAnimP(f, u.fv > .3 ? u.fv : 0, dt); }
 
   /* ---------- Van ---------- */
   function vanRear() { var c = Math.cos(VAN.h), s = Math.sin(VAN.h); return { x: VAN.x - s * 3.4, z: VAN.z - c * 3.4 }; }
   var carryM = new T.Group(); carryM.visible = false;
   function setCarry(k) { S.carry = k; while (carryM.children.length) carryM.remove(carryM.children[0]); if (!k) { carryM.visible = false; return; } box(.5, .3, .4, ITEMS[k].c, 0, 0, 0, carryM); carryM.visible = true; }
 
+  /* ---------- Teamarbeit: alle drei tragen dasselbe, jeder bringt seins zu einer Familie ---------- */
+  var MATES = [];
+  function mateCarry(m, k) { m.k = k; if (m.mesh) { m.f.children[0].remove(m.mesh); m.mesh = null; } if (k) { m.mesh = new T.Mesh(new T.BoxGeometry(.5, .3, .4), mat(ITEMS[k].c)); m.mesh.position.set(0, 1.15, -.55); m.f.children[0].add(m.mesh); } }
+  function needsOf(g, k) { return openNeeds(g).indexOf(k) >= 0; }
+  function pickTarget(m, k) { var taken = MATES.filter(function (o) { return o !== m && o.g; }).map(function (o) { return o.g; }), best = null, bd = 1e9;
+    GROUPS.forEach(function (g) { if (!needsOf(g, k) || taken.indexOf(g) >= 0) return; var d = Math.hypot(g.door.x - m.f.position.x, g.door.z - m.f.position.z) + (Math.hypot(g.door.x - pl.x, g.door.z - pl.z) < 4 ? 30 : 0); if (d < bd) { bd = d; best = g; } }); return best; }
+  function teamTake(k) { MATES.forEach(function (m) { if (m.k || S.stock[k] <= 0) return; S.stock[k]--; mateCarry(m, k); m.g = pickTarget(m, k); m.ret = !m.g; }); }
+  function stepMates(dt) { MATES.forEach(function (m) {
+      if (!m.k) { follow(m.f, pl, dt, m.off); return; }
+      if (m.g && !needsOf(m.g, m.k)) { m.g = pickTarget(m, m.k); m.ret = !m.g; }
+      var tgt = m.ret ? vanRear() : m.g.door; follow(m.f, tgt, dt, { x: 0, z: 0 }, 6);
+      if (Math.hypot(m.f.position.x - tgt.x, m.f.position.z - tgt.z) < 1.6) {
+        if (m.ret) { S.stock[m.k]++; mateCarry(m, null); m.ret = false; m.g = null; checkDone(false); return; }
+        var g = m.g; if (m.k === "plane") { hangPlane(g); } else g.got.push(m.k); S.given++; thump(); needIcon(g); if (!openNeeds(g).length) g.done = true; if (Math.random() < .5) talk(m.name, ["Hier, für euch.", "Bitte schön.", "Für die Kinder.", "Teşekkür etmeyin, gern."][S.given % 4], 2500); mateCarry(m, null); m.g = null; checkDone(false); } }); }
+  function hangPlane(g) { g.planeDone = true; S.planes++; var w = inB(g.b, -2, g.b.d / 2 + .16), tp = new T.Mesh(new T.BoxGeometry(1.05, 1.2, .03), mat(0x2f6ab0)); tp.position.set(w.x, hgt(g.b.x, g.b.z) + 1.7, w.z); tp.rotation.y = g.b.ry; scene.add(tp); }
+
   /* ---------- Ablauf ---------- */
-  var PH = { INTRO: 0, BAY: 1, NIGHT: 2, MORNING: 3, EMPTY: 4, END: 5 };
+  var PH = { INTRO: 0, BAY: 1, NIGHT: 2, MORNING: 3, EMPTY: 4, END: 5, HALL: 6, COAST: 7 };
   function reset() {
-    TOK++; [player, betul, ali].forEach(function (f) { if (f) scene.remove(f); }); if (vanObj) scene.remove(vanObj);
+    TOK++; [player, betul, ali].forEach(function (f) { if (f) scene.remove(f); });
     var A = AVS[avId], B = AVS[avId === "markus" ? "betuel" : "markus"];
     player = civFigure(Object.assign({ team: true, longHair: true }, A)); betul = civFigure(Object.assign({ team: true, longHair: true }, B)); ali = civFigure(ALI);
-    player.children[0].add(carryM); carryM.position.set(0, 1.15, -.55);
-    S = { ph: PH.INTRO, t: 0, pause: false, learned: [], stock: {}, carry: null, list: false, given: 0, wrong: 0, sickDone: false, planes: 0, warned: {} };
-    vanObj = WORLD.van(VAN.x, VAN.z, VAN.h); linAll(vanObj); OBST = OBST.filter(function (o) { return !o.van; }); OBST.push({ x: VAN.x, z: VAN.z, hw: 3.1, hd: 1.3, van: true });
+    player.children[0].add(carryM); carryM.position.set(0, 1.15, -.55); MATES = [{ f: betul, name: B.name, off: { x: 1.3, z: 1.2 } }, { f: ali, name: "Ali", off: { x: -1.4, z: 1.0 } }];
+    S = { zone: "", ph: PH.INTRO, t: 0, pause: false, learned: [], stock: {}, carry: null, list: false, given: 0, wrong: 0, sickDone: false, planes: 0, warned: {} };
+    if (!VANG) VANG = buildVan(); CAR.x = 13; CAR.z = 48.5; CAR.h = -1.6; CAR.v = 0; CAR.door = CAR.doorWant = 0; OBST = OBST.filter(function (o) { return !o.van; }); OBST.push({ x: CAR.x, z: CAR.z, hw: 3.1, hd: 1.15, h: 2.6, van: true }); placeVan(); S.drive = false; S.sig = '';
     $("prompt").hidden = true; $("learn").hidden = true; $("talk").hidden = true; ["ovShop", "ovDlg", "ovQ", "ovEnd", "ovStory"].forEach(function (k) { $(k).hidden = true; });
     story("prolog", function () { fade(true, "Stuttgart – Izmir", "Ein paar Tage später fliegen Betül und Markus nach Izmir. Viel Geld haben sie nicht: 500 Euro, die meisten aus eigener Tasche.");
-      later(3800, function () { fade(false); openShop(function () { arrive(); }); }); });
+      later(3800, function () { startFlight(function () { story("arrival", function () { fade(true, "", "Mit dem Van zum Großhändler am Stadtrand."); later(2600, function () { startHall(); fade(false); }); }); }); }); });
     played = true;
   }
-  function arrive() {
-    fade(true, "Çeşme, November 2015", "Mit dem Miet-Van fahrt ihr an der Küste entlang. Dann taucht die Bucht auf: Rohbauten einer nie fertigen Bungalowsiedlung, im Regen.");
-    later(3800, function () { buildPeople(); S.ph = PH.BAY; pl.x = 4; pl.z = 48.5; pl.yaw = Math.PI / 2; look.yaw = Math.PI / 2 + .25; look.pitch = .25; snapCam();
+  function afterShop() { fade(true, "Von Izmir nach Çeşme", "Der Van ist voll beladen. Gut eine Stunde geht es nach Westen, die letzten Kilometer an der Küste entlang."); later(3600, startCoast); }
+  function arrive() { ali.visible = true; $("hudL").textContent = "ÇEŞME · NOVEMBER 2015";
+    fade(true, "Çeşme, November 2015", "Hinter der letzten Kurve taucht die Bucht auf: Rohbauten einer nie fertigen Bungalowsiedlung, im Regen.");
+    later(3800, function () { buildPeople(); S.ph = PH.BAY; S.drive = false; engineOn(false); $("bRun").textContent = "Rennen"; CAR.x = 13; CAR.z = 48.5; CAR.h = -1.6; CAR.v = 0; placeVan(); player.visible = true; MATES.forEach(function (m) { m.f.visible = true; }); pl.x = 4; pl.z = 48.5; pl.yaw = Math.PI / 2; look.yaw = Math.PI / 2 + .25; look.pitch = .25; snapCam();
       betul.position.set(5.5, hgt(5.5, 47), 47); ali.position.set(-3, hgt(-3, 48.5), 48.5); ali.rotation.y = -Math.PI / 2; fade(false);
       obj("Die Bucht", "Sprich mit Ali"); talk("Ali", "Gut, dass ihr da seid. Kommt, ich zeige euch alles.", 6000); S.step = "ali"; }); }
   function aliIntro() { S.step = "talking";
-    dlg("Ali", "In den Bungalows leben jetzt Familien, oft zehn Menschen in einem Raum. Sie haben fast nichts: keine Decken, kaum Essen, nasse Kleidung. Viele Kinder sind erkältet.", "Weiter", function () {
+    story("ali", function () {
       choice("Wie verteilen wir?", "Wie wollt ihr die Sachen verteilen?", "Alles, was ihr gekauft habt, liegt im Van. Es reicht nicht für alle.", ["Direkt vom Van aus: wer kommt, bekommt etwas", "Mit Ali und den Vertrauensleuten der Familien eine Liste machen"], function (i) {
-        if (i === 0) { S.list = false; talk("Ali", "Dann geht es schneller. Aber pass auf: Wer laut ist und stark, ist zuerst da. Frag an den Bungalows, was wirklich fehlt.", 8000);
+        if (i === 0) { S.list = false; talk("Ali", "Dann geht es schneller. Aber pass auf: Wer laut ist und stark, ist zuerst da.", 8000);
           learn("Fair verteilen", "Wer zuerst kommt, ist oft nicht der, der es am nötigsten braucht. Eine Liste mit Vertrauenspersonen aus den Familien dauert länger, aber die Hilfe kommt bei Älteren, Kranken und Familien mit kleinen Kindern an."); }
-        else { S.list = true; fade(true, "Eine Stunde später", "Mit Ali und zwei Vätern geht ihr von Bungalow zu Bungalow und schreibt auf, was fehlt."); later(3000, function () { fade(false); GROUPS.forEach(needIcon); talk("Ali", "So wissen wir, wer was braucht. Die Zeichen über den Bungalows zeigen es dir.", 7000); });
+        else { S.list = true; fade(true, "Eine Stunde später", "Mit Ali und zwei Vätern geht ihr von Bungalow zu Bungalow und schreibt auf, was fehlt."); later(3000, function () { fade(false); GROUPS.forEach(needIcon); talk("Ali", "So wissen wir, wer was braucht, und niemand drängelt sich vor.", 7000); });
           learn("Fair verteilen", "Eine Liste mit Vertrauenspersonen aus den Familien dauert länger. Dafür bekommen auch Ältere, Kranke und Familien mit kleinen Kindern etwas, die sich nicht vordrängeln."); }
-        S.step = "dist"; obj("Hilfsgüter verteilen", "Hol am Van ein Bündel und bring es zu einem Bungalow");
+        S.step = "dist"; GROUPS.forEach(needIcon); obj("Hilfsgüter verteilen", "Hol am Van Bündel. Betül und Ali nehmen dasselbe und helfen mit.");
         later(25000, function () { if (S.ph === PH.BAY && !S.sickDone) { talk(AVS[avId === "markus" ? "betuel" : "markus"].name, "Hörst du das Husten? Im Bungalow dort drüben liegt ein Kind mit Fieber.", 7000); S.sickHint = true; } }); }); }); }
   function openVan() { var ks = SHOPN.filter(function (k) { return S.stock[k] > 0; });
     if (!ks.length) { talk(AVS[avId === "markus" ? "betuel" : "markus"].name, "Der Van ist leer. Mehr hatten wir nicht.", 5000); checkDone(true); return; }
     S.pause = true; $("pkJ").innerHTML = ks.map(function (k) { return '<button data-k="' + k + '" style="border-left:8px solid #' + ITEMS[k].c.toString(16).padStart(6, "0") + '">' + ITEMS[k].n + " <small>(" + S.stock[k] + ")</small></button>"; }).join(""); $("ovPk").hidden = false;
-    Array.prototype.forEach.call($("pkJ").querySelectorAll("button"), function (b) { b.onclick = function () { $("ovPk").hidden = true; S.pause = false; S.stock[b.dataset.k]--; setCarry(b.dataset.k); click(); obj("Hilfsgüter verteilen", ITEMS[b.dataset.k].n + " zu einem Bungalow bringen"); }; });
+    Array.prototype.forEach.call($("pkJ").querySelectorAll("button"), function (b) { b.onclick = function () { $("ovPk").hidden = true; S.pause = false; S.stock[b.dataset.k]--; setCarry(b.dataset.k); teamTake(b.dataset.k); click(); crowdGrab(); obj("Hilfsgüter verteilen", ITEMS[b.dataset.k].n + " zu einer Familie bringen, die das braucht"); }; });
     $("pkJx").onclick = function () { $("ovPk").hidden = true; S.pause = false; }; }
+  function crowdGrab() { if (S.list || S.grabbed) return; S.grabbed = true; var lost = 0; SHOPN.forEach(function (k) { if (lost < 2 && S.stock[k] > 1) { S.stock[k]--; lost++; } });
+    if (lost) later(1200, function () { talk("Ali", "Ein paar junge Männer haben sich vorgedrängelt und " + lost + " Bündel aus dem Van genommen. Die fehlen jetzt den Familien.", 8000); }); }
   function nearGroup() { var best = null, bd = 2.6; GROUPS.forEach(function (g) { var d = Math.hypot(pl.x - g.door.x, pl.z - g.door.z); if (d < bd) { bd = d; best = g; } }); return best; }
   function openNeeds(g) { var ks = g.need.filter(function (k) { return g.got.indexOf(k) < 0; }); if (g.plane && !g.planeDone) ks.push("plane"); return ks; }
   function giveTo(g) { var k = S.carry, need = openNeeds(g);
     if (k === "med") { if (g.sick) { sickChild(g, true); } else talk("Mutter", "Danke, aber bei uns ist niemand krank. Vielleicht weiter hinten?", 5000); return; }
     if (need.indexOf(k) < 0) { S.wrong++; talk(g.sick ? "Vater" : "Familie", need.length ? "Danke! Aber das haben wir schon. Uns fehlt " + need.map(function (x) { return ITEMS[x].need; }).join(" und ") + "." : "Danke, wir haben jetzt erst einmal alles. Gib es jemand anderem.", 6500); g.asked = true; return; }
-    if (k === "plane") { g.planeDone = true; S.planes++; var w = inB(g.b, -2, g.b.d / 2 + .16), tp = new T.Mesh(new T.BoxGeometry(1.05, 1.2, .03), mat(0x2f6ab0)); tp.position.set(w.x, hgt(g.b.x, g.b.z) + 1.7, w.z); tp.rotation.y = g.b.ry; scene.add(tp); talk("Familie", "Jetzt regnet es nicht mehr herein. Danke!", 5000); }
+    if (k === "plane") { hangPlane(g); talk("Familie", "Jetzt regnet es nicht mehr herein. Danke!", 5000); }
     else { g.got.push(k); talk("Familie", ["Teşekkürler! Danke!", "Shukran. Die Kinder frieren so.", "Danke. Heute Nacht wird es wärmer.", "Danke, das hilft uns sehr."][S.given % 4], 4500); }
     S.given++; setCarry(null); thump(); needIcon(g); if (!openNeeds(g).length) g.done = true; checkDone(false); obj("Hilfsgüter verteilen", "Hol am Van das nächste Bündel"); }
   function sickChild(g, withMed) { if (S.sickDone) return;
@@ -702,14 +744,14 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       if (med) { talk("Mutter", "Teşekkürler. Danke.", 4500); }
       else { fade(true, "Zwei Stunden später", "Der Arzt untersucht das Mädchen. Eine Bronchitis. Ali bezahlt die Medikamente mit eurem Geld."); later(3400, function () { fade(false); }); }
       learn("Fieber bei kleinen Kindern", "Hohes Fieber, Atemnot oder große Müdigkeit bei kleinen Kindern gehören zu einer Ärztin oder einem Arzt. Medikamente nur nach Packungsangabe und passend zum Alter geben."); g.done = !openNeeds(g).length; needIcon(g); checkDone(false); }); }
-  function checkDone(force) { var left = SHOPN.reduce(function (a, k) { return a + S.stock[k]; }, 0) + (S.carry ? 1 : 0);
+  function checkDone(force) { var left = SHOPN.reduce(function (a, k) { return a + S.stock[k]; }, 0) + (S.carry ? 1 : 0) + MATES.filter(function (m) { return m.k; }).length;
     if ((left === 0 || force) && S.ph === PH.BAY && !S.evening) { S.evening = true; later(2500, function () { dlg("Ali", "Das war alles, was ihr dabei hattet. Es hat nicht für alle gereicht. Aber heute Nacht frieren weniger Kinder. Morgen sehen wir weiter.", "Weiter", function () { startNight(); }); }); } }
 
   function hudCine(on) { ["obj", "tl", "btns"].forEach(function (k) { $(k).style.visibility = on ? "hidden" : ""; }); $("talk").hidden = true; }
   /* ---------- Die Nacht ---------- */
   var nightWalk = [];
   function setDark(k) { var bg = new T.Color(k ? 0x1a2028 : 0xb9c0c6).convertSRGBToLinear(); scene.background = bg; scene.fog.color = bg; scene.fog.near = k ? 10 : 40; scene.fog.far = k ? 140 : 420; WORLD.sun.intensity = k ? .08 : .75; scene.children.forEach(function (c) { if (c.isHemisphereLight) c.intensity = k ? .26 : .75; }); }
-  function startNight() { S.famReached = GROUPS.filter(function (x) { return x.got.length || x.planeDone; }).length; S.famTotal = GROUPS.length; hudCine(true); S.ph = PH.NIGHT; document.body.classList.add("cin"); $("prompt").hidden = true; setCarry(null); GROUPS.forEach(function (g) { if (g.icon) { scene.remove(g.icon); g.icon = null; } });
+  function startNight() { if (S.drive) exitVan(); S.famReached = GROUPS.filter(function (x) { return x.got.length || x.planeDone; }).length; S.famTotal = GROUPS.length; hudCine(true); S.ph = PH.NIGHT; document.body.classList.add("cin"); $("prompt").hidden = true; setCarry(null); MATES.forEach(function (m) { mateCarry(m, null); m.g = null; }); GROUPS.forEach(function (g) { if (g.icon) { scene.remove(g.icon); g.icon = null; } });
     fade(true, "In der Nacht", ""); later(2600, function () { setDark(true); player.visible = betul.visible = ali.visible = false; var GAPS = [-55.25, -45.75, -36.25, -26.75, -17.25, -7.75]; nightWalk = PEOPLE.slice(0, 32).map(function (p, i) { var px = p.f.position.x, gx = GAPS.reduce(function (a, g) { return Math.abs(g - px) < Math.abs(a - px) ? g : a; }, GAPS[0]) + (Math.random() - .5) * 2, tx = gx + (Math.random() - .5) * 8; return { f: p.f, wp: [{ x: px, z: 49 }, { x: gx, z: 49 }, { x: gx, z: 35 }, { x: tx, z: WORLD.shore(tx) + 3 }], d: .1 + i * .15 }; }); var moon = new T.DirectionalLight(0x9aaad0, .5); moon.position.set(20, 60, -80); scene.add(moon); S.moon = moon; fade(false);
       cine(22, function (t) { return [-36.25 + Math.sin(t * 2) * .8, hgt(-36, 28) + 1.8, lerp(31, 24, ease(t)), -36.25, 1.2, lerp(48, 30, ease(t))]; }, function () { fade(true, "", "Menschen gehen leise zum Ufer, mit ihren kleinen Rucksäcken. Drüben liegt Chios, nur wenige Kilometer entfernt. Ihr könnt nichts tun. Ihr könnt nur dableiben."); later(6500, startMorning); }); }); }
   function stepNight(dt) { nightWalk.forEach(function (w) { w.d -= dt; if (w.d > 0 || !w.wp.length) return; var p = w.f.position, q = w.wp[0], dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d < .6) { w.wp.shift(); return; } if (d > .5) { var v = Math.min(d, 2.1 * dt); p.x += dx / d * v; p.z += dz / d * v; p.y = hgt(p.x, p.z); w.f.rotation.y = Math.atan2(-dx, -dz); walkAnimP(w.f, 1.3, dt); } }); }
@@ -729,9 +771,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     scene.traverse(function (o) { if (o.isPointLight && o.color && o.color.r > .9 && o.color.b < .5) o.intensity = 0; if (o.isMesh && o.material && o.material.isMeshBasicMaterial && (o.geometry.type === "ConeGeometry" || (o.geometry.type === "SphereGeometry" && o.material.transparent))) o.visible = false; });
     pl.x = 4; pl.z = 48.5; pl.yaw = Math.PI / 2; look.yaw = Math.PI / 2 + .2; snapCam(); player.visible = betul.visible = true; betul.position.set(5.5, hgt(5.5, 47), 47); hudCine(false); ali.visible = true; ali.position.set(-31, hgt(-31, 47), 47); ali.rotation.y = -Math.PI / 2;
     fade(false); obj("Die leere Bucht", "Geh zu Ali"); talk(AVS[avId === "markus" ? "betuel" : "markus"].name, "Wo sind denn alle?", 5000); S.step = "empty"; }
-  function aliEmpty() { S.step = "done";
-    dlg("Ali", "In der Nacht kam die Polizei und hat die Bucht geräumt. Die Menschen sind ins Landesinnere gezogen. Sie schlafen jetzt in Zelten an Feldrändern, irgendwo zwischen den Olivenbäumen.", "Weiter", function () {
-      dlg("Ali", "Sie sind die Ärmsten der Armen. Ihr habt gesehen, wie wenig 500 Euro sind. Kommt wieder. Mit mehr.", "Wir kommen wieder", finish); }); }
+  function aliEmpty() { S.step = "done"; story("empty", finish); }
 
   /* ---------- Ende (Teil 1) ---------- */
   function finish() { S.ph = PH.END; $("prompt").hidden = true;
@@ -740,23 +780,193 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     $("endLearn").innerHTML = S.learned.map(function (t) { return "<li>" + t + "</li>"; }).join(""); $("ovEnd").hidden = false; blip(660, .15); }
 
   /* ---------- Eingabe-Aktion ---------- */
-  function prompt() { if (S.ph !== PH.BAY && S.ph !== PH.EMPTY) return "";
+  function prompt() { if (S.ph === PH.HALL) return S.step === "hall" ? hallPrompt() : ""; if (S.ph !== PH.BAY && S.ph !== PH.EMPTY) return "";
     if (S.step === "ali" && near(pl, ali.position, 2.6)) return "Aktion: Mit Ali sprechen";
     if (S.step === "empty" && near(pl, ali.position, 2.6)) return "Aktion: Mit Ali sprechen";
     if (S.step !== "dist") return "";
     var g = nearGroup();
     if (g && g.sick && !S.sickDone && (S.sickHint || S.carry === "med")) return "Aktion: Nach dem Kind sehen";
     if (g && S.carry) return "Aktion: " + ITEMS[S.carry].n + " übergeben";
-    if (g && !S.carry && !S.list && !g.asked) return "Aktion: Fragen, was fehlt";
     if (!S.carry && near(pl, vanRear(), 2.4)) return "Aktion: Am Van ein Bündel nehmen";
+    if (!S.carry && near(pl, carDoor(), 2.0)) return "Aktion: Einsteigen und vorfahren";
     return ""; }
-  function act() { if (!S || S.pause) return; var pr = prompt(); if (!pr) return;
+  function act() { if (!S || S.pause) return; if (S.drive && S.ph === PH.COAST) return; if (S.drive) { if (Math.abs(CAR.v) < .8) exitVan(); return; } var pr = prompt(); if (!pr) return;
+    if (S.ph === PH.HALL) return hallAct();
     if (S.step === "ali") return aliIntro(); if (S.step === "empty") return aliEmpty();
     var g = nearGroup();
     if (g && g.sick && !S.sickDone && (S.sickHint || S.carry === "med")) return sickChild(g);
     if (g && S.carry) return giveTo(g);
     if (g && !S.carry && !S.list && !g.asked) { g.asked = true; var ks = openNeeds(g); talk("Familie", ks.length ? "Uns fehlen " + ks.map(function (k) { return ITEMS[k].need; }).join(" und ") + "." : "Wir haben gerade, was wir brauchen. Danke.", 6000); return; }
-    if (!S.carry && near(pl, vanRear(), 2.4)) return openVan(); }
+    if (!S.carry && near(pl, vanRear(), 2.4)) return openVan();
+    if (!S.carry && near(pl, carDoor(), 2.0)) return enterVan(); }
+
+  /* ---------- Der Miet-Van: weißer Kastenwagen mit Dreck an den Flanken, Hecktüren, Ladung sichtbar, fahrbar ---------- */
+  var CAR = { x: 13, z: 48.5, h: -1.6, v: 0, steer: 0, door: 0, doorWant: 0 }, VANG = null, CARGO = null, DOORS = [], WHEELS = [];
+  function mudTex(seed) { var r = (function () { var s = seed; return function () { return (s = (s * 16807) % 2147483647) / 2147483647; }; })();
+    var c = document.createElement("canvas"); c.width = 1024; c.height = 256; var x = c.getContext("2d"); x.clearRect(0, 0, 1024, 256);
+    var g = x.createLinearGradient(0, 256, 0, 60); g.addColorStop(0, "rgba(92,72,52,.85)"); g.addColorStop(.45, "rgba(110,88,64,.45)"); g.addColorStop(1, "rgba(120,96,70,0)"); x.fillStyle = g; x.fillRect(0, 0, 1024, 256);
+    for (var i = 0; i < 900; i++) { var px = r() * 1024, py = 256 - Math.pow(r(), 1.8) * 200, rr = .8 + r() * 4.5; x.fillStyle = "rgba(" + (80 + r() * 40 | 0) + "," + (62 + r() * 30 | 0) + "," + (44 + r() * 20 | 0) + "," + (.35 + r() * .5) + ")"; x.beginPath(); x.ellipse(px, py, rr * (1 + r()), rr, 0, 0, 7); x.fill(); }
+    [140, 860].forEach(function (wx) { for (var i = 0; i < 260; i++) { var a = Math.PI + r() * Math.PI, d = 60 + r() * 90; x.fillStyle = "rgba(78,60,42," + (.3 + r() * .5) + ")"; x.beginPath(); x.ellipse(wx + Math.cos(a) * d, 230 + Math.sin(a) * d * .8, 1 + r() * 3, 1 + r() * 3, 0, 0, 7); x.fill(); } }); // Spritzer über den Radkästen
+    var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; }
+  function buildVan() {
+    var g = new T.Group(), white = lin(new T.MeshStandardMaterial({ color: 0xeeeff0, roughness: .45, metalness: .15 })), glass = lin(new T.MeshStandardMaterial({ color: 0x18222c, roughness: .08, metalness: .6 })), blk = mat(0x1a1b1e), grey = mat(0x5a5e64), tireM = mat(0x161618);
+    // Seitenprofil: Laderaum, Dach, schräge Frontscheibe, Haube
+    var P = [[.88, .55], [.88, 2.48], [1.05, 2.48], [1.25, 2.44], [2.05, 1.48], [2.78, 1.3], [2.92, 1.05], [2.92, .55]], sh = new T.Shape(); sh.moveTo(P[0][0], P[0][1]); P.slice(1).forEach(function (q) { sh.lineTo(q[0], q[1]); }); sh.lineTo(P[0][0], P[0][1]);
+    var body = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 1.98, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2 }), white); body.rotation.y = -Math.PI / 2; body.position.x = .99; body.castShadow = body.receiveShadow = true; g.add(body);
+    // Laderaum als offener Kasten: Seitenwände, Dach, Boden, Trennwand (hinten offen, damit man bei offenen Türen die Ladung sieht)
+    var inner = lin(new T.MeshLambertMaterial({ color: 0x8a8a86 })); [-1, 1].forEach(function (s) { box(.06, 1.93, 3.86, white, s * .99, 1.515, -1.04, g); box(.02, 1.85, 3.8, inner, s * .95, 1.52, -1.04, g).castShadow = false; });
+    box(2.04, .06, 3.86, white, 0, 2.48, -1.04, g); box(1.96, .02, 3.8, inner, 0, 2.43, -1.04, g).castShadow = false; box(2.0, .12, 3.86, 0x2a2c30, 0, .5, -1.04, g); box(1.9, 1.86, .03, inner, 0, 1.5, .86, g).castShadow = false;
+    var il = new T.PointLight(0xfff0d0, .5, 4, 2); il.position.set(0, 2.2, -1.2); g.add(il);
+    // Frontscheibe, Seitenfenster vorn
+    var ws = new T.Mesh(new T.PlaneGeometry(1.86, 1.2), glass); ws.position.set(0, 1.97, 1.66); ws.rotation.x = -Math.atan2(2.05 - 1.25, 2.44 - 1.48) + Math.PI / 2 - Math.PI / 2; ws.rotation.x = -(Math.PI / 2 - Math.atan2(2.44 - 1.48, 2.05 - 1.25)); ws.position.z = 1.67; g.add(ws);
+    [-1, 1].forEach(function (s) { var w = new T.Mesh(new T.PlaneGeometry(.95, .62), glass); w.position.set(s * 1.05, 1.95, .92); w.rotation.y = s * Math.PI / 2; g.add(w); var m = box(.06, .2, .16, 0x1a1b1e, s * 1.12, 1.78, 1.45, g); m.castShadow = false; });
+    // Dreckspritzer an den Flanken (eigenes Muster je Seite)
+    [-1, 1].forEach(function (s, i) { var d = new T.Mesh(new T.PlaneGeometry(5.9, 1.1), new T.MeshBasicMaterial({ map: mudTex(17 + i * 31), transparent: true, depthWrite: false })); d.position.set(s * 1.055, 1.05, -.02); d.rotation.y = s * Math.PI / 2; g.add(d); });
+    var dr = new T.Mesh(new T.PlaneGeometry(1.98, .9), new T.MeshBasicMaterial({ map: mudTex(77), transparent: true, depthWrite: false })); dr.position.set(0, .98, -3.02); dr.rotation.y = Math.PI; g.add(dr);
+    // Stoßfänger, Kühlergrill, Lichter, Kennzeichen
+    box(2.06, .26, .22, 0x2a2c30, 0, .62, 2.96, g); box(2.06, .26, .2, 0x2a2c30, 0, .62, -3.0, g); box(1.2, .3, .04, 0x24262a, 0, .98, 2.95, g);
+    [-1, 1].forEach(function (s) { var hl = box(.34, .16, .04, lin(new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0x332a10, roughness: .2 })), s * .72, 1.1, 2.94, g); hl.castShadow = false; var tl = box(.12, .42, .04, lin(new T.MeshStandardMaterial({ color: 0xc02020, emissive: 0x300808 })), s * .93, 1.5, -3.0, g); tl.castShadow = false; });
+    var plT = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 56; var x = c.getContext("2d"); x.fillStyle = "#f4f4f0"; x.fillRect(0, 0, 256, 56); x.fillStyle = "#1a3a9a"; x.fillRect(0, 0, 26, 56); x.fillStyle = "#fff"; x.font = "bold 14px Arial"; x.fillText("TR", 3, 46); x.fillStyle = "#111"; x.font = "bold 36px Arial"; x.fillText("35 KM 215", 34, 42); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })();
+    [2.97, -3.06].forEach(function (z, i) { var p = new T.Mesh(new T.PlaneGeometry(.52, .12), new T.MeshBasicMaterial({ map: plT })); p.position.set(0, .66, z); if (i) p.rotation.y = Math.PI; g.add(p); });
+    // Radkästen und Räder
+    [[-1, 2.0], [1, 2.0], [-1, -1.85], [1, -1.85]].forEach(function (w) { var arch = new T.Mesh(new T.CylinderGeometry(.47, .47, .1, 16, 1, false, 0, Math.PI), blk); arch.rotation.z = Math.PI / 2; arch.rotation.y = 0; arch.position.set(w[0] * 1.0, .55, w[1]); arch.rotation.x = 0; g.add(arch);
+      var wg = new T.Group(); wg.position.set(w[0] * .9, .38, w[1]); g.add(wg); var t = new T.Mesh(new T.CylinderGeometry(.38, .38, .26, 20), tireM); t.rotation.z = Math.PI / 2; t.castShadow = true; wg.add(t); var hub = new T.Mesh(new T.CylinderGeometry(.2, .2, .27, 12), grey); hub.rotation.z = Math.PI / 2; wg.add(hub); WHEELS.push({ g: wg, front: w[1] > 0 }); });
+    // Hecktüren (öffnen nach außen) und dunkler Laderaum
+    [-1, 1].forEach(function (s) { var piv = new T.Group(); piv.position.set(s * .99, 0, -2.99); g.add(piv); var d = box(.99, 1.88, .06, white, -s * .495, 1.5, 0, piv); var win = new T.Mesh(new T.PlaneGeometry(.7, .55), glass); win.position.set(-s * .495, 2.0, -.035); win.rotation.y = Math.PI; piv.add(win); box(.05, .18, .05, 0x2a2c30, -s * .9, 1.45, -.06, piv); piv.userData.s = s; DOORS.push(piv); });
+    CARGO = new T.Group(); g.add(CARGO); box(1.88, .05, 3.6, 0x3a3634, 0, .6, -1.1, g).castShadow = false;
+    linAll(g); g.traverse(function (o) { if (o.isMesh) o.receiveShadow = true; }); scene.add(g); return g;
+  }
+  function cargoUpdate() { if (!CARGO) return; while (CARGO.children.length) CARGO.remove(CARGO.children[0]); var n = 0;
+    SHOPN.forEach(function (k) { for (var i = 0; i < (S.stock[k] || 0); i++, n++) { var col = n % 3, row = Math.floor(n / 3) % 6, lay = Math.floor(n / 18); var b = new T.Mesh(new T.BoxGeometry(.52, .32, .5), mat(ITEMS[k].c)); b.position.set((col - 1) * .58, .78 + lay * .34, -2.55 + row * .56); b.rotation.y = (n % 5) * .05; CARGO.add(b); } }); }
+  function placeVan() { VANG.position.set(CAR.x, hgt(CAR.x, CAR.z) + .02, CAR.z); VANG.rotation.y = CAR.h; var fx = Math.sin(CAR.h), fz = Math.cos(CAR.h), yf = hgt(CAR.x + fx * 2, CAR.z + fz * 2), yb = hgt(CAR.x - fx * 2, CAR.z - fz * 2); VANG.rotation.x = -Math.atan2(yf - yb, 4) * .9; VAN.x = CAR.x; VAN.z = CAR.z; VAN.h = CAR.h;
+    OBST.forEach(function (o) { if (o.van) { var sv = Math.abs(Math.sin(CAR.h)) > .7; o.x = CAR.x; o.z = CAR.z; o.hw = sv ? 3.1 : 1.15; o.hd = sv ? 1.15 : 3.1; } }); }
+  function carDoor() { var fx = Math.sin(CAR.h), fz = Math.cos(CAR.h); return { x: CAR.x + fz * 1.7 + fx * 1.1, z: CAR.z - fx * 1.7 + fz * 1.1 }; } // Fahrertür links
+  function stepVanDoors(dt) { CAR.door += (CAR.doorWant - CAR.door) * Math.min(1, dt * 3); DOORS.forEach(function (d) { d.rotation.y = -d.userData.s * CAR.door * 1.9; }); }
+  function stepDrive(dt) {
+    var thr = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y, st = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0) - joy.x; thr = clamp(thr, -1, 1); st = clamp(st, -1, 1); if (runHold) thr = -1;
+    if (thr > 0) CAR.v += (CAR.v < 0 ? 9 : 3.2) * thr * dt; else if (thr < 0) CAR.v += (CAR.v > 0 ? 9 : 2.2) * thr * dt; else CAR.v *= 1 - Math.min(1, dt * .9);
+    CAR.v = clamp(CAR.v, -4, 11); if (Math.abs(CAR.v) < .05 && !thr) CAR.v = 0; CAR.steer += (st * .55 - CAR.steer) * Math.min(1, dt * 5);
+    CAR.h += CAR.steer * CAR.v * dt / 3.4; var nx = CAR.x + Math.sin(CAR.h) * CAR.v * dt, nz = CAR.z + Math.cos(CAR.h) * CAR.v * dt, hit = false;
+    OBST.forEach(function (o) { if (o.van || o.off) return; if (Math.abs(nx - o.x) < o.hw + 1.4 && Math.abs(nz - o.z) < o.hd + 1.4) hit = true; });
+    if (nz < WORLD.shore(nx) + 6 || nx < -115 || nx > (S.ph === PH.COAST ? 398 : 105) || nz > 95) hit = true;
+    if (hit) { if (Math.abs(CAR.v) > 3) { thump(); talk(AVS[mateKey()].name, "Vorsicht! Langsam zwischen den Ruinen.", 3000); } CAR.v = -CAR.v * .2; } else { CAR.x = nx; CAR.z = nz; }
+    WHEELS.forEach(function (w) { w.g.children[0].rotation.x += CAR.v * dt / .38; w.g.children[1].rotation.x = w.g.children[0].rotation.x; if (w.front) w.g.rotation.y = CAR.steer; });
+    placeVan(); pl.x = CAR.x; pl.z = CAR.z; if (engine) { engine.o.frequency.value = 27 + Math.abs(CAR.v) * 4; engine.o2.frequency.value = 13.5 + Math.abs(CAR.v) * 2; }
+    var pr = Math.abs(CAR.v) < .8 && S.ph !== PH.COAST ? "Aktion: Aussteigen" : ""; $("prompt").hidden = !pr; $("prompt").textContent = pr; $("bAct").classList.toggle("go", !!pr); }
+  function mateKey() { return avId === "markus" ? "betuel" : "markus"; }
+  function enterVan() { S.drive = true; player.visible = false; MATES.forEach(function (m) { m.f.visible = false; }); setCarry(null); CAR.doorWant = 0; engineOn(true); $("bRun").textContent = "Bremse"; obj("Van fahren", "Fahr langsam vor, näher an die Familien. Dann aussteigen."); click(); }
+  function exitVan() { S.drive = false; CAR.v = 0; engineOn(false); var d = carDoor(); pl.x = d.x; pl.z = d.z; collide(pl, .4); player.visible = true; MATES.forEach(function (m, i) { m.f.visible = true; var r = vanRear(); m.f.position.set(r.x + (i ? 1 : -1), hgt(r.x, r.z), r.z); }); look.yaw = Math.atan2(Math.cos(CAR.h), -Math.sin(CAR.h)); snapCam(); $("bRun").textContent = "Rennen"; obj("Hilfsgüter verteilen", "Hol am Van Bündel. Betül und Ali nehmen dasselbe und helfen mit."); click(); }
+
+  /* ---------- Großhandel in Izmir: Halle mit Regalen, Einkaufswagen, Kasse ---------- */
+  var HALL = { x: 600, z: 600, w: 36, d: 24, built: false, shelves: [], cart: null, cartItems: null, kasse: null };
+  function hallTex(fn, w, h, rep) { var c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+  function buildHall() { if (HALL.built) return; HALL.built = true; var X = HALL.x, Z = HALL.z, W = HALL.w, D = HALL.d, g = new T.Group(); g.position.set(X, 0, Z); scene.add(g); HALL.g = g;
+    var floorT = hallTex(function (x, w, h) { x.fillStyle = "#9a978f"; x.fillRect(0, 0, w, h); for (var i = 0; i < 3000; i++) { x.fillStyle = "rgba(" + (Math.random() < .5 ? "70,68,64" : "190,186,178") + ",.25)"; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } x.strokeStyle = "rgba(60,58,54,.5)"; x.lineWidth = 2; x.strokeRect(0, 0, w, h); x.fillStyle = "rgba(230,190,40,.9)"; x.fillRect(0, h * .46, w, 8); }, 256, 256, [9, 6]);
+    var fl = new T.Mesh(new T.PlaneGeometry(W, D), lin(new T.MeshLambertMaterial({ color: 0xffffff, map: floorT }))); fl.rotation.x = -Math.PI / 2; fl.position.y = .01; fl.receiveShadow = true; g.add(fl);
+    var wallM = lin(new T.MeshLambertMaterial({ color: 0xc8ccd0, side: T.DoubleSide })), H = 7;
+    [[0, H / 2, -D / 2, W, H, .2], [0, H / 2, D / 2, W, H, .2], [-W / 2, H / 2, 0, .2, H, D], [W / 2, H / 2, 0, .2, H, D]].forEach(function (q) { box(q[3], q[4], q[5], wallM, q[0], q[1], q[2], g, false); });
+    box(W, .2, D, lin(new T.MeshLambertMaterial({ color: 0x8a9096 })), 0, H, 0, g, false);
+    for (var i = -2; i <= 2; i++) { var lamp = new T.Mesh(new T.BoxGeometry(4, .1, .4), new T.MeshBasicMaterial({ color: 0xfff6e0 })); lamp.position.set(i * 7, H - .3, 0); g.add(lamp); var pL = new T.PointLight(0xfff0d8, .7, 20, 1.6); pL.position.set(i * 7, H - 1, 0); g.add(pL); }
+    var hm = new T.HemisphereLight(0xe8ecf0, 0x6a6660, .55); hm.position.set(X, 6, Z); HALL.hemi = hm; scene.add(hm); hm.visible = false;
+    // Schriftzug
+    var sg = hallTex(function (x, w, h) { x.fillStyle = "#0f3c7a"; x.fillRect(0, 0, w, h); x.fillStyle = "#fff"; x.font = "bold 64px Arial"; x.fillText("TOPTAN · GROSSHANDEL", 40, 88); x.font = "32px Arial"; x.fillStyle = "#f2c15e"; x.fillText("Battaniye · Uyku tulumu · Giyim · Gıda", 40, 132); }, 1024, 160);
+    var sign = new T.Mesh(new T.PlaneGeometry(10, 1.56), new T.MeshBasicMaterial({ map: sg })); sign.position.set(0, 5.4, -D / 2 + .12); g.add(sign);
+    // Regale: je Ware ein Regal mit passendem Aussehen und Preisschild
+    var rackM = lin(new T.MeshLambertMaterial({ color: 0x2c5c9a })), beamM = lin(new T.MeshLambertMaterial({ color: 0xe07a20 }));
+    var RACKS = [["decke", -12, -6], ["schlafsack", -4, -6], ["kleidung", 4, -6], ["essen", 12, -6], ["plane", -8, 3], ["med", 8, 3]];
+    RACKS.forEach(function (r) { var k = r[0], rx = r[1], rz = r[2], rg = new T.Group(); rg.position.set(rx, 0, rz); g.add(rg);
+      [-2.6, 2.6].forEach(function (sx) { [-.6, .6].forEach(function (sz) { box(.08, 3.4, .08, rackM, sx, 1.7, sz, rg); }); });
+      [.15, 1.2, 2.25].forEach(function (y) { box(5.3, .08, 1.3, beamM, 0, y, 0, rg); });
+      var it = ITEMS[k]; for (var lv = 0; lv < 3; lv++) for (var c = 0; c < 7; c++) { var y = [.19, 1.24, 2.29][lv], m;
+        if (k === "schlafsack" || k === "plane") { m = new T.Mesh(new T.CylinderGeometry(.22, .22, 1.0, 12), mat(k === "plane" ? 0x2f6ab0 : [0x2f5a8a, 0x4a7a3a, 0x8a3a2a][c % 3])); m.rotation.x = Math.PI / 2; m.position.set(-2.2 + c * .72, y + .22, 0); }
+        else if (k === "essen") { m = new T.Mesh(new T.BoxGeometry(.6, .4, .9), mat([0xd9a441, 0xc8b490, 0xe8dcc0][c % 3])); m.position.set(-2.2 + c * .72, y + .2, 0); }
+        else if (k === "med") { m = new T.Mesh(new T.BoxGeometry(.4, .26, .5), mat(c % 2 ? 0xe8e8e4 : 0xd84a4a)); m.position.set(-2.2 + c * .72, y + .13, 0); }
+        else { m = new T.Mesh(new T.BoxGeometry(.62, .45, .9), mat(k === "decke" ? [0x8a5a6a, 0x5a6a8a, 0x9a7a4a, 0x7a3a3a][c % 4] : [0x6a7a4a, 0x3a4a6a, 0x5a4a3a][c % 3])); m.position.set(-2.2 + c * .72, y + .23, 0); }
+        m.castShadow = true; rg.add(m); }
+      var pt = hallTex(function (x, w, h) { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = "#c81e1e"; x.fillRect(0, 0, w, 36); x.fillStyle = "#fff"; x.font = "bold 26px Arial"; x.fillText(it.n.toUpperCase().slice(0, 22), 10, 27); x.fillStyle = "#111"; x.font = "bold 58px Arial"; x.fillText(it.p + " €", 14, 100); x.font = "18px Arial"; x.fillText("je Bündel", 150, 98); }, 320, 120);
+      [-1, 1].forEach(function (s) { var p = new T.Mesh(new T.PlaneGeometry(1.6, .6), new T.MeshBasicMaterial({ map: pt })); p.position.set(0, 3.15, s * .7); if (s < 0) p.rotation.y = Math.PI; rg.add(p); });
+      HALL.shelves.push({ k: k, x: X + rx, z: Z + rz }); OBST.push({ x: X + rx, z: Z + rz, hw: 2.75, hd: .75, h: 3.5, hall: true }); });
+    // Kasse
+    var kz = D / 2 - 3; box(3, 1.0, 1.0, 0x5a5e64, 9, .5, kz, g); box(.6, .4, .4, 0x1a1a1e, 9.8, 1.2, kz, g); var kl = hallTex(function (x, w, h) { x.fillStyle = "#3ddc84"; x.fillRect(0, 0, w, h); x.fillStyle = "#06301a"; x.font = "bold 48px Arial"; x.fillText("KASA · KASSE", 20, 60); }, 400, 90);
+    var ks = new T.Mesh(new T.PlaneGeometry(2.2, .5), new T.MeshBasicMaterial({ map: kl })); ks.position.set(9, 2.6, kz); g.add(ks); HALL.kasse = { x: X + 9, z: Z + kz - 1.3 }; OBST.push({ x: X + 9, z: Z + kz, hw: 1.6, hd: .6, h: 1.1, hall: true });
+    var clerk = person(91, "m"); clerk.position.set(X + 9, 0, Z + kz + 1.1); clerk.rotation.y = 0; scene.add(clerk); HALL.clerk = clerk;
+    // Einkaufswagen (Plattformwagen)
+    var cart = new T.Group(); box(1.1, .06, .7, 0x6a7078, 0, .35, 0, cart); box(.04, .7, .7, 0x3a3e44, .55, .7, 0, cart); [[-.45, -.28], [.45, -.28], [-.45, .28], [.45, .28]].forEach(function (w) { var wh = new T.Mesh(new T.CylinderGeometry(.08, .08, .05, 10), mat(0x1a1a1a)); wh.rotation.x = Math.PI / 2; wh.position.set(w[0], .08, w[1]); cart.add(wh); box(.03, .25, .03, 0x3a3e44, w[0], .2, w[1], cart); });
+    HALL.cartItems = new T.Group(); cart.add(HALL.cartItems); linAll(cart); scene.add(cart); HALL.cart = cart;
+  }
+  function cartUpdate() { var ci = HALL.cartItems; while (ci.children.length) ci.remove(ci.children[0]); var n = 0; SHOPN.forEach(function (k) { for (var i = 0; i < S.stock[k]; i++, n++) { var b = new T.Mesh(new T.BoxGeometry(.34, .2, .3), mat(ITEMS[k].c)); b.position.set(-.35 + (n % 3) * .35, .48 + Math.floor(n / 6) * .21, -.17 + (Math.floor(n / 3) % 2) * .34); ci.add(b); } }); }
+  function spentNow() { return SHOPN.reduce(function (a, k) { return a + S.stock[k] * ITEMS[k].p; }, 0); }
+  function startHall() { buildHall(); S.zone = "hall"; S.ph = PH.HALL; SHOPN.forEach(function (k) { S.stock[k] = 0; }); cartUpdate(); HALL.hemi.visible = true; WORLD.sun.visible = false; scene.fog.near = 60; scene.fog.far = 200; WORLD.rain.visible = false;
+    pl.x = HALL.x - 14; pl.z = HALL.z + 8; pl.yaw = -Math.PI / 2 + .35; look.yaw = -Math.PI / 2 + .35; $("hudL").textContent = "IZMIR · NOVEMBER 2015"; look.pitch = .5; snapCam(); player.visible = true; betul.position.set(pl.x + 1, 0, pl.z + 1.5); ali.visible = false; betul.visible = true; ali.visible = false;
+    obj("Großhandel in Izmir", "Noch 500 € · Lege Waren auf den Wagen, dann zur Kasse"); talk("Betül", "Nimm, was am meisten hilft: Decken, Schlafsäcke, Essen. Bezahlt wird an der Kasse.", 8000); S.step = "hall"; }
+  function hallShelf() { var best = null, bd = 2.2; HALL.shelves.forEach(function (s) { [-1, 1].forEach(function (sd) { var d = Math.hypot(pl.x - s.x, pl.z - (s.z + sd * 1.3)); if (d < bd && Math.abs(pl.x - s.x) < 2.8) { bd = d; best = s; } }); }); return best; }
+  function hallPrompt() { if (near(pl, HALL.kasse, 2.2)) return spentNow() ? "Aktion: An der Kasse bezahlen (" + spentNow() + " €)" : "";
+    var s = hallShelf(); if (!s) return ""; var it = ITEMS[s.k], left = 500 - spentNow(); if (s.k === "med" && S.stock.med >= 1) return "Fiebermittel-Set liegt schon im Wagen";
+    return left >= it.p ? "Aktion: " + it.n + " auf den Wagen (" + it.p + " €)" : "Zu teuer: noch " + left + " € übrig"; }
+  function hallAct() { if (near(pl, HALL.kasse, 2.2) && spentNow()) return kasse(); var s = hallShelf(); if (!s) return; var it = ITEMS[s.k]; if (s.k === "med" && S.stock.med >= 1) return; if (500 - spentNow() < it.p) { blip(220, .15); return; }
+    S.stock[s.k]++; cartUpdate(); click(); obj("Großhandel in Izmir", "Noch " + (500 - spentNow()) + " € · Lege Waren auf den Wagen, dann zur Kasse");
+    if (!S.hallHint && spentNow() > 150) { S.hallHint = true; talk(AVS[mateKey()].name, "Denk an die Kinder: Fiebermittel hinten rechts. Und Planen gegen den Regen.", 6000); } }
+  function kasse() { S.pause = true; $("ovShop").hidden = false; $("shGo").textContent = "Bezahlen";
+    function draw() { var left = 500 - spentNow(); $("shLeft").textContent = left + " €";
+      $("shList").innerHTML = SHOPN.filter(function (k) { return S.stock[k] > 0; }).map(function (k) { var it = ITEMS[k]; return '<div class="shr"><span class="shn" style="border-left:8px solid #' + it.c.toString(16).padStart(6, "0") + '">' + it.n + "<small>" + it.p + " € je Bündel</small></span><button data-k=\"" + k + '">−</button><b>' + S.stock[k] + "</b></div>"; }).join("") || "<p>Der Wagen ist leer.</p>";
+      Array.prototype.forEach.call($("shList").querySelectorAll("button"), function (b) { b.onclick = function () { click(); S.stock[b.dataset.k]--; cartUpdate(); draw(); }; }); $("shGo").disabled = spentNow() < 1; }
+    $("shGo").onclick = function () { $("ovShop").hidden = true; S.pause = false; S.spent = spentNow(); thump(); leaveHall(); };
+    $("shBack").onclick = function () { $("ovShop").hidden = true; S.pause = false; }; draw(); }
+  function leaveHall() { S.step = ""; fade(true, "", "Ihr ladet den Van voll. Der Händler legt noch eine Kiste Wasser dazu."); later(3000, function () { S.zone = ""; HALL.hemi.visible = false; WORLD.sun.visible = true; WORLD.rain.visible = true; scene.fog.near = 40; scene.fog.far = 420; if (HALL.clerk) HALL.clerk.visible = false; HALL.cart.visible = false; afterShop(); }); }
+  function stepCart(dt) { var c = HALL.cart; if (!c) return; var fx = -Math.sin(pl.yaw), fz = -Math.cos(pl.yaw), tx = pl.x + fx * 1.15, tz = pl.z + fz * 1.15; c.position.x += (tx - c.position.x) * Math.min(1, dt * 12); c.position.z += (tz - c.position.z) * Math.min(1, dt * 12); c.rotation.y = pl.yaw + Math.PI / 2; }
+
+  /* ---------- Fahrt an der Küste von Izmir nach Çeşme (letztes Stück bis zur Bucht) ---------- */
+  var COAST = { built: false, pts: [] };
+  function buildCoast() { if (COAST.built) return; COAST.built = true; var R = WORLD.ROAD, curve = new T.CatmullRomCurve3(R.map(function (p) { return new T.Vector3(p[0], 0, p[1]); })), N = 260, pts = curve.getSpacedPoints(N); COAST.pts = pts;
+    var asT = (function () { var c = document.createElement("canvas"); c.width = 64; c.height = 256; var x = c.getContext("2d"); x.fillStyle = "#4a4c50"; x.fillRect(0, 0, 64, 256); for (var i = 0; i < 900; i++) { x.fillStyle = "rgba(" + (Math.random() < .5 ? "30,30,32" : "110,110,112") + ",.35)"; x.fillRect(Math.random() * 64, Math.random() * 256, 2, 2); } x.fillStyle = "#e8e4d8"; x.fillRect(30, 20, 4, 90); x.fillStyle = "#d8d4c8"; x.fillRect(2, 0, 3, 256); x.fillRect(59, 0, 3, 256); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; return t; })();
+    var pos = [], uv = [], idx = [], W = 3.6, acc = 0;
+    for (var i = 0; i <= N; i++) { var p = pts[i], q = pts[Math.min(N, i + 1)], o = pts[Math.max(0, i - 1)], dx = q.x - o.x, dz = q.z - o.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L; if (i) acc += p.distanceTo(pts[i - 1]);
+      [-1, 1].forEach(function (s) { var x = p.x + nx * W * s, z = p.z + nz * W * s; pos.push(x, hgtW(x, z) + .08, z); uv.push(s < 0 ? 0 : 1, acc / 12); }); if (i) { var a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    var road = new T.Mesh(g, lin(new T.MeshLambertMaterial({ color: 0xffffff, map: asT, side: T.DoubleSide }))); road.receiveShadow = true; scene.add(road);
+    // Leitpfosten, Olivenbäume, ein paar Häuser, Ortsschild
+    var post = mat(0xf2f2ee), oliveT = mat(0x6a5a44), oliveL = mat(0x7a8a5a), houseM = mat(0xe8e0d0), roofM2 = mat(0x9a4a2e);
+    for (var i = 4; i < N - 10; i += 3) { var p = pts[i], q = pts[i + 1], dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
+      [-1, 1].forEach(function (s) { var x = p.x + nx * 4.6 * s, z = p.z + nz * 4.6 * s; if (i % 6 === 0) { var pp = box(.12, .9, .12, post, x, hgtW(x, z) + .45, z); box(.13, .12, .13, 0xe0302a, x, hgtW(x, z) + .8, z); } });
+      if (i % 9 === 0) { var s2 = i % 18 ? 1 : -1, d = 9 + (i % 5) * 3, x = p.x + nx * d * s2, z = p.z + nz * d * s2; if (z > WORLD.shore(x) + 8) { var tr = new T.Group(); tr.position.set(x, hgtW(x, z), z); box(.28, 1.6, .28, oliveT, 0, .8, 0, tr); var cr = new T.Mesh(new T.IcosahedronGeometry(1.5, 0), oliveL); cr.position.y = 2.2; cr.scale.y = .7; cr.castShadow = true; tr.add(cr); scene.add(tr); } }
+      if (i % 37 === 0 && i < N - 40) { var x2 = p.x + nx * 16, z2 = p.z + nz * 16; if (z2 > WORLD.shore(x2) + 10) { box(6, 3, 5, houseM, x2, hgtW(x2, z2) + 1.5, z2); var rf = new T.Mesh(new T.ConeGeometry(4.4, 1.6, 4), roofM2); rf.rotation.y = Math.PI / 4; rf.position.set(x2, hgtW(x2, z2) + 3.8, z2); rf.castShadow = true; scene.add(rf); } } }
+    var sT = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 128; var x = c.getContext("2d"); x.fillStyle = "#f2f2ee"; x.fillRect(0, 0, 256, 128); x.strokeStyle = "#111"; x.lineWidth = 6; x.strokeRect(6, 6, 244, 116); x.fillStyle = "#111"; x.font = "bold 50px Arial"; x.fillText("ÇEŞME", 30, 70); x.font = "26px Arial"; x.fillText("İzmir", 92, 106); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })();
+    var sp = pts[120], sx = sp.x, sz = sp.z + 5; box(.1, 2.2, .1, 0x777777, sx, hgtW(sx, sz) + 1.1, sz); var sg = new T.Mesh(new T.PlaneGeometry(1.6, .8), new T.MeshBasicMaterial({ map: sT, side: T.DoubleSide })); sg.position.set(sx, hgtW(sx, sz) + 2.2, sz); sg.rotation.y = Math.PI / 2; scene.add(sg);
+  }
+  function startCoast() { $("hudL").textContent = "KÜSTENSTRASSE · NOVEMBER 2015"; buildCoast(); S.ph = PH.COAST; S.zone = ""; var p0 = COAST.pts[2], p1 = COAST.pts[5]; CAR.x = p0.x; CAR.z = p0.z; CAR.h = Math.atan2(p1.x - p0.x, p1.z - p0.z); CAR.v = 0; placeVan(); S.drive = true; player.visible = false; MATES.forEach(function (m) { m.f.visible = false; }); engineOn(true); $("bRun").textContent = "Bremse";
+    snapDriveCam(); fade(false); obj("Fahrt nach Çeşme", "Fahr an der Küste entlang zur Bucht. Links lenken, rechts Gas und Bremse."); talk("Ali (am Telefon)", "Immer an der Küste entlang. Nach dem Ortsschild kommt bald die Bucht. Ich warte an der Straße.", 7000); S.coastI = 0; }
+  function snapDriveCam() { var hx = -Math.sin(CAR.h), hz = -Math.cos(CAR.h); camP.x = CAR.x + hx * 10; camP.z = CAR.z + hz * 10; camP.y = hgtW(CAR.x, CAR.z) + 4.2; }
+  function stepCoast(dt) { var P = COAST.pts, bi = S.coastI, bd = 1e9; for (var i = Math.max(0, S.coastI - 5); i < Math.min(P.length, S.coastI + 30); i++) { var d = Math.hypot(P[i].x - CAR.x, P[i].z - CAR.z); if (d < bd) { bd = d; bi = i; } } S.coastI = bi;
+    var t = P[Math.min(P.length - 1, bi + 8)]; NAV = { x: t.x, z: t.z, px: CAR.x, pz: CAR.z, fx: P[P.length - 1].x, fz: P[P.length - 1].z };
+    if (bd > 9 && !S.offWarn) { S.offWarn = true; talk("Betül", "Bleib auf der Straße, der Van ist voll beladen!", 4000); later(6000, function () { S.offWarn = false; }); }
+    if (bi > P.length - 12 && !S.arrived) { S.arrived = true; S.drive = false; engineOn(false); CAR.v = 0; arrive(); } }
+
+  /* ---------- Filmszene: Flug Stuttgart – Izmir (über den Wolken, dann die Ägäis mit ihren Inseln) ---------- */
+  var FLY = { built: false };
+  function buildFlight() { if (FLY.built) return; FLY.built = true; var g = new T.Group(); g.position.set(-900, 0, 300); scene.add(g); FLY.g = g;
+    var wh = lin(new T.MeshStandardMaterial({ color: 0xf2f4f6, roughness: .35, metalness: .2 })), blue = mat(0x2a5aa6), dark = mat(0x2a2e36);
+    var pl2 = new T.Group(); g.add(pl2); FLY.plane = pl2;
+    var fus = new T.Mesh(new T.CylinderGeometry(1.9, 1.9, 34, 20), wh); fus.rotation.x = Math.PI / 2; pl2.add(fus);
+    var nose = new T.Mesh(new T.SphereGeometry(1.9, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), wh); nose.rotation.x = Math.PI / 2; nose.position.z = 17; nose.scale.y = 1.6; pl2.add(nose);
+    var tailc = new T.Mesh(new T.ConeGeometry(1.9, 7, 20), wh); tailc.rotation.x = -Math.PI / 2; tailc.position.z = -20.5; pl2.add(tailc);
+    var wing = new T.Shape(); wing.moveTo(0, 0); wing.lineTo(17, -5); wing.lineTo(17.5, -7.5); wing.lineTo(0, -6.5); wing.lineTo(0, 0);
+    [-1, 1].forEach(function (s) { var wg = new T.Mesh(new T.ExtrudeGeometry(wing, { depth: .35, bevelEnabled: false }), wh); wg.rotation.x = -Math.PI / 2; wg.scale.x = s; wg.position.set(0, -1, 3); pl2.add(wg);
+      var eng = new T.Mesh(new T.CylinderGeometry(1, 1.05, 3.6, 14), mat(0xd8dade)); eng.rotation.x = Math.PI / 2; eng.position.set(s * 6.5, -2.1, 3.4); pl2.add(eng);
+      var hs = new T.Mesh(new T.BoxGeometry(6, .2, 2.4), wh); hs.position.set(s * 3, 0, -20); pl2.add(hs); });
+    var fin = new T.Shape(); fin.moveTo(0, 0); fin.lineTo(6, 0); fin.lineTo(7.5, 6.5); fin.lineTo(4.5, 6.5); fin.lineTo(0, 0); var fn = new T.Mesh(new T.ExtrudeGeometry(fin, { depth: .3, bevelEnabled: false }), blue); fn.rotation.y = Math.PI / 2; fn.position.set(-.15, 1.4, -15.5); pl2.add(fn);
+    for (var i = 0; i < 22; i++) [-1, 1].forEach(function (s) { var w = new T.Mesh(new T.PlaneGeometry(.35, .5), dark); w.position.set(s * 1.91, .5, 12 - i * 1.3); w.rotation.y = s * Math.PI / 2; pl2.add(w); });
+    box(3.84, .3, 30, blue, 0, -.2, -1, pl2, false).scale.set(1.002, 1, 1);
+    // Wolkendecke und Inseln in der Ägäis
+    var cm = lin(new T.MeshLambertMaterial({ color: 0xf4f6f8 })); FLY.clouds = [];
+    for (var i = 0; i < 70; i++) { var c = new T.Mesh(new T.IcosahedronGeometry(12 + Math.random() * 20, 1), cm); c.scale.y = .35; c.position.set(-400 + Math.random() * 800, 120 + Math.random() * 20, -500 + Math.random() * 1100); g.add(c); FLY.clouds.push(c); }
+    var isl = mat(0x8a8268), isl2 = mat(0x6a7a52);
+    for (var i = 0; i < 9; i++) { var r = 30 + Math.random() * 80, m = new T.Mesh(new T.ConeGeometry(r, 18 + Math.random() * 40, 9), i % 2 ? isl : isl2); m.scale.z = .5 + Math.random() * .6; m.position.set(-300 + Math.random() * 600, 0, -900 + i * 130); g.add(m); }
+    linAll(pl2); }
+  function startFlight(cb) { buildFlight(); FLY.g.visible = true; WORLD.rain.visible = false; var bg = scene.background.clone(), fn = scene.fog.near, ff = scene.fog.far; scene.background = new T.Color(0x9cc4e8).convertSRGBToLinear(); scene.fog.color = scene.background; scene.fog.near = 300; scene.fog.far = 1600; WORLD.sun.visible = false; var hl = new T.HemisphereLight(0xffffff, 0x8899aa, .9); var dl = new T.DirectionalLight(0xfff4e0, .9); dl.position.set(-500, 600, 600); scene.add(hl, dl);
+    hudCine(true); fade(false); var P = FLY.plane, base = FLY.g.position;
+    cine(14, function (t) { var z = lerp(-300, 400, t), y = lerp(190, 95, ease(t)); P.position.set(0, y, z); P.rotation.set(-.04 - t * .05, 0, Math.sin(t * 3) * .04); var cx = base.x + 26 - t * 10, cy = y + 6 - t * 2, cz = base.z + z - 30 + t * 18; return [cx, cy, cz, base.x, y, base.z + z + 6]; }, function () {
+      fade(true, "Izmir", "Landeanflug. Unten die Ägäis, die Inseln. Das Meer, das die Menschen in der Bucht überqueren wollen.");
+      later(4200, function () { scene.remove(hl, dl); FLY.g.visible = false; scene.background = bg; scene.fog.color = bg; scene.fog.near = fn; scene.fog.far = ff; WORLD.sun.visible = true; WORLD.rain.visible = true; hudCine(false); fade(false); cb(); }); }); }
 
   /* ---------- Eingabe ---------- */
   addEventListener("keydown", function (e) { keys[e.code] = true; if (e.code === "KeyE" || e.code === "Space") { e.preventDefault(); if (!e.repeat) act(); } });
@@ -782,18 +992,27 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   var beacon = new T.Mesh(new T.ConeGeometry(.45, .9, 4), new T.MeshBasicMaterial({ color: 0xffd23a, fog: false, depthTest: false, transparent: true })); beacon.renderOrder = 999; beacon.rotation.x = Math.PI; scene.add(beacon); beacon.visible = false;
   var rainPos = WORLD.rain.geometry.attributes.position;
   function stepRain(dt) { var c = cam.position; WORLD.rain.position.set(Math.round(c.x / 4) * 4 - 0, 0, Math.round(c.z / 4) * 4 - 40); for (var i = 0; i < rainPos.count; i += 2) { var y = rainPos.getY(i) - dt * 14; if (y < -2) y += 42; rainPos.setY(i, y); rainPos.setY(i + 1, y - .9); } rainPos.needsUpdate = true; }
+  function camRay(fx, fz, dist, hy) { // Kamera nicht hinter Wände: Strahl vom Kopf zur Kamera gegen die Hindernisse
+    var gy = hgt(pl.x, pl.z); for (var i = 1; i <= 20; i++) { var t = i / 20 * dist, px = pl.x + fx * t, pz = pl.z + fz * t, py = gy + 1.4 + (hy - 1.4) * t / dist;
+      for (var k = 0; k < OBST.length; k++) { var o = OBST[k]; if (o.off) continue; if (py < hgt(o.x, o.z) + (o.h || 3) && Math.abs(px - o.x) < o.hw + .3 && Math.abs(pz - o.z) < o.hd + .3) return Math.max(1.3, t - .5); }
+      if (S.zone === "hall" && (Math.abs(px - HALL.x) > 17.4 || Math.abs(pz - HALL.z) > 11.4)) return Math.max(1.3, t - .5); } return dist; }
   function step(dt) {
     if (!S || S.pause) return;
     if (S.ph !== PH.BAY && S.ph !== PH.EMPTY) beacon.visible = false;
     if (S.ph === PH.NIGHT) { stepNight(dt); return; }
-    if (S.ph !== PH.BAY && S.ph !== PH.EMPTY) return;
+    if (S.ph !== PH.BAY && S.ph !== PH.EMPTY && S.ph !== PH.HALL && S.ph !== PH.COAST) return;
+    var sig = JSON.stringify(S.stock); if (sig !== S.sig) { S.sig = sig; cargoUpdate(); }
+    CAR.doorWant = S.step === "dist" && !S.drive && near(pl, vanRear(), 5) ? 1 : 0; stepVanDoors(dt);
+    if (S.drive) { S.t += dt; stepDrive(dt); if (S.ph === PH.COAST) { stepCoast(dt); return; } if (S.step === "dist") MATES.forEach(function (m) { m.f.position.set(CAR.x, -50, CAR.z); }); return; }
     S.t += dt; $("clock").textContent = Math.floor(S.t / 60) + ":" + ("0" + Math.floor(S.t % 60)).slice(-2);
     arrowTurn(dt); var mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y, L = Math.hypot(mx, mz); if (L > 1) { mx /= L; mz /= L; L = 1; }
     var sp = plMove(mx, mz, L, (runHold || keys.ShiftLeft) ? 9 : 5.4, dt, false, function () { collide(pl, .4); }, 16);
     player.position.set(pl.x, hgt(pl.x, pl.z), pl.z); player.rotation.y = pl.yaw; walkAnimP(player, sp, dt); if (S.carry) holdArms(player, true); if (sp > .4) footsteps(player, "stP", 1, true);
-    follow(betul, pl, dt, { x: 1.2, z: 1.2 }); if (S.step === "dist" || S.step === "ali") { if (S.step === "dist") follow(ali, pl, dt, { x: -1.4, z: 1.0 }); }
+    if (S.ph === PH.HALL) { stepCart(dt); follow(betul, pl, dt, MATES[0].off); } else if (S.step === "dist") stepMates(dt); else { follow(betul, pl, dt, MATES[0].off); if (S.step === "empty") follow(ali, ali.position, dt, { x: 0, z: 0 }); }
     var pr = prompt(); $("prompt").hidden = !pr; $("prompt").textContent = pr; $("bAct").classList.toggle("go", !!pr);
-    var tg = null; if (S.step === "ali" || S.step === "empty") tg = ali.position; else if (S.step === "dist") { if (!S.carry) tg = vanRear(); else if (S.carry === "med" && S.sickHint) tg = GROUPS.filter(function (g) { return g.sick; })[0].door; }
+    var tg = null; if (S.ph === PH.HALL && 500 - spentNow() < 10) tg = HALL.kasse; else if (S.step === "ali" || S.step === "empty") tg = ali.position; else if (S.step === "dist") { if (!S.carry) tg = vanRear(); else if (S.carry === "med" && S.sickHint) tg = GROUPS.filter(function (g) { return g.sick; })[0].door; }
+    if (!tg && S.step === "dist" && S.carry) { var bg = null, bd = 1e9; GROUPS.forEach(function (g) { if (openNeeds(g).indexOf(S.carry) >= 0 || (S.carry === "med" && g.sick && !S.sickDone)) { var d = Math.hypot(g.door.x - pl.x, g.door.z - pl.z); if (d < bd) { bd = d; bg = g; } } }); if (bg) tg = bg.door; }
+    NAV = tg ? { x: tg.x, z: tg.z, px: pl.x, pz: pl.z } : null;
     if (tg && (pr || near(pl, tg, 2.4))) tg = null; beacon.visible = !!tg; if (tg) beacon.position.set(tg.x, hgt(tg.x, tg.z) + 3.4 + Math.sin(S.t * 3) * .2, tg.z);
   }
   function frame(now) {
@@ -801,11 +1020,16 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     if (S && $("ovStart").hidden) step(dt);
     stepRain(dt);
     if (CINE) { CINE.t += dt; var cq = CINE.f(Math.min(1, CINE.t / CINE.dur)); cam.position.set(cq[0], cq[1], cq[2]); cam.lookAt(cq[3], cq[4], cq[5]); if (CINE.t >= CINE.dur) { var ce = CINE.end; CINE = null; if (ce) ce(); } }
-    else if (S && (S.ph === PH.BAY || S.ph === PH.EMPTY)) { var fx = Math.sin(look.yaw), fz = Math.cos(look.yaw), gy = hgt(pl.x, pl.z), h = gy + Math.max(1.2, 2.7 + Math.sin(look.pitch) * camD * .7), kp = 1 - Math.exp(-dt * 30);
-      camP.x += (pl.x + fx * camD - camP.x) * kp; camP.y += (h - camP.y) * kp; camP.z += (pl.z + fz * camD - camP.z) * kp; camL.x += (pl.x - camL.x) * kp; camL.z += (pl.z - camL.z) * kp;
+    else if (S && S.drive) { var hx = -Math.sin(CAR.h), hz = -Math.cos(CAR.h), cx = CAR.x + hx * 10, cz = CAR.z + hz * 10, cy = hgt(CAR.x, CAR.z) + 4.2; camP.x += (cx - camP.x) * Math.min(1, dt * 4); camP.z += (cz - camP.z) * Math.min(1, dt * 4); camP.y += (Math.max(cy, hgt(camP.x, camP.z) + 1.5) - camP.y) * Math.min(1, dt * 4); cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(CAR.x, hgt(CAR.x, CAR.z) + 1.6, CAR.z); }
+    else if (S && (S.ph === PH.BAY || S.ph === PH.EMPTY || S.ph === PH.HALL)) { var fx = Math.sin(look.yaw), fz = Math.cos(look.yaw), gy = hgt(pl.x, pl.z), h = gy + Math.max(1.2, 2.7 + Math.sin(look.pitch) * camD * .7), kp = 1 - Math.exp(-dt * 30);
+      var dd = camRay(fx, fz, camD, h - gy), cdU = camRay.d = (camRay.d || camD) + (dd - (camRay.d || camD)) * (1 - Math.exp(-dt * (dd < (camRay.d || camD) ? 14 : 2.5)));
+      camP.x += (pl.x + fx * cdU - camP.x) * kp; camP.y += (gy + 1.4 + (h - gy - 1.4) * cdU / camD - camP.y) * kp; camP.z += (pl.z + fz * cdU - camP.z) * kp; camL.x += (pl.x - camL.x) * kp; camL.z += (pl.z - camL.z) * kp;
       camP.y = Math.max(camP.y, hgt(camP.x, camP.z) + .6); cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, gy + 1.5, camL.z); }
-    R.render(scene, cam);
+    navDraw(); R.render(scene, cam);
   }
+  var _nv = new T.Vector3();
+  function navDraw() { var n = $("nav"); if (!NAV || !S || CINE || (S.ph !== PH.BAY && S.ph !== PH.EMPTY && S.ph !== PH.COAST) || !$("ovStart").hidden || S.pause) { n.hidden = true; return; } cam.getWorldDirection(_nv);
+    var cy = Math.atan2(-_nv.x, -_nv.z), dx = NAV.x - NAV.px, dz = NAV.z - NAV.pz, rel = angDiff(cy, Math.atan2(-dx, -dz)), fx = NAV.fx !== undefined ? NAV.fx : NAV.x, fz = NAV.fz !== undefined ? NAV.fz : NAV.z; $("navA").style.transform = "rotate(" + (-rel).toFixed(3) + "rad)"; $("navD").textContent = Math.round(Math.hypot(fx - NAV.px, fz - NAV.pz)) + " m"; n.hidden = false; }
 
   /* ---------- Start ---------- */
   $("avs").innerHTML = Object.keys(AVS).map(function (k) { return '<button data-k="' + k + '" class="' + (k === avId ? "on" : "") + '">' + AVS[k].name + "<small>" + AVS[k].role + "</small></button>"; }).join("");
@@ -813,7 +1037,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   $("bGo").onclick = function () { ac(); wind(); $("ovStart").hidden = true; CINE = null; reset(); };
   $("bAgain").onclick = function () { $("ovEnd").hidden = true; setDark(false); clearPeople(); reset(); };
   cine(1e9, function (t) { var a = .4 + t * 1e9 * .015; return [-12 + Math.sin(a) * 40, 14, 45 + Math.cos(a) * 40, -20, 2, 40]; });
-  window.__m0 = { S: function () { return S; }, pl: pl, look: look, act: act, prompt: prompt, cam: cam, R: R, scene: scene, GROUPS: function () { return GROUPS; }, vanRear: vanRear, startNight: function () { startNight(); }, startEmpty: function () { TOK++; startEmpty(); }, finish: function () { finish(); }, dbgProj: function () { var v = new T.Vector3(); return PEOPLE.filter(function (q) { return Math.abs(q.f.position.x + 31) < 3; }).map(function (q) { v.copy(q.f.position); v.y += 1.5; var w = v.clone().project(cam); return [+q.f.position.x.toFixed(1), +q.f.position.z.toFixed(1), +w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(3), q.f.visible]; }).concat([cam.position.toArray().map(function (a) { return +a.toFixed(1); })]); }, dbgWalk: function () { return nightWalk.slice(0, 5).map(function (w) { return [+w.f.position.x.toFixed(1), +w.f.position.z.toFixed(1), +w.d.toFixed(1), w.f.visible, !!w.f.parent]; }).concat([S.ph, S.pause, PEOPLE.length]); }, skipCine: function () { if (CINE && CINE.dur < 1e8) CINE.t = CINE.dur; } };
+  window.__m0 = { S: function () { return S; }, pl: pl, look: look, act: act, prompt: prompt, cam: cam, R: R, scene: scene, GROUPS: function () { return GROUPS; }, vanRear: vanRear, startNight: function () { startNight(); }, startCoast: function () { TOK++; startCoast(); }, startEmpty: function () { TOK++; startEmpty(); }, finish: function () { finish(); }, car: function () { return [+CAR.x.toFixed(1), +CAR.z.toFixed(1), +CAR.h.toFixed(2), +CAR.v.toFixed(1), S.drive]; }, carDoor: function () { return carDoor(); }, dbgProj: function () { var v = new T.Vector3(); return PEOPLE.filter(function (q) { return Math.abs(q.f.position.x + 31) < 3; }).map(function (q) { v.copy(q.f.position); v.y += 1.5; var w = v.clone().project(cam); return [+q.f.position.x.toFixed(1), +q.f.position.z.toFixed(1), +w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(3), q.f.visible]; }).concat([cam.position.toArray().map(function (a) { return +a.toFixed(1); })]); }, dbgWalk: function () { return nightWalk.slice(0, 5).map(function (w) { return [+w.f.position.x.toFixed(1), +w.f.position.z.toFixed(1), +w.d.toFixed(1), w.f.visible, !!w.f.parent]; }).concat([S.ph, S.pause, PEOPLE.length]); }, coastJump: function (back) { var P = COAST.pts, i = Math.max(0, P.length - 1 - back), q = P[Math.max(0, i - 1)]; CAR.x = P[i].x; CAR.z = P[i].z; CAR.h = Math.atan2(P[i].x - q.x, P[i].z - q.z); CAR.v = 0; S.coastI = i; placeVan(); return P.length; }, skipCine: function () { if (CINE && CINE.dur < 1e8) CINE.t = CINE.dur; } };
   requestAnimationFrame(frame);
 })();
 
