@@ -1,0 +1,24 @@
+# Projektnotizen für die Arbeit an den Musketiere Missionen
+
+Diese Datei liest jeder neue Chat zuerst. Sie hält fest, was in früheren Missionen schon gelöst wurde, damit es in neuen Missionen nicht wieder falsch gemacht wird.
+
+## Grundsatz
+Eine neue Mission baut auf den bewährten Bausteinen der vorhandenen Missionen auf (zuletzt `subotica.html`). Nichts neu erfinden, was es schon gibt. Vor dem Bauen nachsehen, wie es in Subotica, Izmir oder Nepal gelöst ist.
+
+## Bewährte Bausteine
+- **Comics:** Modul `COMIC` zwischen `/*COMX-BEGIN*/` und `/*COMX-END*/` (Quelle: `comic_core.js`), Daten in `COMX = { dir, st }`. Seiten 1280×896, gerendert mit den Spielfiguren in 1400×980 und dann mit dem Comic-Filter (Tusche-Linien, Rasterpunkte, Tonstufen). Erzähltext als Kästchen (Schreibmaschine), Sprechblasen klein mit Spitze zum Kopf der sprechenden Figur. Figuren im unteren Bilddrittel, oben Platz für Text. Text darf nie Gesichter verdecken. Kennzeichnung „Szenario · so nicht passiert“ nur bei erfundenen Szenen.
+- **Tragen:** Getragenes sitzt zwischen den Händen (`carryGrip`/`gripReg` aus Subotica): Arme vor, leicht nach innen, Gegenstand an der Mitte der Hände. Nie einen Kasten einfach vor den Bauch hängen.
+- **Filmszenen:** Modul `FILM` (Letterbox, Titel, HUD aus).
+- **Team folgt:** Abstand dreht mit der Blickrichtung des Spielers mit, Kollision auch im Stand, um Hindernisse herumgehen statt dagegen zu laufen.
+- **Kamera:** nie in Wände, Fahrzeuge oder Regale. Bei engen Stellen über die Figur gehen statt hinein.
+
+## Prüfliste vor jeder Übergabe
+1. **Flüssig auf dem Handy:** höchstens etwa 700 Draw-Calls in der vollsten Szene, höchstens 4 Punktlichter, statische Geometrie zusammengefasst, Schatten und Regen auf Touch-Geräten sparsamer.
+2. **Keine Sackgassen:** Jeder Gegenstand hat ein Ziel und einen Weg zurück (z. B. zurück in den Van). Das Ende einer Phase wird immer erreicht.
+3. **Echte Entscheidungen:** Jede Wahl hat mindestens zwei Optionen, die man auch wählen kann.
+4. **Nichts geht durch etwas durch:** Figuren, Wagen, Kamera und Türen gegen Wände, Regale, Fahrzeuge prüfen. Türen öffnen so weit, dass niemand hindurchläuft.
+5. **Gegenstände richtig herum:** Griffe zum Spieler, Vorderseiten nach vorn.
+6. **Wege frei:** Keine Büsche, Steine oder Bäume auf Straßen und Wegen.
+7. **Comics prüfen:** jede Seite als Bild ansehen. Text verdeckt kein Gesicht, Blasen-Spitzen zeigen auf die richtige Figur, kein Text ragt aus der Blase.
+8. **Komplett durchspielen:** auf einem nachgestellten Handy im Querformat jede Szene mit Bildschirmfoto ansehen, nicht nur prüfen, ob der Code ohne Fehler läuft.
+9. **Inhalt:** keine Waffen und keine Gewalt, Spenden freiwillig ohne Spielvorteil, echte Namen nur mit Einverständnis, keine Gesichter echter Personen, nur das aktuelle 3MRT-Logo, Mobil-Knopf heißt „Aktion“.
