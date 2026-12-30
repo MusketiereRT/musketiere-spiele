@@ -204,12 +204,31 @@ html.touch #joy{display:block}
   function angDiff(a, b) { var d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 
   /* ---------- Renderer, Szene ---------- */
+  /* Neuer Look (wie Nepal und Donbas): feines Rauschen auf einfarbigen Flächen, großflächige Variation auf Gelände. ?look=alt schaltet ab. */
+  (function () {
+    try { if (/[?&]look=alt\b/.test(location.search || "")) return; } catch (e) { }
+    var NOISE = "varying vec3 vNZ;\nfloat nzH(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat nzV(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(nzH(i), nzH(i + vec3(1,0,0)), f.x), mix(nzH(i + vec3(0,1,0)), nzH(i + vec3(1,1,0)), f.x), f.y), mix(mix(nzH(i + vec3(0,0,1)), nzH(i + vec3(1,0,1)), f.x), mix(nzH(i + vec3(0,1,1)), nzH(i + vec3(1,1,1)), f.x), f.y), f.z); }\n";
+    var VX = "#include <worldpos_vertex>\nvec4 nzW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nnzW = instanceMatrix * nzW;\n#endif\nvNZ = (modelMatrix * nzW).xyz;";
+    var FT = "#include <color_fragment>\nfloat nzM = nzV(vNZ * 0.04) * 0.55 + nzV(vNZ * vec3(0.06, 0.1, 0.22)) * 0.45; float nzD = nzV(vNZ * 1.1) * 0.6 + nzV(vNZ * 4.0) * 0.4;\ndiffuseColor.rgb *= 0.86 + 0.25 * nzM + 0.1 * (nzD - 0.5);";
+    var FO = "#include <color_fragment>\nfloat nzA = nzV(vNZ * 0.55) * 0.55 + nzV(vNZ * 2.2) * 0.3 + nzV(vNZ * 7.0) * 0.15;\ndiffuseColor.rgb *= 0.86 + 0.27 * nzA;";
+    function mode(m) { if (m.transparent || m.userData && m.userData.noNZ) return 0; if (m.vertexColors) return 2; if (m.map) return 2; return 1; }
+    function obc(sh) {
+      var md = mode(this); if (!md || sh.vertexShader.indexOf("#include <worldpos_vertex>") < 0 || sh.fragmentShader.indexOf("#include <color_fragment>") < 0) return;
+      sh.vertexShader = "varying vec3 vNZ;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", VX);
+      sh.fragmentShader = NOISE + sh.fragmentShader.replace("#include <color_fragment>", md === 2 ? FT : FO);
+    }
+    function key() { return "nz" + mode(this); }
+    [T.MeshLambertMaterial, T.MeshPhongMaterial, T.MeshStandardMaterial].forEach(function (C) { if (C && C.prototype) { C.prototype.onBeforeCompile = obc; C.prototype.customProgramCacheKey = key; } });
+  })();
+    
   var cv = $("cv"), R = new T.WebGLRenderer({ canvas: cv, antialias: true }); var PR = Math.min(TOUCH ? 1.5 : 2, window.devicePixelRatio || 1); R.setPixelRatio(PR); R.shadowMap.enabled = true; R.shadowMap.type = TOUCH ? T.PCFShadowMap : T.PCFSoftShadowMap;
-  R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+  /* Farbführung wie Nepal und Donbas: lineare Ausgabe, ACES, Belichtung 1,25, leichte Vignette */
+  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.25;
+  (function () { var vg = document.createElement("div"); vg.id = "vign"; vg.setAttribute("aria-hidden", "true"); vg.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 58%, rgba(14,18,30,.30) 100%)"; cv.parentNode.insertBefore(vg, cv.nextSibling); })();
   var scene = new T.Scene(), cam = new T.PerspectiveCamera(68, innerWidth / innerHeight, .1, 3500);
   function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } addEventListener("resize", resize); resize();
   var LIN = typeof WeakSet !== "undefined" ? new WeakSet() : null;
-  function lin(m) { if (!m || !m.color || (LIN && LIN.has(m))) return m; m.color.convertSRGBToLinear(); if (LIN) LIN.add(m); return m; }
+  function lin(m) { return m; } /* Farben direkt wie in Nepal und Donbas, keine Umrechnung */
   function linAll(o) { o.traverse(function (c) { if (!c.material) return; (Array.isArray(c.material) ? c.material : [c.material]).forEach(lin); }); return o; }
   /* ---------- Statische Geometrie zusammenfassen: weniger Draw-Calls, flüssiger auf Handy/Tablet ---------- */
   function mergeObjs(objs, parent, cell) { cell = cell || 50; var groups = {}, n0 = 0;
@@ -354,48 +373,96 @@ html.touch #joy{display:block}
   /* ---------- Welt: die Bucht bei Çeşme (Bungalow-Ruinen, Hotelruine im Hintergrund, Kiesstrand, Chios am Horizont) ---------- */
   var PRE_WORLD = scene.children.slice();
   var WORLD = (function () {
-    const SKY = 0xb9c0c6; scene.background = new T.Color(SKY).convertSRGBToLinear(); scene.fog = new T.Fog(scene.background.getHex(), 40, 420);
-const M = (c, o) => { const m = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o || {})); m.color.convertSRGBToLinear(); return m; };
+    /* Look wie Nepal und Donbas: Lambert-Materialien mit Flächenrauschen, Verlaufshimmel mit Wolken, Hügel am Horizont */
+    const SKY = 0xbdb8ac; scene.background = new T.Color(SKY); scene.fog = new T.Fog(SKY, 90, 480);
+const M = (c, o) => { o = Object.assign({}, o || {}); const fl = o.flat !== false; delete o.roughness; delete o.metalness; delete o.flat; return new T.MeshLambertMaterial(Object.assign({ color: c, flatShading: fl }, o)); };
+const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-function ctex(w, h, fn, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+function ctex(w, h, fn, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
 function add(o, x, y, z, p) { o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; (p || scene).add(o); return o; }
 function bx(w, h, d, m, x, y, z, p) { return add(new T.Mesh(new T.BoxGeometry(w, h, d), m), x, y, z, p); }
 
 /* ---------- Licht: bedeckter Novembertag ---------- */
-scene.add(new T.HemisphereLight(0xb8c2cc, 0x5a5048, .75));
-const sun = new T.DirectionalLight(0xdfe4ea, .75); sun.position.set(-60, 90, 40); sun.castShadow = true;
+const hemi = new T.HemisphereLight(0x9fabc2, 0x5a4c3a, .85); scene.add(hemi);
+const sun = new T.DirectionalLight(0xffd8a8, 1.35); sun.position.set(-60, 90, 40); sun.castShadow = true;
 sun.shadow.mapSize.set(TOUCH ? 2048 : 4096, TOUCH ? 2048 : 4096); const sc = sun.shadow.camera; sc.left = -90; sc.right = 90; sc.top = 90; sc.bottom = -90; sc.far = 300; sun.shadow.bias = -.0006; scene.add(sun);
 
 /* ---------- Gelände: Küste verläuft entlang z ≈ -40, Meer im Norden (z < -40) ---------- */
 const shore = x => -40 + Math.sin(x * .035) * 6 + Math.sin(x * .011 + 1) * 10 - Math.max(0, 25 - Math.abs(x - 70)) * .9; // Landzunge bei x≈70
-const groundT = ctex(1024, 1024, (x, w, h) => { x.fillStyle = '#6e6252'; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 26000; i++) { const v = rnd(); x.fillStyle = v < .4 ? 'rgba(70,60,48,.35)' : v < .8 ? 'rgba(160,148,128,.35)' : 'rgba(50,46,40,.4)'; const s = 1 + rnd() * 4; x.fillRect(rnd() * w, rnd() * h, s, s); }
-  for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(52,48,44,.12)'; x.beginPath(); x.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 60, 8 + rnd() * 20, rnd() * 3, 0, 7); x.fill(); } // nasse Flecken
-}, [40, 40]);
+function noiseTex() { // wie Nepal: weiche Flecken und feines Korn, als Multiplikator über den Eckpunktfarben
+  const W = 256, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d');
+  x.fillStyle = '#ececec'; x.fillRect(0, 0, W, W);
+  const wrapDraw = (px, py, rd, g) => { [-W, 0, W].forEach(ox => [-W, 0, W].forEach(oy => { const gx = px + ox, gy = py + oy; if (gx + rd < 0 || gx - rd > W || gy + rd < 0 || gy - rd > W) return; const gr = x.createRadialGradient(gx, gy, 0, gx, gy, rd); gr.addColorStop(0, g); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(gx - rd, gy - rd, rd * 2, rd * 2); })); };
+  for (let i = 0; i < 70; i++) wrapDraw(rnd() * W, rnd() * W, 14 + rnd() * 40, rnd() < .5 ? 'rgba(70,70,76,.10)' : 'rgba(255,255,255,.14)');
+  for (let j = 0; j < 2200; j++) { const v = Math.floor(120 + rnd() * 135); x.fillStyle = 'rgba(' + v + ',' + v + ',' + Math.min(255, v + 4) + ',' + (.15 + rnd() * .35) + ')'; x.fillRect(rnd() * W, rnd() * W, 1 + rnd() * 2.2, 1 + rnd() * 2); }
+  for (let k = 0; k < 140; k++) { x.fillStyle = 'rgba(60,56,52,' + (.2 + rnd() * .3) + ')'; x.fillRect(rnd() * W, rnd() * W, 1 + rnd() * 2, 1 + rnd() * 2); }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(90, 90); return t; }
 const G = new T.PlaneGeometry(800, 800, 200, 200); G.rotateX(-Math.PI / 2);
 const gp = G.attributes.position;
 const ROAD = [[400, -14], [350, -24], [300, -26], [250, -14], [200, -8], [150, -12], [105, -5], [75, -18], [45, 0], [30, 20], [20, 38], [14, 47]];
     function roadZ(x) { for (let k = 0; k < 8; k++) { const a = ROAD[k], b = ROAD[k + 1]; if (x <= a[0] && x >= b[0]) { const t = (a[0] - x) / (a[0] - b[0]); return a[1] + (b[1] - a[1]) * t; } } return x > 400 ? -14 : -18; }
     const hgt = (x, z) => { const d = z - shore(x); let y = d > 0 ? Math.min(1, d / 14) * 1.6 + Math.max(0, d - 60) * .08 : d * .25; y += Math.sin(x * .05) * Math.cos(z * .04) * .5 * Math.min(1, Math.max(0, d / 20)); if (x > 90) { var rz = roadZ(x); y += Math.max(0, z - rz - 12) * .22 * Math.min(1, (x - 90) / 30); } if (z > 110) y += (z - 110) * .3; return y; };
-for (let i = 0; i < gp.count; i++) gp.setY(i, hgt(gp.getX(i), gp.getZ(i))); G.computeVertexNormals();
-const ground = new T.Mesh(G, M(0xffffff, { map: groundT, roughness: .95 })); ground.receiveShadow = true; scene.add(ground);
+function segD(x, z, a, b) { const vx = b[0] - a[0], vz = b[1] - a[1], L2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / L2)); return Math.hypot(x - a[0] - vx * t, z - a[1] - vz * t); }
+function roadD(x, z) { let m = 1e9; for (let k = 0; k < ROAD.length - 1; k++) m = Math.min(m, segD(x, z, ROAD[k], ROAD[k + 1])); return m; }
+const gcol = [], gc = new T.Color();
+for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i), y = hgt(x, z); gp.setY(i, y);
+  const macro = .5 + .5 * Math.sin(x * .045 + 2) * Math.cos(z * .05 - 1), d = z - shore(x);
+  gc.setRGB(lerp(.40, .50, macro), lerp(.35, .41, macro), lerp(.22, .27, macro));                          // trockene Erde mit Gras
+  const grn = sstep(.45, .9, .5 + .5 * Math.sin(x * .021 - 1) * Math.cos(z * .027 + .5)) * sstep(20, 60, d) * .55; gc.r = lerp(gc.r, .34, grn); gc.g = lerp(gc.g, .38, grn); gc.b = lerp(gc.b, .20, grn);
+  const slope = Math.abs(hgt(x + 2, z) - y) + Math.abs(hgt(x, z + 2) - y), rock = sstep(1.4, 3.2, slope) * .7; gc.r = lerp(gc.r, .50, rock); gc.g = lerp(gc.g, .45, rock); gc.b = lerp(gc.b, .37, rock);
+  const camp = (1 - sstep(4, 16, Math.max(Math.abs(x + 10) - 60, Math.abs(z - 48) - 14, 0))) * .8; gc.r = lerp(gc.r, .42, camp); gc.g = lerp(gc.g, .36, camp); gc.b = lerp(gc.b, .28, camp); // zertretener Boden im Lager
+  const bch = 1 - sstep(4, 11, d); gc.r = lerp(gc.r, .56, bch); gc.g = lerp(gc.g, .52, bch); gc.b = lerp(gc.b, .45, bch);        // Kiesstrand
+  const wet = 1 - sstep(-1, 1.5, d); gc.r = lerp(gc.r, .38, wet); gc.g = lerp(gc.g, .38, wet); gc.b = lerp(gc.b, .37, wet);
+  const rw = (1 - sstep(2.4, 5.2, roadD(x, z))) * .92; gc.r = lerp(gc.r, .30, rw); gc.g = lerp(gc.g, .24, rw); gc.b = lerp(gc.b, .18, rw); // Piste
+  const lw = (1 - sstep(3.2, 5.5, Math.abs(z - 49))) * (1 - sstep(62, 70, Math.abs(x + 5))) * .85; gc.r = lerp(gc.r, .33, lw); gc.g = lerp(gc.g, .27, lw); gc.b = lerp(gc.b, .21, lw); // Weg zwischen den Reihen
+  gcol.push(gc.r, gc.g, gc.b); }
+G.setAttribute('color', new T.Float32BufferAttribute(gcol, 3)); G.computeVertexNormals();
+const ground = new T.Mesh(G, new T.MeshLambertMaterial({ vertexColors: true, map: noiseTex() })); ground.receiveShadow = true; scene.add(ground);
 // Kiesstrand
-const pebT = ctex(512, 512, (x, w, h) => { x.fillStyle = '#5e5a54'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { const g = 90 + rnd() * 70 | 0; x.fillStyle = `rgb(${g},${g - 6},${g - 14})`; x.beginPath(); x.ellipse(rnd() * w, rnd() * h, 2 + rnd() * 5, 1.5 + rnd() * 3.5, rnd() * 3, 0, 7); x.fill(); } }, [60, 4]);
+// Kiesstrand: Farbe jetzt in den Geländefarben (wie Nepal)
 const bsh = new T.Shape(); bsh.moveTo(-400, shore(-400) - 1);
 for (let x = -400; x <= 400; x += 4) bsh.lineTo(x, shore(x) - 1); for (let x = 400; x >= -400; x -= 4) bsh.lineTo(x, shore(x) + 9);
 const bg = new T.ShapeGeometry(bsh); bg.rotateX(Math.PI / 2); const bp = bg.attributes.position; for (let i = 0; i < bp.count; i++) bp.setY(i, hgt(bp.getX(i), bp.getZ(i)) + .04);
 const uv = bg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, bp.getX(i) / 800, bp.getZ(i) / 50);
-const beach = new T.Mesh(bg, M(0xffffff, { map: pebT, roughness: 1, side: T.DoubleSide })); beach.receiveShadow = true; scene.add(beach);
+const beach = new T.Mesh(bg, M(0x8c877e, { side: T.DoubleSide })); beach.visible = false;
 // Meer
-const seaM = new T.MeshStandardMaterial({ color: new T.Color(0x4c5c60).convertSRGBToLinear(), roughness: .25, metalness: .1 });
+const seaM = new T.MeshPhongMaterial({ color: 0x3f5a64, specular: 0x6a7a80, shininess: 30 }); seaM.userData.noNZ = true;
 const sea = new T.Mesh(new T.PlaneGeometry(3000, 3000), seaM); sea.rotation.x = -Math.PI / 2; sea.position.y = -.3; scene.add(sea);
 const waveT = ctex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(230,236,240,.25)'; for (let i = 0; i < 140; i++) { x.lineWidth = 1 + rnd() * 2; x.beginPath(); const y = rnd() * h, x0 = rnd() * w; x.moveTo(x0, y); x.lineTo(x0 + 10 + rnd() * 30, y + rnd() * 2); x.stroke(); } }, [120, 120]);
 const waves = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshBasicMaterial({ map: waveT, transparent: true, depthWrite: false })); waves.rotation.x = -Math.PI / 2; waves.position.y = -.28; scene.add(waves);
 // Chios am Horizont (ca. 8 km): Bergkette als flache, graublaue Silhouette
-const chiosM = new T.MeshBasicMaterial({ color: new T.Color(0x66727a).convertSRGBToLinear(), fog: false });
+const chiosM = new T.MeshBasicMaterial({ color: new T.Color(0x66727a), fog: false });
 { const sh = new T.Shape(); sh.moveTo(-2600, -20); let x = -2600; const prof = [0, 30, 55, 90, 140, 175, 150, 120, 160, 210, 240, 205, 170, 130, 150, 180, 150, 110, 80, 60, 70, 50, 30, 15, 0];
   prof.forEach((h, k) => { x = -2600 + k * (5200 / (prof.length - 1)); sh.lineTo(x, h * .7 + (k % 2 ? 6 : 0)); }); sh.lineTo(2600, -20); sh.lineTo(-2600, -20);
   const m = new T.Mesh(new T.ShapeGeometry(sh, 4), chiosM); m.position.set(300, -2, -2600); scene.add(m); }
+/* ---------- Himmel, Wolken, Hügel am Horizont (wie Nepal und Donbas) ---------- */
+const SKYG = new T.Group(); scene.add(SKYG);
+const skyM = (function () {
+  const g = new T.SphereGeometry(900, 28, 18), p = g.attributes.position, cols = [], hor = new T.Color(0xc6bfb2), mid = new T.Color(0x8e9db2), top = new T.Color(0x4f6688), c = new T.Color();
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 900; if (y <= 0) c.copy(hor); else { c.copy(hor).lerp(mid, sstep(0, .22, y)); c.lerp(top, sstep(.18, .85, y)); } cols.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+  const mt = new T.ShaderMaterial({ uniforms: { tint: { value: new T.Color(1, 1, 1) }, sunDir: { value: new T.Vector3(-.6, .55, .35).normalize() }, glowC: { value: new T.Color(0xffe2b8) }, glowK: { value: .4 } }, vertexColors: true, side: T.BackSide, depthWrite: false, fog: false,
+    vertexShader: "varying vec3 vC; varying vec3 vD; void main() { vC = color; vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform vec3 tint; uniform vec3 sunDir; uniform vec3 glowC; uniform float glowK; varying vec3 vC; varying vec3 vD; void main() { float s = max(dot(normalize(vD), sunDir), 0.0); float h = 1.0 - clamp(vD.y * 2.5, 0.0, 1.0); vec3 col = vC * tint + glowC * glowK * (pow(s, 6.0) * 0.8 + pow(s, 2.0) * 0.25 * h + h * h * 0.08) * tint; gl_FragColor = vec4(col, 1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}" });
+  const m = new T.Mesh(g, mt); m.renderOrder = -10; m.frustumCulled = false; SKYG.add(m); return mt; })();
+const cloudMats = [21, 22, 23].map(sd => { const W = 128, x = softCtx(W, W); let s0 = sd * 7919 + 104729; const r = () => (s0 = (s0 * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 26; i++) { const a = r() * 6.283, d = r() * .26 * W, px = W / 2 + Math.cos(a) * d * 1.25, py = W / 2 + Math.sin(a) * d * .55, rd = W * (.13 + r() * .13), lum = Math.round(255 - Math.max(0, (py - W * .42) / (W * .3)) * 70), gr = x.createRadialGradient(px, py, 0, px, py, rd);
+    gr.addColorStop(0, 'rgba(' + lum + ',' + lum + ',' + Math.min(255, lum + 6) + ',.55)'); gr.addColorStop(.6, 'rgba(' + lum + ',' + lum + ',' + Math.min(255, lum + 6) + ',.25)'); gr.addColorStop(1, 'rgba(' + lum + ',' + lum + ',' + lum + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, W, W); }
+  return new T.SpriteMaterial({ map: x.tex(), color: 0xe4e0da, transparent: true, opacity: .95, fog: false, depthWrite: false }); });
+for (let i = 0; i < 30; i++) { const g = new T.Group(), n = 4 + Math.floor(rnd() * 4);
+  for (let j = 0; j < n; j++) { const b = new T.Sprite(cloudMats[(i + j) % 3]), sw = 70 + rnd() * 60; b.scale.set(sw, sw * .5, 1); b.position.set(j * 26 - n * 13, rnd() * 8, rnd() * 16); b.renderOrder = -9; g.add(b); }
+  const a = rnd() * 6.283, d = 250 + rnd() * 300; g.position.set(Math.cos(a) * d, 75 + rnd() * 55, Math.sin(a) * d); g.rotation.y = rnd() * 3; SKYG.add(g); }
+// Hügel und Berge der Halbinsel Çeşme hinter dem Lager (Süden, Osten, Westen), ohne Schnee
+{ const HM = {}, cT = new T.Color(), cR = new T.Color();
+  function hill(x, z, w, h, base) { const g = new T.ConeGeometry(w, h, 18, 6), p = g.attributes.position, ph = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], cols = [], bc = new T.Color(base);
+    for (let k = 0; k < p.count; k++) { const px = p.getX(k), py = p.getY(k), pz = p.getZ(k), t = (py + h / 2) / h, a = Math.atan2(pz, px);
+      const ridge = .16 * Math.sin(a * 4 + ph[0]) + .09 * Math.sin(a * 7 + ph[1]) + .05 * Math.sin(a * 13 + ph[2]), f = 1 + ridge * Math.sin(Math.PI * Math.min(1, t * 1.15)), fl = 1 - .35 * t * t; // abgerundete Kuppen
+      p.setX(k, px * f); p.setZ(k, pz * f); p.setY(k, py - (t > .75 ? (t - .75) * h * .5 : 0) + (t > 0 && t < 1 ? h * .03 * Math.sin(a * 5 + ph[2] + t * 9) : 0));
+      cR.copy(bc).multiplyScalar(.86 + .14 * Math.sin(a * 9 + t * 7 + ph[2])); cT.copy(cR).lerp(new T.Color(0x5a5a4a), Math.max(0, .3 - t) * 1.1); cols.push(cT.r, cT.g, cT.b); }
+    g.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
+    const m = new T.Mesh(g, HM.m || (HM.m = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false }))); m.position.set(x, h / 2 - 12, z); m.rotation.y = rnd() * 3; scene.add(m); }
+  for (let i = 0; i < 13; i++) { const a = -.3 + (i + rnd() * .5) / 13 * (Math.PI + .6), d = 540 + rnd() * 60, w = 120 + rnd() * 70; hill(Math.cos(a) * d, Math.sin(a) * d, w, w * (.45 + rnd() * .25), [0x7a7766, 0x6e7262, 0x84806e][i % 3]); }
+  for (let q = 0; q < 8; q++) { const a = -.2 + (q + .5 + rnd() * .4) / 8 * (Math.PI + .4), d = 780 + rnd() * 60, w = 190 + rnd() * 80; hill(Math.cos(a) * d, Math.sin(a) * d, w, w * (.5 + rnd() * .25), 0x8e949a); } }
 /* ---------- Hotelruine im Burgstil (nie fertiggestellt) ---------- */
 const stoneT = ctex(512, 512, (x, w, h) => { // Feldstein-Mauerwerk mit Ziegelbändern
   x.fillStyle = '#5a524a'; x.fillRect(0, 0, w, h);
@@ -403,7 +470,7 @@ const stoneT = ctex(512, 512, (x, w, h) => { // Feldstein-Mauerwerk mit Ziegelb�
     for (let r = 0; r < 3; r++) for (let c = 0; c < 14; c++) { const g = 175 + rnd() * 50 | 0; x.fillStyle = `rgb(${g},${g - 12},${g - 26})`; x.beginPath(); x.ellipse(c * 38 + (r % 2) * 18 + rnd() * 6, y0 + 8 + r * 15, 15 + rnd() * 5, 6 + rnd() * 2, 0, 0, 7); x.fill(); }
     x.fillStyle = '#7a4c36'; x.fillRect(0, y0 + 50, w, 11); x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, y0 + 61, w, 2); }
 });
-function stoneMat(rx, ry) { const t = stoneT.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return M(0xffffff, { map: t, roughness: .95 }); }
+const STONE = M(0x9a8b72); function stoneMat(rx, ry) { return STONE; } // schlichter Sandstein mit Flächenrauschen wie in Nepal und Donbas
 const dark = new T.MeshBasicMaterial({ color: 0x141210 });
 function tower(x, z, w, d, h, slits) {
   const g = new T.Group(); g.position.set(x, hgt(x, z), z); scene.add(g);
@@ -419,7 +486,7 @@ function arcade(x, z, n, ry) {
   const s = new T.Shape(), L = n * 3.2, Hh = 4.2; s.moveTo(0, 0); s.lineTo(L, 0); s.lineTo(L, Hh); s.lineTo(0, Hh); s.lineTo(0, 0);
   for (let i = 0; i < n; i++) { const c = 1.6 + i * 3.2, hole = new T.Path(); hole.moveTo(c - 1.15, 0.01); hole.lineTo(c + 1.15, 0.01); hole.lineTo(c + 1.15, 2.1); hole.absarc(c, 2.1, 1.15, 0, Math.PI, false); hole.lineTo(c - 1.15, 0.01); s.holes.push(hole); }
   const g = new T.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: false, curveSegments: 10 });
-  const tm = stoneMat(1, 1); tm.map.repeat.set(.25, .25);
+  const tm = stoneMat(1, 1);
   const m = new T.Mesh(g, tm); const grp = new T.Group(); grp.position.set(x, hgt(x, z), z); grp.rotation.y = ry || 0; scene.add(grp); m.castShadow = m.receiveShadow = true; grp.add(m);
   const back = bx(L, Hh, .3, stoneMat(L / 4, 1), L / 2, Hh / 2, -.15, grp); // Rückwand (dunkle Halle)
   const roof = bx(L, .4, 3.6, stoneMat(L / 4, .1), L / 2, Hh + .2, 1.6, grp);
@@ -519,17 +586,32 @@ for (let i = 0; i < 9; i++) bungalow(-60 + i * 9.5, 40 + Math.sin(i) * 1.5, 0, i
 for (let i = 0; i < 8; i++) bungalow(-55 + i * 10, 58 + Math.cos(i) * 1.5, Math.PI, i % 4 === 2);
 for (let i = 0; i < 5; i++) bungalow(40 + i * 9.5, 22 + i * 2.2, -.2, i === 3);
 // Piste zwischen den Reihen
-const roadT = ctex(256, 256, (x, w, h) => { x.fillStyle = '#7a6c5a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${rnd() < .5 ? '60,52,44' : '150,138,120'},.4)`; x.fillRect(rnd() * w, rnd() * h, 2, 2); } x.fillStyle = 'rgba(58,62,66,.25)'; for (let i = 0; i < 8; i++) { x.beginPath(); x.ellipse(rnd() * w, rnd() * h, 14 + rnd() * 24, 6 + rnd() * 8, 0, 0, 7); x.fill(); } }, [30, 1]);
-const road = new T.Mesh(new T.PlaneGeometry(130, 7, 130, 1), M(0xffffff, { map: roadT, roughness: .7 })); road.rotation.x = -Math.PI / 2;
+// Weg zwischen den Reihen: Farbe in den Geländefarben
+const road = new T.Mesh(new T.PlaneGeometry(130, 7, 130, 1), M(0x564a3c)); road.visible = false; road.rotation.x = -Math.PI / 2;
 const rp = road.geometry.attributes.position; for (let i = 0; i < rp.count; i++) { const X = rp.getX(i) - 5, Z = 49 - rp.getY(i) * 0; } road.position.set(-5, 0, 49);
 { const g = road.geometry; for (let i = 0; i < rp.count; i++) { const wx = rp.getX(i) - 5, wz = 49 - rp.getY(i); rp.setZ(i, hgt(wx, wz) + .06); } g.computeVertexNormals(); } road.receiveShadow = true; scene.add(road);
 
 /* ---------- Bewuchs, Steine, Bootswrack ---------- */
-const jun = M(0x2f4a2e, { roughness: 1 });
+const jun = M(0x55603e);
 function nearRoad(x, z, m) { for (let k = 0; k < ROAD.length - 1; k++) { const a = ROAD[k], b = ROAD[k + 1], vx = b[0] - a[0], vz = b[1] - a[1], L2 = vx * vx + vz * vz, t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / L2)); if (Math.hypot(x - a[0] - vx * t, z - a[1] - vz * t) < m) return true; } return false; }
 for (let i = 0; i < 160; i++) { const x = -140 + rnd() * 300, z = -30 + rnd() * 140; if (z < shore(x) + 6) continue; if (Math.abs(z - 49) < 5 && x > -70 && x < 60) continue; if (nearRoad(x, z, 9)) continue;
   const s = .6 + rnd() * 1.6, b = new T.Mesh(new T.IcosahedronGeometry(s, 0), jun); b.scale.y = .6 + rnd() * .5; add(b, x, hgt(x, z) + s * .35, z); }
 for (let i = 0; i < 90; i++) { const x = -150 + rnd() * 320, z = shore(x) - 3 + rnd() * 70, s = .2 + rnd() * (z < shore(x) + 6 ? 1.6 : .7); if (nearRoad(x, z, 7) || (Math.abs(z - 49) < 4 && x > -70 && x < 60)) continue; const r = new T.Mesh(new T.DodecahedronGeometry(s, 0), rockM); r.scale.y = .6; add(r, x, hgt(x, z) + s * .2, z); }
+// Bäume und Grasbüschel wie in Nepal (instanziert, je Art ein Draw-Call): Olivenbäume, Zypressen, Kiefern
+{ const tr = [], ol = [], cy = [], pi = [], tu = [];
+  const free = (x, z, m) => z > shore(x) + 10 && !nearRoad(x, z, m) && !(x > -80 && x < 100 && z > 8 && z < 76) && !(x > -70 && x < 25 && z > -14 && z < 16) && Math.hypot(x - 8, z - 30) > 8;
+  for (let i = 0; i < 520 && (ol.length + cy.length + pi.length) < 260; i++) { const x = (rnd() - .5) * 640, z = -60 + rnd() * 400; if (!free(x, z, 9)) continue; const y = hgt(x, z), k = rnd(), s = .8 + rnd() * .5;
+    if (k < .55) { tr.push([x, y, z, s * .8]); ol.push([x, y + 2.3 * s, z, s]); } else if (k < .8) cy.push([x, y, z, s]); else { tr.push([x, y, z, s]); pi.push([x, y + 1.6 * s, z, s]); } }
+  for (let i = 0; i < 2600 && tu.length < 900; i++) { const x = -160 + rnd() * 330, z = -40 + rnd() * 170; if (z < shore(x) + 8 || nearRoad(x, z, 5) || (Math.abs(z - 49) < 6 && x > -72 && x < 62)) continue; tu.push([x, hgt(x, z), z, .6 + rnd() * .8]); }
+  const dm = new T.Object3D(), cc = new T.Color();
+  function inst(geo, col, list, yOff, jit) { if (!list.length) return; const m = new T.InstancedMesh(geo, new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), list.length);
+    list.forEach((q, i) => { dm.position.set(q[0], q[1] + yOff * q[3], q[2]); dm.rotation.set(0, rnd() * 6.3, 0); dm.scale.setScalar(q[3]); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); cc.setHex(col).multiplyScalar(1 - jit / 2 + rnd() * jit); m.setColorAt(i, cc); });
+    m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+  inst(new T.CylinderGeometry(.18, .32, 2.6, 6), 0x5a4a3a, tr, 1.3, .2);
+  const og = new T.IcosahedronGeometry(1.7, 1); og.scale(1.25, .8, 1.2); inst(og, 0x6f7d58, ol, 0, .25);
+  inst(new T.ConeGeometry(.9, 7.5, 7), 0x34452f, cy, 3.75, .2);
+  inst(new T.ConeGeometry(2.2, 4.6, 7), 0x48603c, pi, 1.6, .2);
+  inst(new T.ConeGeometry(.12, .5, 4), 0xa89a5c, tu, .25, .35); }
 // Landzunge: grobe Felsen
 for (let i = 0; i < 40; i++) { const x = 55 + rnd() * 30, z = shore(70) - 8 + rnd() * 16, s = 1 + rnd() * 2.5; if (nearRoad(x, z, 6 + s)) continue; const r = new T.Mesh(new T.DodecahedronGeometry(s, 0), M(0x8a8276)); r.scale.y = .7; add(r, x, hgt(x, z) + s * .3 - .5, z); }
 // Bootswrack am Strand mit „LİMAN ÇEŞME“
@@ -589,11 +671,11 @@ rg.setAttribute('position', new T.BufferAttribute(rpos, 3));
 const rain = new T.LineSegments(rg, new T.LineBasicMaterial({ color: 0xc9d2da, transparent: true, opacity: .35 })); scene.add(rain);
 
 /* ---------- Pfützen ---------- */
-const pudM = new T.MeshStandardMaterial({ color: new T.Color(0x57524b).convertSRGBToLinear(), roughness: .2, metalness: .0 });
+const pudM = new T.MeshPhongMaterial({ color: 0x4a4744, specular: 0x8a9096, shininess: 60 }); pudM.userData.noNZ = true;
 for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10; const p = new T.Mesh(new T.CircleGeometry(.4 + rnd() * .9, 16), pudM); p.rotation.x = -Math.PI / 2; p.scale.y = .5 + rnd() * .5; p.position.set(x, hgt(x, z) + .09, z); scene.add(p); }
 
 
-    return { FIRE_PTS: FIRE_PTS, SMOKE_PTS: SMOKE_PTS, ROAD: ROAD, roadZ: roadZ, hgt: hgt, shore: shore, BUNG: BUNG, van: van, fire: fire, rain: rain, sun: sun, inB: inB, bagCols: bagCols, blanketCols: blanketCols, roofT: roofT };
+    return { hemi: hemi, SKYG: SKYG, skyM: skyM, cloudMats: cloudMats, FIRE_PTS: FIRE_PTS, SMOKE_PTS: SMOKE_PTS, ROAD: ROAD, roadZ: roadZ, hgt: hgt, shore: shore, BUNG: BUNG, van: van, fire: fire, rain: rain, sun: sun, inB: inB, bagCols: bagCols, blanketCols: blanketCols, roofT: roofT };
   })();
   mergeObjs(scene.children.filter(function (o) { return PRE_WORLD.indexOf(o) < 0; }), scene);
   /* Feuerlicht: statt 15 Punktlichtern nur 4, die jeweils zu den Feuern in der Nähe wandern (spart viel Rechenzeit) */
@@ -949,7 +1031,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   function hudCine(on) { ["obj", "tl", "btns", "joy", "nav", "prompt"].forEach(function (k) { $(k).style.visibility = on ? "hidden" : ""; }); $("talk").hidden = true; }
   /* ---------- Die Nacht ---------- */
   var nightWalk = [];
-  function setDark(k) { var bg = new T.Color(k ? 0x1a2028 : 0xb9c0c6).convertSRGBToLinear(); scene.background = bg; scene.fog.color = bg; scene.fog.near = k ? 10 : 40; scene.fog.far = k ? 140 : 420; WORLD.sun.intensity = k ? .08 : .75; scene.children.forEach(function (c) { if (c.isHemisphereLight) c.intensity = k ? .26 : .75; }); }
+  function setDark(k) { var bg = new T.Color(k ? 0x1a2028 : 0xbdb8ac); scene.background = bg; scene.fog.color = bg.clone(); scene.fog.near = k ? 10 : 90; scene.fog.far = k ? 140 : 480; WORLD.sun.intensity = k ? .08 : 1.35; WORLD.hemi.intensity = k ? .26 : .85; WORLD.skyM.uniforms.tint.value.setHex(k ? 0x1c222c : 0xffffff); WORLD.cloudMats.forEach(function (cm) { cm.color.setHex(k ? 0x262c34 : 0xe4e0da); }); }
   function startNight() { if (S.drive) exitVan(); S.famReached = GROUPS.filter(function (x) { return x.got.length || x.planeDone; }).length; S.famTotal = GROUPS.length; hudCine(true); S.ph = PH.NIGHT; document.body.classList.add("cin"); $("prompt").hidden = true; setCarry(null); MATES.forEach(function (m) { mateCarry(m, null); m.g = null; }); GROUPS.forEach(function (g) { if (g.icon) { scene.remove(g.icon); g.icon = null; } });
     fade(true, "In der Nacht", ""); later(2600, function () { setDark(true); player.visible = betul.visible = ali.visible = false; var GAPS = [-55.25, -45.75, -36.25, -26.75, -17.25, -7.75]; nightWalk = PEOPLE.slice(0, 32).map(function (p, i) { var px = p.f.position.x, gx = GAPS.reduce(function (a, g) { return Math.abs(g - px) < Math.abs(a - px) ? g : a; }, GAPS[0]) + (Math.random() - .5) * 2, tx = gx + (Math.random() - .5) * 8; return { f: p.f, wp: [{ x: px, z: 49 }, { x: gx, z: 49 }, { x: gx, z: 35 }, { x: tx, z: WORLD.shore(tx) + 3 }], d: .1 + i * .15 }; }); var moon = new T.DirectionalLight(0x9aaad0, .5); moon.position.set(20, 60, -80); scene.add(moon); S.moon = moon; fade(false);
       cine(22, function (t) { return [-36.25 + Math.sin(t * 2) * .8, hgt(-36, 28) + 1.8, lerp(31, 24, ease(t)), -36.25, 1.2, lerp(48, 30, ease(t))]; }, function () { fade(true, "", "Menschen gehen leise zum Ufer, mit ihren kleinen Rucksäcken. Drüben liegt Chios, nur wenige Kilometer entfernt. Ihr könnt nichts tun. Ihr könnt nur dableiben."); later(6500, startMorning); }); }); }
@@ -1009,7 +1091,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     var g = x.createLinearGradient(0, 256, 0, 60); g.addColorStop(0, "rgba(92,72,52,.85)"); g.addColorStop(.45, "rgba(110,88,64,.45)"); g.addColorStop(1, "rgba(120,96,70,0)"); x.fillStyle = g; x.fillRect(0, 0, 1024, 256);
     for (var i = 0; i < 900; i++) { var px = r() * 1024, py = 256 - Math.pow(r(), 1.8) * 200, rr = .8 + r() * 4.5; x.fillStyle = "rgba(" + (80 + r() * 40 | 0) + "," + (62 + r() * 30 | 0) + "," + (44 + r() * 20 | 0) + "," + (.35 + r() * .5) + ")"; x.beginPath(); x.ellipse(px, py, rr * (1 + r()), rr, 0, 0, 7); x.fill(); }
     [140, 860].forEach(function (wx) { for (var i = 0; i < 260; i++) { var a = Math.PI + r() * Math.PI, d = 60 + r() * 90; x.fillStyle = "rgba(78,60,42," + (.3 + r() * .5) + ")"; x.beginPath(); x.ellipse(wx + Math.cos(a) * d, 230 + Math.sin(a) * d * .8, 1 + r() * 3, 1 + r() * 3, 0, 0, 7); x.fill(); } }); // Spritzer über den Radkästen
-    var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; }
+    var t = new T.CanvasTexture(c); return t; }
   function buildVan() {
     var g = new T.Group(), white = lin(new T.MeshStandardMaterial({ color: 0xeeeff0, roughness: .45, metalness: .15 })), glass = lin(new T.MeshStandardMaterial({ color: 0x18222c, roughness: .08, metalness: .6 })), blk = mat(0x1a1b1e), grey = mat(0x5a5e64), tireM = mat(0x161618);
     // Seitenprofil: Laderaum, Dach, schräge Frontscheibe, Haube
@@ -1020,7 +1102,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     box(2.04, .06, 3.86, white, 0, 2.48, -1.04, g); box(1.96, .02, 3.8, inner, 0, 2.43, -1.04, g).castShadow = false; box(2.0, .12, 3.86, 0x2a2c30, 0, .5, -1.04, g); box(1.9, 1.86, .03, inner, 0, 1.5, .86, g).castShadow = false;
     
     // Glas mit Verlauf und Spiegelung statt schwarzer Löcher
-    var glT = (function () { var c = document.createElement("canvas"); c.width = 128; c.height = 128; var x = c.getContext("2d"), gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "#8796a4"); gr.addColorStop(.45, "#3a4855"); gr.addColorStop(1, "#1a222b"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); x.fillStyle = "rgba(255,255,255,.18)"; x.beginPath(); x.moveTo(20, 0); x.lineTo(52, 0); x.lineTo(14, 128); x.lineTo(-18, 128); x.fill(); x.beginPath(); x.moveTo(70, 0); x.lineTo(80, 0); x.lineTo(42, 128); x.lineTo(32, 128); x.fill(); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })();
+    var glT = (function () { var c = document.createElement("canvas"); c.width = 128; c.height = 128; var x = c.getContext("2d"), gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "#8796a4"); gr.addColorStop(.45, "#3a4855"); gr.addColorStop(1, "#1a222b"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); x.fillStyle = "rgba(255,255,255,.18)"; x.beginPath(); x.moveTo(20, 0); x.lineTo(52, 0); x.lineTo(14, 128); x.lineTo(-18, 128); x.fill(); x.beginPath(); x.moveTo(70, 0); x.lineTo(80, 0); x.lineTo(42, 128); x.lineTo(32, 128); x.fill(); var t = new T.CanvasTexture(c); return t; })();
     var glass2 = lin(new T.MeshStandardMaterial({ color: 0xffffff, map: glT, roughness: .12, metalness: .35 }));
     function sidePoly(s, P, m, off) { var pos = []; for (var i = 1; i < P.length - 1; i++) [P[0], P[i], P[i + 1]].forEach(function (q) { pos.push(s * (1.045 + (off || 0)), q[1], q[0]); }); var gg = new T.BufferGeometry(); gg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); gg.computeVertexNormals(); var me = new T.Mesh(gg, m); me.material.side = T.DoubleSide; g.add(me); return me; }
     var ws = new T.Mesh(new T.PlaneGeometry(1.86, 1.2), glass2); ws.position.set(0, 1.97, 1.67); ws.rotation.x = -(Math.PI / 2 - Math.atan2(2.44 - 1.48, 2.05 - 1.25)); g.add(ws);
@@ -1043,7 +1125,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     // Stoßfänger, Kühlergrill, Lichter, Kennzeichen
     box(2.06, .26, .22, 0x2a2c30, 0, .62, 2.96, g); box(2.06, .26, .2, 0x2a2c30, 0, .62, -3.0, g); box(1.2, .3, .04, 0x24262a, 0, .98, 2.95, g);
     [-1, 1].forEach(function (s) { var hl = box(.34, .16, .04, lin(new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0x332a10, roughness: .2 })), s * .72, 1.1, 2.94, g); hl.castShadow = false; var tl = box(.12, .42, .04, lin(new T.MeshStandardMaterial({ color: 0xc02020, emissive: 0x300808 })), s * .93, 1.5, -3.0, g); tl.castShadow = false; });
-    var plT = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 56; var x = c.getContext("2d"); x.fillStyle = "#f4f4f0"; x.fillRect(0, 0, 256, 56); x.fillStyle = "#1a3a9a"; x.fillRect(0, 0, 26, 56); x.fillStyle = "#fff"; x.font = "bold 14px Arial"; x.fillText("TR", 3, 46); x.fillStyle = "#111"; x.font = "bold 36px Arial"; x.fillText("35 KM 215", 34, 42); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })();
+    var plT = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 56; var x = c.getContext("2d"); x.fillStyle = "#f4f4f0"; x.fillRect(0, 0, 256, 56); x.fillStyle = "#1a3a9a"; x.fillRect(0, 0, 26, 56); x.fillStyle = "#fff"; x.font = "bold 14px Arial"; x.fillText("TR", 3, 46); x.fillStyle = "#111"; x.font = "bold 36px Arial"; x.fillText("35 KM 215", 34, 42); var t = new T.CanvasTexture(c); return t; })();
     [2.97, -3.06].forEach(function (z, i) { var p = new T.Mesh(new T.PlaneGeometry(.52, .12), new T.MeshBasicMaterial({ map: plT })); p.position.set(0, .66, z); if (i) p.rotation.y = Math.PI; g.add(p); });
     // Radkästen und Räder
     [[-1, 2.0], [1, 2.0], [-1, -1.85], [1, -1.85]].forEach(function (w) { var arch = new T.Mesh(new T.CylinderGeometry(.47, .47, .1, 16, 1, false, 0, Math.PI), blk); arch.rotation.z = Math.PI / 2; arch.rotation.y = 0; arch.position.set(w[0] * 1.0, .55, w[1]); arch.rotation.x = 0; g.add(arch);
@@ -1077,7 +1159,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
 
   /* ---------- Großhandel in Izmir: Halle mit Regalen, Einkaufswagen, Kasse ---------- */
   var HALL = { x: 600, z: 600, w: 36, d: 24, built: false, shelves: [], cart: null, cartItems: null, kasse: null };
-  function hallTex(fn, w, h, rep) { var c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+  function hallTex(fn, w, h, rep) { var c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); var t = new T.CanvasTexture(c); if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
   function palletAt(par, x, y, z, ry) { var p = new T.Group(); p.position.set(x, y, z); p.rotation.y = ry || 0; par.add(p); var wd = mat(0xb08a5a); for (var i = 0; i < 5; i++) box(1.2, .025, .14, wd, 0, .06, -.43 + i * .215, p, false); [-.5, 0, .5].forEach(function (bx) { box(.12, .1, .9, mat(0x9a7a4a), bx, 0, 0, p, false); }); return p; }
   var CARTON = {};
   function cartonM(txt, bg, fg) { var key = txt + bg; if (CARTON[key]) return CARTON[key]; var t = hallTex(function (x, w, h) { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(0,0,0,.08)"; x.fillRect(0, 0, w, 6); x.fillStyle = "#d8c8a0"; x.fillRect(w / 2 - 10, 0, 20, h); x.fillStyle = fg; x.font = "bold 22px Arial"; x.textAlign = "center"; x.fillText(txt, w / 2, h / 2 + 8); }, 256, 96); CARTON[key] = lin(new T.MeshLambertMaterial({ map: t })); return CARTON[key]; }
@@ -1163,7 +1245,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   /* ---------- Fahrt an der Küste von Izmir nach Çeşme (letztes Stück bis zur Bucht) ---------- */
   var COAST = { built: false, pts: [] };
   function buildCoast() { if (COAST.built) return; COAST.built = true; var PRE = scene.children.slice(); var R = WORLD.ROAD, curve = new T.CatmullRomCurve3(R.map(function (p) { return new T.Vector3(p[0], 0, p[1]); })), N = 260, pts = curve.getSpacedPoints(N); COAST.pts = pts;
-    var asT = (function () { var c = document.createElement("canvas"); c.width = 64; c.height = 256; var x = c.getContext("2d"); x.fillStyle = "#4a4c50"; x.fillRect(0, 0, 64, 256); for (var i = 0; i < 900; i++) { x.fillStyle = "rgba(" + (Math.random() < .5 ? "30,30,32" : "110,110,112") + ",.35)"; x.fillRect(Math.random() * 64, Math.random() * 256, 2, 2); } x.fillStyle = "#e8e4d8"; x.fillRect(30, 20, 4, 90); x.fillStyle = "#d8d4c8"; x.fillRect(2, 0, 3, 256); x.fillRect(59, 0, 3, 256); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; return t; })();
+    var asT = (function () { var c = document.createElement("canvas"); c.width = 64; c.height = 256; var x = c.getContext("2d"); x.fillStyle = "#4a4c50"; x.fillRect(0, 0, 64, 256); for (var i = 0; i < 900; i++) { x.fillStyle = "rgba(" + (Math.random() < .5 ? "30,30,32" : "110,110,112") + ",.35)"; x.fillRect(Math.random() * 64, Math.random() * 256, 2, 2); } x.fillStyle = "#e8e4d8"; x.fillRect(30, 20, 4, 90); x.fillStyle = "#d8d4c8"; x.fillRect(2, 0, 3, 256); x.fillRect(59, 0, 3, 256); var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; })();
     var NE = N; for (var e = 0; e <= N; e++) if (pts[e].x < 62) { NE = e; break; } COAST.asphaltEnd = NE;  // Asphalt endet am Eingang der Bucht, danach Feldweg
     var pos = [], uv = [], idx = [], W = 3.6, acc = 0;
     for (var i = 0; i <= NE; i++) { var p = pts[i], q = pts[Math.min(NE, i + 1)], o = pts[Math.max(0, i - 1)], dx = q.x - o.x, dz = q.z - o.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L; if (i) acc += p.distanceTo(pts[i - 1]);
@@ -1176,7 +1258,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       [-1, 1].forEach(function (s) { var x = p.x + nx * 4.6 * s, z = p.z + nz * 4.6 * s; if (i % 6 === 0) { var pp = box(.12, .9, .12, post, x, hgtW(x, z) + .45, z); box(.13, .12, .13, 0xe0302a, x, hgtW(x, z) + .8, z); } });
       if (i % 9 === 0) { var s2 = i % 18 ? 1 : -1, d = 9 + (i % 5) * 3, x = p.x + nx * d * s2, z = p.z + nz * d * s2; if (z > WORLD.shore(x) + 8) { var tr = new T.Group(); tr.position.set(x, hgtW(x, z), z); box(.28, 1.6, .28, oliveT, 0, .8, 0, tr); var cr = new T.Mesh(new T.IcosahedronGeometry(1.5, 0), oliveL); cr.position.y = 2.2; cr.scale.y = .7; cr.castShadow = true; tr.add(cr); scene.add(tr); } }
       if (i % 37 === 0 && i < N - 40) { var x2 = p.x + nx * 16, z2 = p.z + nz * 16; if (z2 > WORLD.shore(x2) + 10) { box(6, 3, 5, houseM, x2, hgtW(x2, z2) + 1.5, z2); var rf = new T.Mesh(new T.ConeGeometry(4.4, 1.6, 4), roofM2); rf.rotation.y = Math.PI / 4; rf.position.set(x2, hgtW(x2, z2) + 3.8, z2); rf.castShadow = true; scene.add(rf); } } }
-    var sT = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 128; var x = c.getContext("2d"); x.fillStyle = "#f2f2ee"; x.fillRect(0, 0, 256, 128); x.strokeStyle = "#111"; x.lineWidth = 6; x.strokeRect(6, 6, 244, 116); x.fillStyle = "#111"; x.font = "bold 50px Arial"; x.fillText("ÇEŞME", 30, 70); x.font = "26px Arial"; x.fillText("İzmir", 92, 106); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })();
+    var sT = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 128; var x = c.getContext("2d"); x.fillStyle = "#f2f2ee"; x.fillRect(0, 0, 256, 128); x.strokeStyle = "#111"; x.lineWidth = 6; x.strokeRect(6, 6, 244, 116); x.fillStyle = "#111"; x.font = "bold 50px Arial"; x.fillText("ÇEŞME", 30, 70); x.font = "26px Arial"; x.fillText("İzmir", 92, 106); var t = new T.CanvasTexture(c); return t; })();
     var sp = pts[120], sx = sp.x, sz = sp.z + 5; box(.1, 2.2, .1, 0x777777, sx, hgtW(sx, sz) + 1.1, sz); var sg = new T.Mesh(new T.PlaneGeometry(1.6, .8), new T.MeshBasicMaterial({ map: sT, side: T.DoubleSide })); sg.position.set(sx, hgtW(sx, sz) + 2.2, sz); sg.rotation.y = Math.PI / 2; scene.add(sg);
     mergeObjs(scene.children.filter(function (o) { return PRE.indexOf(o) < 0; }), scene);
   }
@@ -1239,7 +1321,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   var FLY = { built: false };
   function cloudTex() { var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d");
     for (var i = 0; i < 18; i++) { var px = 60 + Math.random() * 136, py = 90 + Math.random() * 80, r = 30 + Math.random() * 50, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(.6, "rgba(245,247,250,.55)"); gr.addColorStop(1, "rgba(240,244,248,0)"); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
-    var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; }
+    var t = new T.CanvasTexture(c); return t; }
   function buildFlight() { if (FLY.built) return; FLY.built = true; var g = new T.Group(); g.position.set(-900, 0, 300); scene.add(g); FLY.g = g;
     var wh = lin(new T.MeshStandardMaterial({ color: 0xf4f5f7, roughness: .3, metalness: .25 })), blue = lin(new T.MeshStandardMaterial({ color: 0x1f4f9a, roughness: .35, metalness: .2 })), grey = lin(new T.MeshStandardMaterial({ color: 0xb8bcc2, roughness: .4, metalness: .5 })), dark = mat(0x1a1e26);
     var P = new T.Group(); g.add(P); FLY.plane = P;
@@ -1268,7 +1350,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     for (var i = 0; i < 90; i++) { var sm = new T.SpriteMaterial({ map: ct, transparent: true, depthWrite: false, opacity: .9 }), sp = new T.Sprite(sm), sc = 60 + Math.random() * 120; sp.scale.set(sc, sc * .45, 1); sp.position.set(-500 + Math.random() * 1000, 30 + Math.random() * 25, -900 + Math.random() * 1500); g.add(sp); FLY.clouds.push(sp); }
     for (var i = 0; i < 24; i++) { var sm2 = new T.SpriteMaterial({ map: ct, transparent: true, depthWrite: false, opacity: .8 }), sp2 = new T.Sprite(sm2), sc2 = 40 + Math.random() * 60; sp2.scale.set(sc2, sc2 * .5, 1); sp2.position.set(-300 + Math.random() * 600, 150 + Math.random() * 60, -700 + Math.random() * 1200); g.add(sp2); }
     // Ägäis und Inseln
-    var seaT = (function () { var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d"); x.fillStyle = "#1d4f7a"; x.fillRect(0, 0, 256, 256); for (var k = 0; k < 2500; k++) { x.fillStyle = "rgba(" + (Math.random() < .5 ? "40,100,150" : "20,60,100") + ",.5)"; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 1); } var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(30, 30); t.encoding = T.sRGBEncoding; return t; })();
+    var seaT = (function () { var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d"); x.fillStyle = "#1d4f7a"; x.fillRect(0, 0, 256, 256); for (var k = 0; k < 2500; k++) { x.fillStyle = "rgba(" + (Math.random() < .5 ? "40,100,150" : "20,60,100") + ",.5)"; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 1); } var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(30, 30); return t; })();
     var sea = new T.Mesh(new T.PlaneGeometry(4000, 4000), lin(new T.MeshStandardMaterial({ color: 0xffffff, map: seaT, roughness: .35, metalness: .1 }))); sea.rotation.x = -Math.PI / 2; sea.position.y = .8; g.add(sea);
     var landM = mat(0x8a8a5a), greenM = mat(0x5a6e3e), rockM = mat(0xa8987a), sandM = mat(0xd8c8a0);
     for (var i = 0; i < 12; i++) { var ig = new T.Group(), r = 25 + Math.random() * 90; ig.position.set(-500 + Math.random() * 1000, .6, -1100 + i * 140 + Math.random() * 60); g.add(ig);
@@ -1276,7 +1358,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       for (var h = 0; h < 5; h++) { var hh = 14 + Math.random() * 40, hill = new T.Mesh(new T.ConeGeometry(r * (.62 + Math.random() * .3), hh, 9), h % 2 ? greenM : landM); hill.position.set((Math.random() - .5) * r * .5, hh / 2 - 2, (Math.random() - .5) * r * .25); hill.scale.z = base.scale.z; ig.add(hill); }
       var rk = new T.Mesh(new T.ConeGeometry(r * .3, 14, 6), rockM); rk.position.set(r * .4, 6, 0); ig.add(rk); }
     linAll(g); g.visible = false; }
-  function startFlight(cb) { buildFlight(); FLY.g.visible = true; WORLD.rain.visible = false; var bg = scene.background.clone(), fc = scene.fog.color.clone(), fn = scene.fog.near, ff = scene.fog.far; scene.background = new T.Color(0x8fbbe6).convertSRGBToLinear(); scene.fog.color = new T.Color(0xc8dcf0).convertSRGBToLinear(); scene.fog.near = 250; scene.fog.far = 1800; WORLD.sun.visible = false; var hl = new T.HemisphereLight(0xffffff, 0x6a8aa8, .95); var dl = new T.DirectionalLight(0xfff2dc, 1.0); dl.position.set(-500, 700, 400); scene.add(hl, dl);
+  function startFlight(cb) { buildFlight(); FLY.g.visible = true; WORLD.rain.visible = false; var bg = scene.background.clone(), fc = scene.fog.color.clone(), fn = scene.fog.near, ff = scene.fog.far; scene.background = new T.Color(0x8fbbe6); scene.fog.color = new T.Color(0xc8dcf0); scene.fog.near = 250; scene.fog.far = 1800; WORLD.sun.visible = false; var hl = new T.HemisphereLight(0xffffff, 0x6a8aa8, .95); var dl = new T.DirectionalLight(0xfff2dc, 1.0); dl.position.set(-500, 700, 400); scene.add(hl, dl);
     hudCine(true); fade(false); if (typeof FILM !== "undefined") FILM.bars(true, "Stuttgart – Izmir", "Herbst 2015"); var P = FLY.plane, base = FLY.g.position;
     cine(15, function (t) { var z = lerp(-350, 450, t), y = lerp(130, 70, ease(t)); P.position.set(0, y, z); P.rotation.set(.03 + Math.sin(t * 2) * .01, 0, Math.sin(t * 2.2) * .05);
       var a = .9 - t * 1.4, r = 46 - t * 8; return [base.x + Math.sin(a) * r, y + 6 + t * 6, base.z + z - Math.cos(a) * r * .9, base.x, y - 1, base.z + z + 3]; }, function () {
@@ -1469,6 +1551,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     requestAnimationFrame(frame); var dt = Math.min(.05, (now - last) / 1000) * (window.__TS || 1); last = now;
     if (S && $("ovStart").hidden) { step(dt); separate(); gripPass(); if (S.ph === PH.MAX && S.step !== "concert") maxGrip(); }
     stepRain(dt);
+    WORLD.SKYG.position.set(cam.position.x, 0, cam.position.z); WORLD.SKYG.visible = !(S && (S.zone === "hall" || S.zone === "max")) && !(typeof FLY !== "undefined" && !!FLY.g && FLY.g.visible);
     FX.step(dt, S && S.drive ? CAR.x : pl.x, S && S.drive ? CAR.z : pl.z, !S || S.ph === PH.EMPTY || S.zone === "hall" || S.zone === "max" || (typeof FLY !== "undefined" && !!FLY.g && FLY.g.visible));
     if (TOUCH) { R.shadowMap.autoUpdate = false; SHF = (SHF + 1) % 2; if (!SHF) R.shadowMap.needsUpdate = true; }
     FT = (FT || 0) + dt; if (FT > .12) { FT = 0; var fx0 = S && S.drive ? CAR.x : pl.x, fz0 = S && S.drive ? CAR.z : pl.z; updateFires(fx0, fz0, !S || S.ph === PH.EMPTY, S && S.zone === "max" ? MAX.lights : S && S.zone === "hall" ? HALL.lights : null); }
