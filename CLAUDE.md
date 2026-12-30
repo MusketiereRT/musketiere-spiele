@@ -5,6 +5,9 @@ Diese Datei liest jeder neue Chat zuerst. Sie hält fest, was in früheren Missi
 ## Grundsatz
 Eine neue Mission baut auf den bewährten Bausteinen der vorhandenen Missionen auf (zuletzt `subotica.html`). Nichts neu erfinden, was es schon gibt. Vor dem Bauen nachsehen, wie es in Subotica, Izmir oder Nepal gelöst ist.
 
+## Einheitlicher Look (Wunsch von Markus, gilt immer)
+Das gesamte Spiel hat einen einheitlichen Look. Keine Mission darf herausstechen. Wird in einer Mission etwas an Look, Licht, Geräuschen oder Bedienung verbessert, wird es in alle Missionen übertragen, zu denen es passt, und dort geprüft. Gemeinsame Bausteine liegen in `shared/` und werden von dort in jede Mission übernommen.
+
 ## Bewährte Bausteine
 - **Comics:** Modul `COMIC` zwischen `/*COMX-BEGIN*/` und `/*COMX-END*/` (Quelle: `comic_core.js`), Daten in `COMX = { dir, st }`. Seiten 1280×896, gerendert mit den Spielfiguren in 1400×980 und dann mit dem Comic-Filter (Tusche-Linien, Rasterpunkte, Tonstufen). Erzähltext als Kästchen (Schreibmaschine), Sprechblasen klein mit Spitze zum Kopf der sprechenden Figur. Figuren im unteren Bilddrittel, oben Platz für Text. Text darf nie Gesichter verdecken. Kennzeichnung „Szenario · so nicht passiert“ nur bei erfundenen Szenen.
 - **Tragen:** Getragenes sitzt zwischen den Händen (`carryGrip`/`gripReg` aus Subotica): Arme vor, leicht nach innen, Gegenstand an der Mitte der Hände. Nie einen Kasten einfach vor den Bauch hängen.
@@ -22,4 +25,5 @@ Eine neue Mission baut auf den bewährten Bausteinen der vorhandenen Missionen a
 6. **Wege frei:** Keine Büsche, Steine oder Bäume auf Straßen und Wegen.
 7. **Comics prüfen:** jede Seite als Bild ansehen. Text verdeckt kein Gesicht, Blasen-Spitzen zeigen auf die richtige Figur, kein Text ragt aus der Blase.
 8. **Komplett durchspielen:** auf einem nachgestellten Handy im Querformat jede Szene mit Bildschirmfoto ansehen, nicht nur prüfen, ob der Code ohne Fehler läuft.
-9. **Inhalt:** keine Waffen und keine Gewalt, Spenden freiwillig ohne Spielvorteil, echte Namen nur mit Einverständnis, keine Gesichter echter Personen, nur das aktuelle 3MRT-Logo, Mobil-Knopf heißt „Aktion“.
+9. **Einheitlich:** Farbführung, Helligkeit, Vignette, Flächenmuster und Himmel wie in allen anderen Missionen. Neue Verbesserungen in die übrigen Missionen übertragen.
+10. **Inhalt:** keine Waffen und keine Gewalt, Spenden freiwillig ohne Spielvorteil, echte Namen nur mit Einverständnis, keine Gesichter echter Personen, nur das aktuelle 3MRT-Logo, Mobil-Knopf heißt „Aktion“.

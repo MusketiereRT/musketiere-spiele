@@ -226,7 +226,7 @@ html.touch #joy{display:block}
     function key() { return "nz" + mode(this); }
     [T.MeshLambertMaterial, T.MeshPhongMaterial, T.MeshStandardMaterial].forEach(function (C) { if (C && C.prototype) { C.prototype.onBeforeCompile = obc; C.prototype.customProgramCacheKey = key; } });
   })();
-  var cv = $("cv"), R = new T.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  var cv = $("cv"), R = new T.WebGLRenderer({ canvas: cv, antialias: true }); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.25; /* einheitlicher Look wie Nepal und Donbas */ R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   var scene = new T.Scene(); scene.background = new T.Color(0xb3bcb8); scene.fog = new T.Fog(0xb3bcb8, 38, 125);
   /* weiche Verlaufs-Texturen ohne Canvas: kein Pixelrauschen auf Handys (Rauch, Wolken, Leuchten) */
   function softCtx(W, H) {
