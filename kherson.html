@@ -2393,7 +2393,7 @@ html:not(.touch) .touchonly{display:none!important}
     (function () {
       function cnv(n, f) { var c = document.createElement("canvas"); c.width = c.height = n; f(c.getContext("2d"), n); var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; }
       var rr = rng(707);
-      var grav = cnv(256, function (x, n) { x.fillStyle = "#5e5c56"; x.fillRect(0, 0, n, n); for (var i = 0; i < 2600; i++) { var v = 52 + Math.floor(rr() * 66); x.fillStyle = "rgb(" + v + "," + (v - 2) + "," + (v - 6) + ")"; x.fillRect(rr() * n, rr() * n, 1 + rr() * 2.5, 1 + rr() * 2.5); }
+      var grav = cnv(256, function (x, n) { x.fillStyle = "#5e5c56"; x.fillRect(0, 0, n, n); for (var i = 0; i < 2600; i++) { var v = 80 + Math.floor(rr() * 26); x.fillStyle = "rgb(" + v + "," + (v - 2) + "," + (v - 6) + ")"; x.fillRect(rr() * n, rr() * n, 1 + rr() * 2.5, 1 + rr() * 2.5); }
         for (var j = 0; j < 7; j++) { var g = x.createRadialGradient(0, 0, 2, 0, 0, 30); g.addColorStop(0, "rgba(52,50,46,.45)"); g.addColorStop(1, "rgba(52,50,46,0)"); x.save(); x.translate(rr() * n, rr() * n); x.scale(1.6, 1); x.fillStyle = g; x.fillRect(-40, -30, 80, 60); x.restore(); } });
       var asph = cnv(128, function (x, n) { x.fillStyle = "#4b4d50"; x.fillRect(0, 0, n, n); for (var i = 0; i < 900; i++) { var v = 60 + Math.floor(rr() * 30); x.fillStyle = "rgb(" + v + "," + v + "," + (v + 2) + ")"; x.fillRect(rr() * n, rr() * n, 1.5, 1.5); }
         x.strokeStyle = "rgba(28,28,30,.7)"; x.lineWidth = 1.2; for (var k = 0; k < 4; k++) { x.beginPath(); var px = rr() * n, py = rr() * n; x.moveTo(px, py); for (var s2 = 0; s2 < 6; s2++) { px += (rr() - .5) * 30; py += rr() * 22; x.lineTo(px, py); } x.stroke(); } });

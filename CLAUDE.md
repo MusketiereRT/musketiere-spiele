@@ -23,9 +23,10 @@ Das gesamte Spiel hat einen einheitlichen Look. Keine Mission darf herausstechen
 2. **Keine Sackgassen:** Jeder Gegenstand hat ein Ziel und einen Weg zurück (z. B. zurück in den Van). Das Ende einer Phase wird immer erreicht.
 3. **Echte Entscheidungen:** Jede Wahl hat mindestens zwei Optionen, die man auch wählen kann.
 4. **Nichts geht durch etwas durch:** Figuren, Wagen, Kamera und Türen gegen Wände, Regale, Fahrzeuge prüfen. Türen öffnen so weit, dass niemand hindurchläuft.
-5. **Gegenstände richtig herum:** Griffe zum Spieler, Vorderseiten nach vorn.
+5. **Gegenstände richtig herum:** Griffe zum Spieler, Vorderseiten nach vorn. Getragenes immer mit `carryGrip` zwischen den Händen, in jeder Mission. Offene Laderäume innen ausgestattet (helle Wände, Boden, Regale), nie eine schwarze Fläche.
 6. **Wege frei:** Keine Büsche, Steine oder Bäume auf Straßen und Wegen.
 7. **Comics prüfen:** jede Seite als Bild ansehen. Text verdeckt kein Gesicht, Blasen-Spitzen zeigen auf die richtige Figur, kein Text ragt aus der Blase.
-8. **Komplett durchspielen:** auf einem nachgestellten Handy im Querformat jede Szene mit Bildschirmfoto ansehen, nicht nur prüfen, ob der Code ohne Fehler läuft.
-9. **Einheitlich:** Farbführung, Helligkeit, Vignette, Flächenmuster und Himmel wie in allen anderen Missionen. Neue Verbesserungen in die übrigen Missionen übertragen.
+8. **Selbst prüfen, nicht Markus prüfen lassen.** Fehlerarten, die Markus einmal gemeldet hat, in allen Missionen suchen und beheben.
+8b. **Komplett durchspielen:** auf einem nachgestellten Handy im Querformat jede Szene mit Bildschirmfoto ansehen, nicht nur prüfen, ob der Code ohne Fehler läuft.
+9. **Einheitlich:** Farbführung, Helligkeit, Vignette, Flächenmuster und Himmel wie in allen anderen Missionen. Böden ohne grobe bunte Pixelkörnung: Grundfarbe plus helles Rauschen wie in Nepal. Neue Verbesserungen in die übrigen Missionen übertragen.
 10. **Inhalt:** keine Waffen und keine Gewalt, Spenden freiwillig ohne Spielvorteil, echte Namen nur mit Einverständnis, keine Gesichter echter Personen, nur das aktuelle 3MRT-Logo, Mobil-Knopf heißt „Aktion“.
