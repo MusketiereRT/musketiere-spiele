@@ -39,7 +39,7 @@ html.touch #joy{display:block}
 .stars{font-size:36px;color:#f2c15e;letter-spacing:4px}.stars s{color:#3a4f6e;text-decoration:none}
 #ovEnd .card{max-width:780px}.ebx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.eb{border:1px solid rgba(140,192,255,.35);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.eb.thk{background:rgba(11,42,91,.6);border-color:rgba(255,255,255,.22)}.eb p{margin:0;font-size:14px;line-height:1.35}.eb .sig{font-style:italic;opacity:.85}.ebt{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}.ebt .btn{flex:1 1 auto;font-size:15px;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}.btn.gh{background:transparent;border:2px solid #4a6a9a;color:#eaf1ff}@media (max-width:560px){.ebx{grid-template-columns:1fr}}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:8px 0 10px}.res div{background:#0d2756;border-radius:10px;padding:8px;text-align:center}.res b{display:block;font-size:18px}.res span{font-size:12px;color:#9fb3cc}
-#learn{right:max(12px,env(safe-area-inset-right));top:max(74px,env(safe-area-inset-top));width:min(300px,36vw);background:rgba(16,47,99,.92);border:2px solid #f2c15e;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.3}
+#learn{right:calc(max(12px,env(safe-area-inset-right)) + 140px);top:max(74px,env(safe-area-inset-top));width:min(300px,36vw);background:rgba(16,47,99,.92);border:2px solid #f2c15e;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.3}
 #learn b{display:block;color:#f2c15e;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}#learn[hidden]{display:none}
 .q button.opt{display:block;width:100%;text-align:left;font:600 16px Barlow,Arial,sans-serif;color:#eaf1ff;background:#0d2756;border:2px solid #2a4b86;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
 .q button.opt.ok{border-color:#3ddc84;background:#14503c}.q button.opt.bad{border-color:#e0675b;background:#5a2430}
@@ -73,6 +73,7 @@ html.touch #joy{display:block}
 #nav i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:22px solid #3ddc84;transition:transform .08s linear}
 #nav span{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 </style>
+<style id="hudlbl">/* HUD-Beschriftungen auf hellem Grund lesbar (einheitlich in allen Missionen) */.lbl,#tl .l{color:#e2eaf4 !important;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.5);background:rgba(10,22,44,.42);padding:1px 7px;border-radius:6px;display:inline-block;line-height:1.3}#tl .l{max-width:21vw}#speed{background:rgba(10,22,44,.42);padding:1px 8px;border-radius:6px;display:inline-block;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.5)}.clock,#clock{text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 12px rgba(0,0,0,.45)}</style>
 <style>#fadeP{white-space:pre-line}#maxHud{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;text-align:center;color:#fff;font-family:Barlow,system-ui,sans-serif;text-shadow:0 2px 8px #000;pointer-events:none}#maxBand{font-size:13px;letter-spacing:.2em;text-transform:uppercase;opacity:.85}#maxSum{font-size:34px;font-weight:800;margin-top:2px}#maxSum:before{content:"Spenden: ";font-size:16px;font-weight:600;opacity:.8}
 #ovStory{background:#05080e;padding:0}#ovStory .stw{position:relative;width:min(100vw,calc(100vh*1.43));aspect-ratio:1100/770;max-height:100vh}
 #stImg{width:100%;height:100%;object-fit:cover;display:block;border:4px solid #f2ede0;box-sizing:border-box}
@@ -127,8 +128,8 @@ html.touch #joy{display:block}
   <button class="btn" id="qGo" hidden>Weiter</button>
 </div></div>
 <div class="ov" id="ovEnd" hidden><div class="card">
-  <div class="ey">Teil 1 geschafft</div><h2 id="endT">Wir kommen wieder</h2>
-  <div class="res"><div><b id="rGive">–</b><span>Bündel verteilt</span></div><div><b id="rFam">–</b><span>Familien erreicht</span></div><div><b id="rSick">–</b><span>Kind versorgt</span></div><div><b id="rList">–</b><span>Verteilt</span></div></div>
+  <div class="ey" id="endEy">Teil 1 geschafft</div><h2 id="endT">Wir kommen wieder</h2>
+  <div class="res"><div><b id="rGive">–</b><span id="lGive">Bündel verteilt</span></div><div><b id="rFam">–</b><span id="lFam">Familien erreicht</span></div><div><b id="rSick">–</b><span id="lSick">Kind versorgt</span></div><div><b id="rList">–</b><span id="lList">Verteilt</span></div></div>
   <p id="endTxt"></p>
   <p style="margin:0 0 4px;font-weight:700;color:#f2c15e">Das hast du gelernt</p><ul id="endLearn" style="margin:0 0 10px;padding-left:20px;line-height:1.35"></ul>
   <div class="ebx">
@@ -333,7 +334,7 @@ html.touch #joy{display:block}
     else xh(.1, .02, .02, 0x8a3a34, 0, 1.718, -.168);
     if (o.female) roundHair(hair, "medium", !!o.hat); else if (!o.bald) roundHair(hair, "short", false);
     var gc = 0x3a3a40;
-    if (o.glasses === "round") { xh(.02, .02, .19, gc, -.19, 1.845, -.08); xh(.02, .02, .19, gc, .19, 1.845, -.08); [-1, 1].forEach(function (s) { mk(new T.TorusGeometry(.07, .012, 6, 14), gc, s * .085, 1.845, -.178); }); xh(.05, .014, .014, gc, 0, 1.86, -.178); }
+    if (o.glasses === "round") { xh(.016, .018, .17, gc, -.184, 1.845, -.088); xh(.016, .018, .17, gc, .184, 1.845, -.088); [-1, 1].forEach(function (s) { mk(new T.TorusGeometry(.07, .012, 6, 14), gc, s * .085, 1.845, -.178); }); xh(.05, .014, .014, gc, 0, 1.86, -.178); }
     H.position.y = .14; var HSC = 1.16; H.scale.setScalar(HSC); H.position.y = .14 + 1.7 * (1 - HSC); f.userData.head = H; return H;
   }
   
@@ -730,7 +731,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     return { step: step };
   })();
   /* ---------- Comics: gleicher Aufbau wie in den anderen Missionen (comic_core) ---------- */
-  var COMX = { dir: "comic/m0/", st: {"prolog": {"pages": {"p1": {"caps": [[3, 4, 44, "Reutlingen, Herbst 2015. Jeden Abend dieselben Bilder: Tausende Menschen auf der Flucht, quer durch Europa.", "Reutlingen, autumn 2015. Every evening the same pictures: thousands of people fleeing across Europe."], [56, 80, 40, "Betül, Claudi und Markus sitzen auf dem grünen Sofa und fragen sich, was sie tun können.", "Betül, Claudi and Markus sit on the green sofa and wonder what they can do."]], "bubs": []}, "p2": {"caps": [], "bubs": [[3, 3, 46, "Wir sind wie die drei Musketiere. Wir kämpfen für die gute Sache.", "We are like the Three Musketeers. We fight for the good cause.", 51.5, 25.9]]}, "p3": {"caps": [[3, 3, 30, "Dann klingelt Betüls Telefon. Es ist Ali aus Çeşme an der türkischen Küste.", "Then Betül's phone rings. It is Ali from Çeşme on the Turkish coast."]], "bubs": [[44, 3, 54, "Hier sind Tausende Menschen an der Küste gestrandet. Schlepper haben sie hergebracht und allein gelassen. Es ist kalt, es regnet. Viele Kinder.", "Thousands of people are stranded on the coast here. Smugglers brought them and left them alone. It is cold, it is raining. Many children.", 35.5, 36], [14, 46, 14, "Wir kommen.", "We're coming.", 39.2, 28.6]]}}, "intro": ["p1", "p2", "p3"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "arrival": {"pages": {"a1": {"caps": [[3, 3, 44, "Flughafen Izmir. Zwei Rucksäcke, 500 Euro und eine Einkaufsliste.", "Izmir airport. Two backpacks, 500 euros and a shopping list."]], "bubs": [[52, 20, 42, "Erst den Van holen, dann einkaufen. Ali hat uns einen Großhändler genannt.", "First pick up the van, then go shopping. Ali gave us the name of a wholesaler.", 60.2, 52.7]]}, "a2": {"caps": [[3, 3, 44, "Vor dem Terminal wartet der Miet-Van. Ein weißer Kastenwagen, nicht mehr ganz neu.", "The rental van is waiting outside the terminal. A white panel van, not exactly new."]], "bubs": [[50, 16, 40, "Der hat schon einiges gesehen. Passt. Da geht viel rein.", "It has seen a few things. Fine. It holds a lot.", 38.3, 45.7]]}}, "intro": ["a1", "a2"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "ali": {"pages": {"b1": {"caps": [], "bubs": [[3, 4, 58, "In den Bungalows leben jetzt Familien, oft zehn Menschen in einem Raum. Sie haben fast nichts: keine Decken, kaum Essen, nasse Kleidung.", "Families now live in the bungalows, often ten people in one room. They have almost nothing: no blankets, hardly any food, wet clothes.", 50, 49.9]]}, "b2": {"caps": [], "bubs": [[3, 4, 56, "Viele Kinder sind erkältet. Es reicht nicht für alle. Wir müssen gut überlegen, wie wir verteilen.", "Many children have colds. There is not enough for everyone. We have to think carefully about how we hand things out.", 50.1, 48.1]]}}, "intro": ["b1", "b2"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "empty": {"pages": {"e1": {"caps": [[3, 4, 36, "Einige Tage später. Die Bucht ist leer.", "A few days later. The bay is empty."]], "bubs": [[38, 4, 58, "In der Nacht kam die Polizei und hat die Bucht geräumt. Die Menschen sind ins Landesinnere gezogen. Sie schlafen jetzt in Zelten an Feldrändern, zwischen den Olivenbäumen.", "During the night the police came and cleared the bay. The people have moved inland. They now sleep in tents at the edges of fields, among the olive trees.", 36.6, 50.7]]}, "e2": {"caps": [], "bubs": [[3, 4, 56, "Sie sind die Ärmsten der Armen. Ihr habt gesehen, wie wenig 500 Euro sind. Wir brauchen dringend mehr Spenden.", "They are the poorest of the poor. You have seen how little 500 euros is. We urgently need more donations.", 50, 48.5]]}, "e3": {"caps": [], "bubs": [[60, 12, 20, "Aber wie?", "But how?", 66, 47], [4, 6, 40, "Vielleicht über Social Media? Oder ein Benefizkonzert?", "Maybe through social media? Or a benefit concert?", 35.3, 47]]}}, "intro": ["e1", "e2", "e3"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "home": {"pages": {"h1": {"caps": [[3, 4, 36, "Zurück in Reutlingen. Wir rufen Firmen, Bekannte und Vereine an und bitten um Spenden.", "Back in Reutlingen. We call companies, friends and clubs and ask for donations."], [58, 84, 38, "Die Antwort ist fast immer dieselbe: Nein.", "The answer is almost always the same: no."]], "bubs": [[44, 4, 30, "Es geht um Familien an der türkischen Küste. Jeder Euro hilft.", "It's for families on the Turkish coast. Every euro helps.", 72.5, 31]]}, "h2": {"caps": [[2, 2, 26, "Markus überlegt, seine vier Goldmünzen zu verkaufen: eine Ehrung für drei deutsche Meistertitel und einen Europameistertitel im Feldbogenschießen.", "Markus considers selling his four gold coins: an award for three German titles and one European title in field archery."], [52, 76, 44, "Am Ende behält er sie. Weil uns niemand hilft, haben wir eine andere Idee: ein Benefizkonzert.", "In the end he keeps them. Because nobody helps us, we have another idea: a benefit concert."]], "bubs": []}, "h3": {"caps": [[34, 4, 36, "Das Regionalfernsehen RTTV berichtet über unsere Reise.", "The regional TV station RTTV reports on our trip."]], "bubs": []}, "k1": {"caps": [[3, 3, 46, "In der Citykirche zeigen wir unsere kleine Doku „Grenz-Werte“.", "In the Citykirche we show our short documentary “Grenz-Werte”."], [3, 84, 50, "Danach kennen uns mehr Menschen in Reutlingen. Zeit für das Konzert.", "Afterwards more people in Reutlingen know us. Time for the concert."]], "bubs": []}}, "intro": ["h1", "h2", "h3", "k1"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}} };
+  var COMX = { dir: "comic/m0/", st: {"prolog": {"pages": {"p1": {"caps": [[3, 4, 44, "Reutlingen, Herbst 2015. Jeden Abend dieselben Bilder: Tausende Menschen auf der Flucht, quer durch Europa.", "Reutlingen, autumn 2015. Every evening the same pictures: thousands of people fleeing across Europe."], [56, 80, 40, "Betül, Claudi und Markus sitzen auf dem grünen Sofa und fragen sich, was sie tun können.", "Betül, Claudi and Markus sit on the green sofa and wonder what they can do."]], "bubs": []}, "p2": {"caps": [], "bubs": [[3, 3, 46, "Wir sind wie die drei Musketiere. Wir kämpfen für die gute Sache.", "We are like the Three Musketeers. We fight for the good cause.", 51.5, 25.9]]}, "p3": {"caps": [[3, 3, 30, "Dann klingelt Betüls Telefon. Es ist Ali aus Çeşme an der türkischen Küste.", "Then Betül's phone rings. It is Ali from Çeşme on the Turkish coast."]], "bubs": [[44, 3, 54, "Hier sind Tausende Menschen an der Küste gestrandet. Schlepper haben sie hergebracht und allein gelassen. Es ist kalt, es regnet. Viele Kinder.", "Thousands of people are stranded on the coast here. Smugglers brought them and left them alone. It is cold, it is raining. Many children.", 35.5, 36], [14, 46, 14, "Wir kommen.", "We're coming.", 39.2, 28.6]]}}, "intro": ["p1", "p2", "p3"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "arrival": {"pages": {"a1": {"caps": [[3, 3, 44, "Flughafen Izmir. Zwei Rucksäcke, 500 Euro und eine Einkaufsliste.", "Izmir airport. Two backpacks, 500 euros and a shopping list."]], "bubs": [[52, 20, 42, "Erst den Van holen, dann einkaufen. Ali hat uns einen Großhändler genannt.", "First pick up the van, then go shopping. Ali gave us the name of a wholesaler.", 60.2, 52.7]]}, "a2": {"caps": [[3, 3, 44, "Vor dem Terminal wartet der Miet-Van. Ein weißer Kastenwagen, nicht mehr ganz neu.", "The rental van is waiting outside the terminal. A white panel van, not exactly new."]], "bubs": [[50, 16, 40, "Der hat schon einiges gesehen. Passt. Da geht viel rein.", "It has seen a few things. Fine. It holds a lot.", 38.3, 45.7]]}}, "intro": ["a1", "a2"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "ali": {"pages": {"b1": {"caps": [], "bubs": [[3, 4, 58, "In den Bungalows leben jetzt Familien, oft zehn Menschen in einem Raum. Sie haben fast nichts: keine Decken, kaum Essen, nasse Kleidung.", "Families now live in the bungalows, often ten people in one room. They have almost nothing: no blankets, hardly any food, wet clothes.", 50, 49.9]]}, "b2": {"caps": [], "bubs": [[3, 4, 56, "Viele Kinder sind erkältet. Es reicht nicht für alle. Wir müssen gut überlegen, wie wir verteilen.", "Many children have colds. There is not enough for everyone. We have to think carefully about how we hand things out.", 50.1, 48.1]]}}, "intro": ["b1", "b2"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "empty": {"pages": {"e1": {"caps": [[3, 4, 36, "Einige Tage später. Die Bucht ist leer.", "A few days later. The bay is empty."]], "bubs": [[38, 4, 58, "In der Nacht kam die Polizei und hat die Bucht geräumt. Die Menschen sind ins Landesinnere gezogen. Sie schlafen jetzt in Zelten an Feldrändern, zwischen den Olivenbäumen.", "During the night the police came and cleared the bay. The people have moved inland. They now sleep in tents at the edges of fields, among the olive trees.", 36.6, 50.7]]}, "e2": {"caps": [], "bubs": [[3, 4, 56, "Sie sind die Ärmsten der Armen. Ihr habt gesehen, wie wenig 500 Euro sind. Wir brauchen dringend mehr Spenden.", "They are the poorest of the poor. You have seen how little 500 euros is. We urgently need more donations.", 50, 48.5]]}, "e3": {"caps": [], "bubs": [[60, 12, 20, "Aber wie?", "But how?", 66, 47], [4, 6, 40, "Vielleicht über Social Media? Oder ein Benefizkonzert?", "Maybe through social media? Or a benefit concert?", 35.3, 47]]}}, "intro": ["e1", "e2", "e3"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "home": {"pages": {"h1": {"caps": [[3, 4, 36, "Zurück in Reutlingen. Wir rufen Firmen, Bekannte und Vereine an und bitten um Spenden.", "Back in Reutlingen. We call companies, friends and clubs and ask for donations."], [58, 84, 38, "Die Antwort ist fast immer dieselbe: Nein.", "The answer is almost always the same: no."]], "bubs": [[44, 4, 30, "Es geht um Familien an der türkischen Küste. Jeder Euro hilft.", "It's for families on the Turkish coast. Every euro helps.", 72.5, 31]]}, "h2": {"caps": [[2, 2, 26, "Markus überlegt, seine vier Goldmünzen zu verkaufen: eine Ehrung für drei deutsche Meistertitel und einen Europameistertitel im Feldbogenschießen.", "Markus considers selling his four gold coins: an award for three German titles and one European title in field archery."], [52, 76, 44, "Am Ende behält er sie. Weil uns niemand hilft, haben wir eine andere Idee: ein Benefizkonzert.", "In the end he keeps them. Because nobody helps us, we have another idea: a benefit concert."]], "bubs": []}, "h3": {"caps": [[34, 4, 36, "Das Regionalfernsehen RTTV berichtet über unsere Reise.", "The regional TV station RTTV reports on our trip."]], "bubs": []}, "k1": {"caps": [[3, 3, 46, "In der Citykirche zeigen wir unsere kleine Doku „Grenz-Werte“.", "In the Citykirche we show our short documentary “Grenz-Werte”."], [3, 84, 50, "Danach kennen uns mehr Menschen in Reutlingen. Zeit für das Konzert.", "Afterwards more people in Reutlingen know us. Time for the concert."]], "bubs": []}}, "intro": ["h1", "h2", "h3", "k1"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}, "epilog": {"pages": {"t1": {"caps": [[3, 86, 42, "Zurück in Reutlingen. Wieder auf dem grünen Sofa.", "Back in Reutlingen. On the green sofa again."]], "bubs": [[3, 4, 30, "In Torbalı wird es bald wieder kalt. Wir müssen vorher wieder hin.", "It will soon be cold again in Torbalı. We have to go back before then.", 33.9, 42.5], [66, 4, 31, "Diesmal mit mehr Lebensmitteln und mehr Öfen.", "This time with more food and more stoves.", 66.2, 41], [37, 17, 26, "Der nächste Winter kommt bestimmt.", "The next winter is sure to come.", 50, 40.5]]}}, "intro": ["t1"], "out": [], "ch": [], "q": null, "dyn": {}, "les": []}} };
   /*COMX-BEGIN*/
   var COMIC = (function () {
     var el = null, pg, img, svg, ov, ctl, st, P, D, pick, onDone, seq, ix, choiceCb;
@@ -810,10 +811,10 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
 
   if (TOUCH) WORLD.sun.shadow.mapSize.set(2048, 2048);
   /* ---------- Hindernisse ---------- */
-  var hgtW = WORLD.hgt, hgt = function (x, z) { return S && (S.zone === "hall" || S.zone === "max") ? 0 : hgtW(x, z); }, OBST = [];
+  var hgtW = WORLD.hgt, hgt = function (x, z) { return S && (S.zone === "hall" || S.zone === "max") ? 0 : S && S.zone === "tor" ? torH(x, z) : hgtW(x, z); }, OBST = [];
   WORLD.BUNG.forEach(function (b) { var sv = Math.abs(Math.sin(b.ry)) > .7; OBST.push({ x: b.x, z: b.z, hw: (sv ? b.d : b.w) / 2 + .3, hd: (sv ? b.w : b.d) / 2 + .35, h: 4.8 }); });
   [[-56, 2, 4, 4, 11], [-39, 0, 5.5, 4.5, 14], [-24, 1, 3.5, 3.5, 11], [-8, -1, 8, 4.5, 12.5], [7, 1, 3, 3, 9], [-41, 11.6, 11.2, 1.8, 5]].forEach(function (o) { OBST.push({ x: o[0], z: o[1], hw: o[2], hd: o[3], h: o[4] }); });
-  function collide(p, r) { OBST.forEach(function (o) { if (o.off) return; var dx = p.x - o.x, dz = p.z - o.z, ox = o.hw + r - Math.abs(dx), oz = o.hd + r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += ox * Math.sign(dx || 1); else p.z += oz * Math.sign(dz || 1); } }); var RM = S && S.zone === "hall" ? HALL : S && S.zone === "max" ? MAX : null; if (RM) { p.x = clamp(p.x, RM.x - RM.w / 2 + .6, RM.x + RM.w / 2 - .6); p.z = clamp(p.z, RM.z - RM.d / 2 + .6, RM.z + RM.d / 2 - .6); return; } p.x = clamp(p.x, -120, 110); p.z = clamp(p.z, WORLD.shore(p.x) + 2, 100); }
+  function collide(p, r) { OBST.forEach(function (o) { if (o.off) return; var dx = p.x - o.x, dz = p.z - o.z, ox = o.hw + r - Math.abs(dx), oz = o.hd + r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += ox * Math.sign(dx || 1); else p.z += oz * Math.sign(dz || 1); } }); var RM = S && S.zone === "hall" ? HALL : S && S.zone === "max" ? MAX : null; if (S && S.zone === "tor") { var rx = p.x - TOR.x, rz = p.z - TOR.z, rr = Math.hypot(rx, rz); if (rr > 62) { p.x = TOR.x + rx / rr * 62; p.z = TOR.z + rz / rr * 62; } return; } if (RM) { p.x = clamp(p.x, RM.x - RM.w / 2 + .6, RM.x + RM.w / 2 - .6); p.z = clamp(p.z, RM.z - RM.d / 2 + .6, RM.z + RM.d / 2 - .6); return; } p.x = clamp(p.x, -120, 110); p.z = clamp(p.z, WORLD.shore(p.x) + 2, 100); }
   function near(a, b, r) { return Math.hypot(a.x - b.x, a.z - b.z) < r; }
 
   /* ---------- Figuren: Team 2015 in Alltagskleidung, Ali, Menschen in der Bucht ---------- */
@@ -827,6 +828,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     if (o.team || o.ali) { var H = nepalHead(f, { skin: o.skin, hair: o.hair || 0x2a211b, bald: !!o.bald, beard: o.beard ? [o.beard, o.beard] : null, female: !!o.female, glasses: o.glasses === "round" ? "round" : null });
       if (o.glasses === "round") H.traverse(function (c) { if (c.isMesh && c.material && c.material.color && c.material.color.getHex() === 0x3a3a40) c.material = mat(0x101012); });
       if (o.glasses === "rect") { [-1, 1].forEach(function (s) { var fr = new T.Mesh(new T.TorusGeometry(.055, .011, 4, 4), mat(0x15110e)); fr.rotation.z = Math.PI / 4; fr.scale.set(1.25, .85, 1); fr.position.set(s * .085, 1.845, -.18); H.add(fr); }); box(.04, .012, .012, 0x15110e, 0, 1.85, -.18, H); [-1, 1].forEach(function (s) { box(.012, .012, .18, 0x15110e, s * .175, 1.85, -.09, H); }); }
+      f.userData.head = H;
       if (o.female && o.longHair) { var lh = new T.Mesh(new T.CylinderGeometry(.19, .17, .42, 16, 1, true, -1.4, 2.8), lin(new T.MeshLambertMaterial({ color: o.hair, side: T.DoubleSide }))); lh.position.set(0, 1.62, .05); H.add(lh); } }
     linAll(f); return f;
   }
@@ -935,6 +937,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     if (!S || S.drive || CINE) return; var mov = [], sta = [], R = .62;
     mov.push({ p: pl, w: 1 });
     if (S.zone === "max") { if (MAX.crew) MAX.crew.forEach(function (c) { if (c.f.visible) mov.push({ p: c.f.position, w: 1 }); }); if (MAX.keeper) sta.push(MAX.keeper.position); }
+    else if (S.zone === "tor") { TOR.crew.concat([{ f: ali }]).forEach(function (c) { if (c.f.visible) mov.push({ p: c.f.position, w: 1 }); }); TOR.tents.forEach(function (t) { t.fam.forEach(function (q) { sta.push(q); }); }); }
     else { [betul, ali].forEach(function (f) { if (f.visible) mov.push({ p: f.position, w: 1 }); }); if (S.zone === "hall") { if (HALL.clerk) sta.push(HALL.clerk.position); } else PEOPLE.forEach(function (q) { if (q.f.visible) sta.push(q.f.position); }); }
     for (var i = 0; i < mov.length; i++) { var a = mov[i].p;
       for (var j = i + 1; j < mov.length; j++) { var b = mov[j].p, dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d < R) { d = d || .01; var o = (R - d) / 2; a.x -= dx / d * o; a.z -= dz / d * o; b.x += dx / d * o; b.z += dz / d * o; } }
@@ -970,7 +973,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   function hangPlane(g) { g.planeDone = true; S.planes++; var w = inB(g.b, -2, g.b.d / 2 + .16), tp = new T.Mesh(new T.BoxGeometry(1.05, 1.2, .03), mat(0x2f6ab0)); tp.position.set(w.x, hgt(g.b.x, g.b.z) + 1.7, w.z); tp.rotation.y = g.b.ry; scene.add(tp); }
 
   /* ---------- Ablauf ---------- */
-  var PH = { INTRO: 0, BAY: 1, NIGHT: 2, MORNING: 3, EMPTY: 4, END: 5, HALL: 6, COAST: 7, MAX: 8 };
+  var PH = { INTRO: 0, BAY: 1, NIGHT: 2, MORNING: 3, EMPTY: 4, END: 5, HALL: 6, COAST: 7, MAX: 8, TOR: 9 };
   function reset() {
     TOK++; [player, betul, ali].forEach(function (f) { if (f) scene.remove(f); });
     var A = AVS[avId], B = AVS[avId === "markus" ? "betuel" : "markus"];
@@ -1057,11 +1060,14 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   /* ---------- Ende (Teil 1) ---------- */
   function finish() { S.ph = PH.END; $("prompt").hidden = true;
     $("rGive").textContent = S.given; $("rFam").textContent = (S.famReached || 0) + "/" + (S.famTotal || 0); $("rSick").textContent = S.sickDone ? "ja" : "nein"; $("rList").textContent = S.list ? "Liste" : "vom Van";
-    $("endTxt").innerHTML = "Mit 500 Euro konntet ihr nur einem Teil der Familien helfen. Genau so war es bei der ersten Reise der Musketiere im Herbst 2015. Zurück in Reutlingen brachte das Benefiz im Max 3.500 Euro, der Anfang von Music 4 Humanity. <b>Teil 2 (die zweite Reise im Frühjahr 2016) ist in Arbeit.</b>";
+    var tr = S.tor, t2 = "";
+    if (tr) { t2 = " Im Frühjahr 2016 ging es weiter nach Torbalı bei Izmir, in inoffizielle Zeltsiedlungen. Ihr habt " + tr.food + " Lebensmittelpakete und " + tr.stoves + " Öfen verteilt. " + (tr.needyGot >= 5 ? "Alle fünf Öfen gingen an Familien, die nachts am meisten froren." : tr.needyGot + " von 5 Öfen gingen an Familien mit Baby, alten Menschen oder vielen Kindern.") + (tr.babyMissed ? " " + tr.babyMissed + (tr.babyMissed === 1 ? " Familie" : " Familien") + " mit großer Not blieb" + (tr.babyMissed === 1 ? "" : "en") + " ohne Ofen." : "") + (tr.hint >= tr.stoves ? " Bei jeder Übergabe habt ihr an Rohr und Untergrund erinnert." : ""); }
+    if (tr) { $("endEy").textContent = "Teil 1 und 2 geschafft"; $("endT").textContent = "Der nächste Winter kommt bestimmt"; $("rGive").textContent = tr.food + "/11"; $("lGive").textContent = "Pakete in Torbalı"; $("rFam").textContent = tr.stoves + "/5"; $("lFam").textContent = "Öfen verteilt"; $("rSick").textContent = tr.needyGot + "/" + tr.stoves; $("lSick").textContent = "Öfen an Familien in Not"; $("rList").textContent = tr.hint + "×"; $("lList").textContent = "Sicherheitshinweis gegeben"; }
+    $("endTxt").innerHTML = "Mit 500 Euro konntet ihr nur einem Teil der Familien helfen. Genau so war es bei der ersten Reise der Musketiere im Herbst 2015. Zurück in Reutlingen brachte das Benefiz im Max 3.500 Euro, der Anfang von Music 4 Humanity." + t2;
     $("endLearn").innerHTML = S.learned.map(function (t) { return "<li>" + t + "</li>"; }).join(""); $("ovEnd").hidden = false; blip(660, .15); }
 
   /* ---------- Eingabe-Aktion ---------- */
-  function prompt() { if (S.ph === PH.MAX) return maxPrompt(); if (S.ph === PH.HALL) return S.step === "hall" ? hallPrompt() : ""; if (S.ph !== PH.BAY && S.ph !== PH.EMPTY) return "";
+  function prompt() { if (S.ph === PH.TOR) return torPrompt(); if (S.ph === PH.MAX) return maxPrompt(); if (S.ph === PH.HALL) return S.step === "hall" ? hallPrompt() : ""; if (S.ph !== PH.BAY && S.ph !== PH.EMPTY) return "";
     if (S.step === "ali" && near(pl, ali.position, 2.6)) return "Aktion: Mit Ali sprechen";
     if (S.step === "empty" && near(pl, ali.position, 2.6)) return "Aktion: Mit Ali sprechen";
     if (S.step !== "dist") return "";
@@ -1073,6 +1079,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     if (!S.carry && near(pl, carDoor(), 2.0)) return "Aktion: Einsteigen und vorfahren";
     return ""; }
   function act() { if (!S || S.pause) return; if (S.drive && S.ph === PH.COAST) { cockpitOn(!COCK.on); if (!COCK.on) snapDriveCam(); return; } if (S.drive) { if (Math.abs(CAR.v) < .8) exitVan(); return; } var pr = prompt(); if (!pr) return;
+    if (S.ph === PH.TOR) return torAct();
     if (S.ph === PH.MAX) return maxAct();
     if (S.ph === PH.HALL) return hallAct();
     if (S.step === "ali") return aliIntro(); if (S.step === "empty") return aliEmpty();
@@ -1214,7 +1221,8 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       HALL.shelves.push({ k: k, x: X + rx, z: Z + rz }); OBST.push({ x: X + rx, z: Z + rz, hw: 2.75, hd: .75, h: 3.5, hall: true }); });
     // Kasse
     var kz = D / 2 - 3; box(3, .95, 1.0, 0xd8d8d4, 9, .48, kz, g); box(2.2, .04, .5, 0x1a1a1a, 8.6, .97, kz - .15, g, false); box(.35, .3, .05, 0x1a1a1e, 9.9, 1.35, kz + .2, g); box(.05, .3, .05, 0x3a3a3a, 9.9, 1.1, kz + .2, g, false); box(.4, .12, .3, 0x2a2a2e, 9.9, 1.02, kz - .1, g, false); var kl = hallTex(function (x, w, h) { x.fillStyle = "#3ddc84"; x.fillRect(0, 0, w, h); x.fillStyle = "#06301a"; x.font = "bold 48px Arial"; x.fillText("KASA · KASSE", 20, 60); }, 400, 90);
-    var ks = new T.Mesh(new T.PlaneGeometry(2.2, .5), new T.MeshBasicMaterial({ map: kl })); ks.position.set(9, 2.6, kz); g.add(ks); HALL.kasse = { x: X + 9, z: Z + kz - 1.3 }; OBST.push({ x: X + 9, z: Z + kz, hw: 1.6, hd: .6, h: 1.1, hall: true });
+    var ksM = new T.MeshBasicMaterial({ map: kl }); box(2.34, .62, .06, 0x2a2e34, 9, 2.6, kz, g, false); /* Schild hängt an zwei Stangen von der Dachkonstruktion */
+    [-1, 1].forEach(function (sd) { var ks = new T.Mesh(new T.PlaneGeometry(2.2, .5), ksM); ks.position.set(9, 2.6, kz + sd * .035); if (sd < 0) ks.rotation.y = Math.PI; g.add(ks); box(.03, H - 2.9 - .3, .03, 0x5a5e64, 9 + sd * .95, (2.9 + H - .3) / 2, kz, g, false); box(.1, .06, .1, 0x5a5e64, 9 + sd * .95, 2.92, kz, g, false); }); HALL.kasse = { x: X + 9, z: Z + kz - 1.3 }; OBST.push({ x: X + 9, z: Z + kz, hw: 1.6, hd: .6, h: 1.1, hall: true });
     var clerk = person(91, "m"); clerk.position.set(X + 9, 0, Z + kz + 1.1); clerk.rotation.y = 0; scene.add(clerk); HALL.clerk = clerk;
     // Einkaufswagen (Plattformwagen)
     var cart = new T.Group(); box(1.1, .06, .7, 0x6a7078, 0, .35, 0, cart); box(.04, .7, .7, 0x3a3e44, .55, .7, 0, cart); [[-.45, -.28], [.45, -.28], [-.45, .28], [.45, .28]].forEach(function (w) { var wh = new T.Mesh(new T.CylinderGeometry(.08, .08, .05, 10), mat(0x1a1a1a)); wh.rotation.x = Math.PI / 2; wh.position.set(w[0], .08, w[1]); cart.add(wh); box(.03, .25, .03, 0x3a3e44, w[0], .2, w[1], cart); });
@@ -1303,6 +1311,8 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     [-1, 1].forEach(function (s) { var p = bx(.07, L + .1, .08, pillar, s * .955, 1.96, 1.65); p.rotation.x = -pa;
       bx(.06, .9, 1.3, trim, s * .97, 1.0, 1.55); bx(.05, .06, 1.3, dash, s * .965, 1.47, 1.55); // Türverkleidung, Fensterbrüstung
       var sp = bx(.06, .7, .06, pillar, s * .96, 1.82, .92); }); // B-Säule
+    var sgM = new T.MeshBasicMaterial({ color: 0x9fb8c8, transparent: true, opacity: .13, depthWrite: false, side: T.DoubleSide, fog: false }); /* Seitenscheiben leicht getönt (wie gemeinsamer Baustein) */
+    [-1, 1].forEach(function (s) { var sgS = new T.Shape(); sgS.moveTo(.875, 1.48); sgS.lineTo(2.0, 1.48); sgS.lineTo(1.3, 2.4); sgS.lineTo(.875, 2.4); sgS.lineTo(.875, 1.48); var sg = new T.Mesh(new T.ShapeGeometry(sgS), sgM); sg.rotation.y = -Math.PI / 2; sg.position.set(s * .975, 0, 0); /* Trapez: vorn entlang der A-Säule, keine Tönungskante in der Frontscheibe */ sg.renderOrder = 4; g.add(sg); bx(.05, .05, 1.2, pillar, s * .965, 2.4, 1.45); });
     bx(1.96, .1, .4, pillar, 0, 2.47, 1.05); bx(1.96, .04, .42, mat(0x9fa3a8), 0, 2.41, 1.02); // Dachkante, Dachhimmel
     var vis = bx(.5, .02, .2, mat(0x8a8e94), .45, 2.38, 1.3); vis.rotation.x = .25; // Sonnenblende
     bx(.03, .08, .03, blk, 0, 2.33, 1.4); bx(.22, .07, .03, blk, 0, 2.28, 1.42); // Innenspiegel
@@ -1403,12 +1413,12 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     var fly = typeof FLY !== "undefined" && !!FLY.g && FLY.g.visible, inside = S.zone === "hall" || S.zone === "max", cock = COCK.on && S.ph === PH.COAST, outside = !fly && !inside && S.ph !== PH.INTRO && S.ph !== PH.END && S.ph !== PH.MAX;
     var px = S.drive ? CAR.x : pl.x, pz = S.drive ? CAR.z : pl.z, mv = Math.hypot(px - SNDP.x, pz - SNDP.z) / Math.max(dt, .001); SNDP.x = px; SNDP.z = pz;
     // Regen draußen; im Cockpit dumpfer und dazu Trommeln aufs Dach
-    K(SND.rain.g, outside ? (cock ? .018 : S.ph === PH.MORNING ? .012 : .042) : 0); K(SND.roof.g, cock ? .05 : 0);
+    var tor = S.zone === "tor"; K(SND.rain.g, outside && !tor ? (cock ? .018 : S.ph === PH.MORNING ? .012 : .042) : 0); K(SND.roof.g, cock ? .05 : 0);
     if (cock) { SND.tick += dt * 22; while (SND.tick > 1) { SND.tick -= 1; if (Math.random() < .7) sndBurst(.02 + Math.random() * .03, 1800 + Math.random() * 2600, 4, .03); }
       var ph = (COCK.rain.t % 2.6) / 2.6; if (ph < SND.wph) sndWiper(); SND.wph = ph; }
     // Wellen: lauter am Ufer, schwellen an und ab
     var ds = Math.max(0, pz - WORLD.shore(px)), sw = .55 + .45 * Math.pow(Math.sin(SND.t * .9), 2) * (.7 + .3 * Math.sin(SND.t * .23));
-    K(SND.wave.g, outside ? Math.max(0, 1 - ds / 70) * (S.ph === PH.MORNING ? .26 : .16) * sw * (cock ? .4 : 1) : 0);
+    K(SND.wave.g, outside && !tor ? Math.max(0, 1 - ds / 70) * (S.ph === PH.MORNING ? .26 : .16) * sw * (cock ? .4 : 1) : 0);
     // Feuer: Knistern und Fauchen, je näher desto lauter
     var dF = 1e9; if (outside && S.ph !== PH.EMPTY && WORLD.FIRE_PTS) WORLD.FIRE_PTS.forEach(function (f) { var d = Math.hypot(f.x - px, f.z - pz); if (d < dF) dF = d; });
     var nf = Math.max(0, 1 - dF / 16); K(SND.fire.g, nf * .09); SND.crk += dt * nf * 16; while (SND.crk > 1) { SND.crk -= 1; if (Math.random() < .8) sndBurst(.04 + Math.random() * .1 * nf, 1500 + Math.random() * 3500, 6 + Math.random() * 6, .02 + Math.random() * .05); }
@@ -1417,7 +1427,9 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     // Flugzeug: Kabinenrauschen
     K(SND.cab.g, fly ? .16 : 0);
     // Möwen am Morgen und tagsüber an der Küste
-    SND.gull -= dt; if (SND.gull < 0) { SND.gull = 7 + Math.random() * 10; if (outside && !cock && ds < 60 && S.ph !== PH.NIGHT) sndGull(); } }
+    SND.gull -= dt; if (SND.gull < 0) { SND.gull = 7 + Math.random() * 10; if (outside && !tor && !cock && ds < 60 && S.ph !== PH.NIGHT) sndGull(); }
+    // Torbalı: Vögel über den Feldern
+    if (tor) { SND.bird = (SND.bird || 0) - dt; if (SND.bird < 0) { SND.bird = 1.5 + Math.random() * 4; var n = 2 + Math.floor(Math.random() * 4), f0 = 3200 + Math.random() * 1800; for (var bi = 0; bi < n; bi++) (function (k) { setTimeout(function () { sndBurst(.025 + Math.random() * .02, f0 + Math.random() * 900, 18, .05 + Math.random() * .04); }, k * 110); })(bi); } } }
   /* ---------- Filmszenen: Letterbox, Kamerafahrt, HUD aus ---------- */
   var FILM = (function () {
     var on = false, bar = false, t0 = 0, dur = 0, el = null, tl = null, tm = null, tm2 = null, shot = null, hooked = false, cut = false;
@@ -1427,8 +1439,8 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       var s = document.createElement("style");
       s.textContent = "#film{position:absolute;inset:0;pointer-events:none;z-index:60}#film .lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s ease}#film .t{top:0}#film .b{bottom:0}#film.on .lb{height:11%}" +
         "#film .ft{position:absolute;left:5%;bottom:14%;color:#f4ecd0;font:800 clamp(15px,3.2vmin,32px)/1.1 Barlow,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .9s}" +
-        "#film .ft small{display:block;margin-top:.35em;font-weight:600;font-size:.55em;letter-spacing:.1em;opacity:.85}#film.tt .ft{opacity:1}" +
-        ".filming .hud:not(#cheer),.filming #joy,.filming .hudx,.filming #hud,.filming #tbtns,.filming .tbtn,.filming .ctl,.filming #mm,.filming #minimap{visibility:hidden!important}";
+        "#film .ft small{display:block;margin-top:.35em;font-weight:600;font-size:.55em;letter-spacing:.1em;opacity:.85}#film.tt .ft{opacity:1}#film:not(.on) .ft{opacity:0!important;transition:opacity .15s}" +
+        ".filming .hud:not(#cheer),.filming #joy,.filming .hudx,.filming #hud,.filming #tbtns,.filming .tbtn,.filming .ctl,.filming #mm,.filming #minimap,.filming #btns{visibility:hidden!important}";
       document.head.appendChild(s); el = document.createElement("div"); el.id = "film"; el.setAttribute("translate", "no");
       el.innerHTML = '<div class="lb t"></div><div class="lb b"></div><div class="ft"></div>'; host().appendChild(el); tl = el.querySelector(".ft");
       window.addEventListener("keydown", function (e) { if (on && e.code !== "Escape" && e.code !== "KeyM") { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -1471,7 +1483,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   function cloudTex() { var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d");
     for (var i = 0; i < 18; i++) { var px = 60 + Math.random() * 136, py = 90 + Math.random() * 80, r = 30 + Math.random() * 50, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(.6, "rgba(245,247,250,.55)"); gr.addColorStop(1, "rgba(240,244,248,0)"); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
     var t = new T.CanvasTexture(c); return t; }
-  function buildFlight() { if (FLY.built) return; FLY.built = true; var g = new T.Group(); g.position.set(-900, 0, 300); scene.add(g); FLY.g = g;
+  function buildFlight() { if (FLY.built) return; FLY.built = true; var g = new T.Group(); g.position.set(-4200, 0, 4200); scene.add(g); FLY.g = g; /* weit weg von der Bucht: keine Hügel der Hauptwelt im Bild */
     var wh = lin(new T.MeshStandardMaterial({ color: 0xf4f5f7, roughness: .3, metalness: .25 })), blue = lin(new T.MeshStandardMaterial({ color: 0x1f4f9a, roughness: .35, metalness: .2 })), grey = lin(new T.MeshStandardMaterial({ color: 0xb8bcc2, roughness: .4, metalness: .5 })), dark = mat(0x1a1e26);
     var P = new T.Group(); g.add(P); FLY.plane = P;
     // Rumpf als Drehkörper: runde Nase, langer Zylinder, schlankes Heck (Nase zeigt nach +z)
@@ -1484,12 +1496,12 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     var belly = new T.Mesh(new T.CylinderGeometry(1.0, 1.0, 9, 16, 1, false, Math.PI * .75, Math.PI * .5), grey); belly.rotation.x = Math.PI / 2; belly.position.set(0, -1.35, 1.5); P.add(belly);
     // Tragflächen: gepfeilt, verjüngt, mit V-Stellung, Winglets, Triebwerken
     function wing(span, root, tip, sweep, th) { var sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(span, -sweep); sh.lineTo(span, -sweep - tip); sh.lineTo(0, -root); sh.lineTo(0, 0); return new T.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: th * .4, bevelSize: th * .4, bevelSegments: 2 }); }
-    [-1, 1].forEach(function (s) { var wg = new T.Mesh(wing(16, 6.2, 1.6, 6.5, .22), wh); wg.rotation.x = -Math.PI / 2; wg.scale.x = s; wg.rotation.z = s * .09; wg.position.set(s * 1.2, -1.1, 4.2); P.add(wg);
-      var wl = new T.Mesh(new T.BoxGeometry(.12, 2.0, 1.1), blue); wl.position.set(s * 17.15, .3, -2.6); wl.rotation.z = -s * .25; wl.rotation.x = -.3; P.add(wl);
+    [-1, 1].forEach(function (s) { var wg = new T.Mesh(wing(16, 6.2, 1.6, 6.5, .22), wh); wg.rotation.x = Math.PI / 2; /* nach hinten gepfeilt, Nase zeigt nach +z */ wg.scale.x = s; wg.rotation.z = s * .09; wg.position.set(s * 1.2, -1.1, 4.2); P.add(wg);
+      var wl = new T.Mesh(new T.BoxGeometry(.12, 2.0, 1.1), blue); wl.position.set(s * 17.95, -.25, -1.9); wl.rotation.z = -s * .25; wl.rotation.x = -.3; P.add(wl);
       var nac = new T.Mesh(new T.CylinderGeometry(1.05, .85, 4.2, 20, 1, true), grey); nac.material.side = T.DoubleSide; nac.rotation.x = Math.PI / 2; nac.position.set(s * 6, -2.3, 3.2); P.add(nac);
       var core = new T.Mesh(new T.CircleGeometry(1.0, 20), dark); core.position.set(s * 6, -2.3, 5.2); P.add(core); var lip = new T.Mesh(new T.TorusGeometry(1.03, .08, 8, 24), grey); lip.position.set(s * 6, -2.3, 5.3); P.add(lip);
       var pyl = new T.Mesh(new T.BoxGeometry(.25, 1.0, 2.6), wh); pyl.position.set(s * 6, -1.55, 2.6); P.add(pyl);
-      var hs = new T.Mesh(wing(6.2, 3.0, 1.1, 2.6, .12), wh); hs.rotation.x = -Math.PI / 2; hs.scale.x = s; hs.rotation.z = s * .1; hs.position.set(s * .4, .3, -14.6); P.add(hs); });
+      var hs = new T.Mesh(wing(6.2, 3.0, 1.1, 2.6, .12), wh); hs.rotation.x = Math.PI / 2; hs.scale.x = s; hs.rotation.z = s * .1; hs.position.set(s * .4, .3, -14.6); P.add(hs); });
     // Seitenleitwerk mit Bemalung
     var fsh = new T.Shape(); fsh.moveTo(0, 0); fsh.lineTo(5.2, 0); fsh.lineTo(7.6, 7); fsh.lineTo(5.6, 7); fsh.lineTo(0, 0);
     var fin = new T.Mesh(new T.ExtrudeGeometry(fsh, { depth: .26, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 1 }), blue); fin.rotation.y = Math.PI / 2; fin.position.set(-.17, 1.4, -12.2); P.add(fin);
@@ -1501,13 +1513,13 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     // Ägäis und Inseln
     var seaT = (function () { var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d"); x.fillStyle = "#1d4f7a"; x.fillRect(0, 0, 256, 256); for (var k = 0; k < 2500; k++) { x.fillStyle = "rgba(" + (Math.random() < .5 ? "40,100,150" : "20,60,100") + ",.5)"; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 1); } var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(30, 30); return t; })();
     var sea = new T.Mesh(new T.PlaneGeometry(4000, 4000), lin(new T.MeshStandardMaterial({ color: 0xffffff, map: seaT, roughness: .35, metalness: .1 }))); sea.rotation.x = -Math.PI / 2; sea.position.y = .8; g.add(sea);
-    var landM = mat(0x8a8a5a), greenM = mat(0x5a6e3e), rockM = mat(0xa8987a), sandM = mat(0xd8c8a0);
+    var landM = mat(0x7a7c4e), greenM = mat(0x56693a), rockM = mat(0x948670), sandM = mat(0xb8a67c);
     for (var i = 0; i < 12; i++) { var ig = new T.Group(), r = 25 + Math.random() * 90; ig.position.set(-500 + Math.random() * 1000, .6, -1100 + i * 140 + Math.random() * 60); g.add(ig);
-      var base = new T.Mesh(new T.CylinderGeometry(r * 1.05, r * 1.12, 1.2, 14), sandM); base.scale.z = .5 + Math.random() * .6; ig.add(base);
+      var base = new T.Mesh(new T.CylinderGeometry(r * .86, r * .95, 1.2, 14), sandM); base.scale.z = .5 + Math.random() * .6; ig.add(base);
       for (var h = 0; h < 5; h++) { var hh = 14 + Math.random() * 40, hill = new T.Mesh(new T.ConeGeometry(r * (.62 + Math.random() * .3), hh, 9), h % 2 ? greenM : landM); hill.position.set((Math.random() - .5) * r * .5, hh / 2 - 2, (Math.random() - .5) * r * .25); hill.scale.z = base.scale.z; ig.add(hill); }
       var rk = new T.Mesh(new T.ConeGeometry(r * .3, 14, 6), rockM); rk.position.set(r * .4, 6, 0); ig.add(rk); }
     linAll(g); g.visible = false; }
-  function startFlight(cb) { buildFlight(); FLY.g.visible = true; WORLD.rain.visible = false; var bg = scene.background.clone(), fc = scene.fog.color.clone(), fn = scene.fog.near, ff = scene.fog.far; scene.background = new T.Color(0x8fbbe6); scene.fog.color = new T.Color(0xc8dcf0); scene.fog.near = 250; scene.fog.far = 1800; WORLD.sun.visible = false; var hl = new T.HemisphereLight(0xffffff, 0x6a8aa8, .95); var dl = new T.DirectionalLight(0xfff2dc, 1.0); dl.position.set(-500, 700, 400); scene.add(hl, dl);
+  function startFlight(cb) { buildFlight(); FLY.g.visible = true; WORLD.rain.visible = false; var bg = scene.background.clone(), fc = scene.fog.color.clone(), fn = scene.fog.near, ff = scene.fog.far; scene.background = new T.Color(0xaccbe9); scene.fog.color = new T.Color(0xaccbe9); /* gleiche Farbe: keine harte Kante am Horizont */ scene.fog.near = 250; scene.fog.far = 1800; WORLD.sun.visible = false; var hl = new T.HemisphereLight(0xffffff, 0x6a8aa8, .95); var dl = new T.DirectionalLight(0xfff2dc, 1.0); dl.position.set(-500, 700, 400); scene.add(hl, dl);
     hudCine(true); fade(false); if (typeof FILM !== "undefined") FILM.bars(true, "Stuttgart – Izmir", "Herbst 2015"); var P = FLY.plane, base = FLY.g.position;
     cine(15, function (t) { var z = lerp(-350, 450, t), y = lerp(130, 70, ease(t)); P.position.set(0, y, z); P.rotation.set(.03 + Math.sin(t * 2) * .01, 0, Math.sin(t * 2.2) * .05);
       var a = .9 - t * 1.4, r = 46 - t * 8; return [base.x + Math.sin(a) * r, y + 6 + t * 6, base.z + z - Math.cos(a) * r * .9, base.x, y - 1, base.z + z + 3]; }, function () {
@@ -1521,6 +1533,17 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     return civFigure({ name: o.name, jacket: o.jacket || [0x3a4a6a, 0x6a2a2a, 0x2a2a2e, 0x4a6a4a, 0x7a6a4a, 0x5a3a5a, 0x2a4a5a, 0x8a5a2a][i % 8], pants: o.pants || [0x2a2e38, 0x3a3630, 0x23262e][i % 3], skin: o.skin || [0xe8bf9a, 0xd8a982, 0xc99a73, 0xe2b08a, 0xb98a62][i % 5],
       hair: o.hair || HC[(i * 3) % HC.length], beard: o.beard !== undefined ? o.beard : (!fem && i % 3 === 0 ? 0x4a3a2a : null), bald: !!o.bald, female: fem, longHair: fem && o.longHair !== false, glasses: o.glasses || (i % 5 === 2 ? "round" : null), team: true, scale: o.scale || (fem ? .94 : 1) }); }
 
+  // Aussehen nach Angaben von Markus: Heiner lange graue Haare, Kinnbart und Schnäuzer, Brille; Joe rundes Gesicht, kräftig, Koteletten, Zopf, brauner Cowboyhut; Alex Basecap, Ziegenbart, Kontrabass
+  function crewLook(f, who) { var H = f.userData.head; if (!H) return; function mk(geo, col, x, y, z) { var q = new T.Mesh(geo, mat(col)); q.position.set(x, y, z); q.castShadow = true; H.add(q); return q; }
+    if (who === "heiner") { var g = 0x9e9a92; var bh = new T.Mesh(new T.CylinderGeometry(.205, .2, .32, 18, 1, true, -1.25, 2.5), lin(new T.MeshLambertMaterial({ color: g, side: T.DoubleSide }))); bh.position.set(0, 1.66, .05); H.add(bh);
+      [-1, 1].forEach(function (s) { mk(new T.BoxGeometry(.05, .2, .08), g, s * .195, 1.68, .02); }); mk(new T.BoxGeometry(.15, .028, .035), g, 0, 1.748, -.182); mk(new T.BoxGeometry(.09, .085, .06), g, 0, 1.645, -.145); }
+    if (who === "joe") { var hb = 0x4a3020, hat = 0x6e4626; H.scale.set(1.14, 1.04, 1.1); H.position.y += .05; H.position.z -= .04; f.children[0].children.forEach(function (c) { var gp = c.geometry && c.geometry.parameters; if (gp && c.geometry.type === "CylinderGeometry" && gp.radiusTop > .25 && c.position.y > 1.1 && c.position.y < 1.6) { c.scale.x *= 1.28; c.scale.z *= 1.12; } });
+      [-1, 1].forEach(function (s) { mk(new T.BoxGeometry(.03, .13, .06), hb, s * .192, 1.76, -.04); }); var pt = mk(new T.CylinderGeometry(.035, .025, .24, 8), hb, 0, 1.66, .2); pt.rotation.x = .35;
+      mk(new T.CylinderGeometry(.34, .34, .025, 22), hat, 0, 1.975, 0).scale.z = .9; mk(new T.CylinderGeometry(.15, .175, .18, 16), hat, 0, 2.07, 0).scale.z = .92; mk(new T.CylinderGeometry(.178, .178, .035, 16), 0x2e1c10, 0, 2.0, 0).scale.z = .92; }
+    if (who === "alex") { var cp = 0x1c1d22; var dome = mk(new T.SphereGeometry(.205, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), cp, 0, 1.86, 0); dome.scale.set(1, .8, 1); mk(new T.BoxGeometry(.24, .02, .17), cp, 0, 1.875, -.26); mk(new T.BoxGeometry(.06, .1, .05), 0x2a2018, 0, 1.64, -.155); } }
+  // Kontrabass: steht aufrecht, Alex greift oben den Hals und zupft unten
+  function upright() { var g = new T.Group(), wd = mat(0x7a3a1a); var bd = new T.Mesh(new T.SphereGeometry(.3, 14, 12), wd); bd.scale.set(1, 1.55, .45); bd.position.y = .62; g.add(bd); var up = new T.Mesh(new T.SphereGeometry(.22, 12, 10), wd); up.scale.set(1, 1.1, .45); up.position.y = 1.02; g.add(up);
+    box(.07, .85, .05, 0x141210, 0, 1.55, -.06, g, false); box(.1, .12, .08, 0x3a2010, 0, 2.0, -.04, g, false); box(.02, 1.2, .01, 0xd8d0b0, 0, 1.25, -.15, g, false); box(.02, .12, .02, 0x8a8a8a, 0, .06, 0, g, false); return g; }
   function buildMax() { if (MAX.built) return; MAX.built = true; var X = MAX.x, Z = MAX.z, W = MAX.w, D = MAX.d, H = 3.6, g = new T.Group(); g.position.set(X, 0, Z); scene.add(g); MAX.g = g; var PRE = scene.children.slice();
     var floorT = hallTex(function (x, w, h) { for (var i = 0; i < 16; i++) { x.fillStyle = ["#6a4a2e", "#5e4028", "#73512f", "#654529"][i % 4]; x.fillRect(0, i * h / 16, w, h / 16 - 2); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(0, (i + 1) * h / 16 - 2, w, 2); x.fillRect((i * 97) % w, i * h / 16, 2, h / 16); } }, 256, 256, [5, 4]);
     var fl = new T.Mesh(new T.PlaneGeometry(W, D), lin(new T.MeshLambertMaterial({ color: 0xffffff, map: floorT }))); fl.rotation.x = -Math.PI / 2; fl.position.y = .01; fl.receiveShadow = true; g.add(fl);
@@ -1567,7 +1590,8 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     linAll(g); mergeObjs(scene.children.filter(function (o) { return PRE.indexOf(o) < 0 && o !== MAX.keeper; }), scene);
     // Team: Betül, Claudi und Helfer (Namen mit Einverständnis)
     var claudi = crowdFigure(1, { name: "Claudi", female: true, longHair: false, hair: 0xd6bc6e, jacket: 0xcbbb9e, pants: 0x26262c, skin: 0xe2b08e, glasses: "none" });
-    var heiner = crowdFigure(3, { name: "Heiner", female: false, jacket: 0x3a4a3a }), alex = crowdFigure(6, { name: "Alex", female: false, jacket: 0x2a3a5a, beard: null }), joe = crowdFigure(9, { name: "Joe", female: false, jacket: 0x3a2a2a, beard: 0x2a2018 });
+    var heiner = crowdFigure(3, { name: "Heiner", female: false, jacket: 0x3a4a3a, hair: 0x9e9a92, beard: null, glasses: "rect" }), alex = crowdFigure(6, { name: "Alex", female: false, jacket: 0x2a3a5a, hair: 0x2a2018, beard: null, glasses: null }), joe = crowdFigure(9, { name: "Joe", female: false, jacket: 0x3a2a2a, hair: 0x4a3020, beard: null, glasses: null });
+    crewLook(heiner, "heiner"); crewLook(alex, "alex"); crewLook(joe, "joe"); MAX.joe = joe; MAX.alex = alex;
     [claudi, heiner, alex, joe].forEach(function (f) { mergeLocal(f); scene.add(f); f.visible = false; });
     MAX.crew = [{ f: betul, n: AVS.betuel.name }, { f: claudi, n: "Claudi" }, { f: heiner, n: "Heiner" }, { f: alex, n: "Alex" }, { f: joe, n: "Joe" }].map(function (c, i) { c.i = i; c.it = null; c.home = { x: X + 2 + (i % 3) * 1.3, z: Z + D / 2 - 3.6 + Math.floor(i / 3) * 1.2 }; return c; });
   }
@@ -1613,20 +1637,22 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     later(2800, function () { var X = MAX.x, Z = MAX.z, D = MAX.d, sz = -D / 2 + 2.0;
       // Band (allgemein, ohne echte Gesichter): Gesang, Gitarre, Bass, Schlagzeug
       var B = [[5.4, sz + .6, 0, "sing"], [4.2, sz + .3, 1, "git"], [7.6, sz + .3, 2, "bass"], [6.6, sz - 1.4, 3, "drum"]];
-      MAX.band = B.map(function (q, i) { var f = crowdFigure(20 + i, { female: i === 0, longHair: i === 0 }); mergeLocal(f); f.position.set(X + q[0], .47, Z + q[1]); f.rotation.y = Math.PI; if (q[3] === "git" || q[3] === "bass") { var gt = guitar(q[3] === "git" ? 0xc83a2a : 0x2a4a8a); gt.position.set(.05, 1.0, -.22); gt.rotation.z = -.9; f.children[0].add(gt); }
-        if (q[3] === "drum") f.position.y = .32; linAll(f); scene.add(f); return { f: f, kind: q[3], ph: i * 1.3 }; });
+      MAX.band = B.map(function (q, i) { var own = q[3] === "sing" ? MAX.joe : q[3] === "bass" ? MAX.alex : null, f = own || crowdFigure(20 + i, { female: false }); if (!own) mergeLocal(f); f.position.set(X + q[0], .47, Z + q[1]); f.rotation.y = Math.PI; if (q[3] === "git") { var gt = guitar(0xc83a2a); gt.position.set(.05, 1.0, -.22); gt.rotation.z = -.9; f.children[0].add(gt); } if (q[3] === "bass" && !MAX.ub) { MAX.ub = upright(); MAX.ub.position.set(.26, 0, -.4); MAX.ub.rotation.z = -.26; f.children[0].add(MAX.ub); }
+        if (q[3] === "drum") f.position.y = .32; if (!own) { linAll(f); scene.add(f); } return { f: f, kind: q[3], ph: i * 1.3 }; });
       // Publikum, Team mittendrin
       MAX.crowd = []; for (var i = 0; i < 26; i++) { var row = Math.floor(i / 6), cx = X + .2 + (i % 6) * 1.35 + (row % 2) * .6 + (Math.random() - .5) * .7, cz = Z + sz + 3.3 + row * 1.35 + (Math.random() - .5) * .6; var f = crowdFigure(40 + i); mergeLocal(f); f.position.set(cx, 0, cz); f.rotation.y = Math.atan2(-(X + 6 - cx), -(Z + sz - cz)) + (Math.random() - .5) * .3; linAll(f); scene.add(f); MAX.crowd.push({ f: f, ph: Math.random() * 6 }); }
-      MAX.crew.forEach(function (c, i) { c.f.position.set(X - 6 + i * .8, 0, Z - D / 2 + 3.3); c.f.rotation.y = Math.PI * .85; c.it = null; });
+      MAX.crew.forEach(function (c, i) { if (c.f === MAX.joe || c.f === MAX.alex) { c.it = null; return; } c.f.position.set(X - 6 + i * .8, 0, Z - D / 2 + 3.3); c.f.rotation.y = Math.PI * .85; c.it = null; });
       player.position.set(X - 3.2, 0, Z - D / 2 + 2.7); player.rotation.y = Math.PI * .7;
       MAX.hemi.intensity = .38; MAX.stageCol = 0; hudCine(true); fade(false); $("maxHud").hidden = false; $("maxSum").textContent = "0 €"; $("maxBand").textContent = "Joe Vox";
       musicStart();
       cine(26, function (t) { var e = t * t * (3 - 2 * t); return [X + 8.6 + e * .5, 3.05 - e * .45, Z + 6.2 - e * 6.4, X + 5.6 - e * .6, 1.3, Z + sz - .4]; }, function () {
         musicStop(); $("maxHud").hidden = true; MAX.sum = 3500; fade(true, "3.500 Euro", "So viel kam an diesem Abend zusammen. Mehr, als wir je gedacht hätten. Aus dem Benefiz im Max wurde Music 4 Humanity, unser Open-Air-Benefizfestival, das seither jedes Jahr stattfindet.");
-        later(7500, function () { fade(true, "2016", "Im selben Jahr gründen wir den Verein: Drei Musketiere Reutlingen e.V."); later(5500, function () { MAX.hemi.intensity = .62; finish(); }); }); }); }); }
+        later(7500, function () { fade(true, "2016", "Im selben Jahr gründen wir den Verein: Drei Musketiere Reutlingen e.V."); later(5500, function () { MAX.hemi.intensity = .62; startTor(); }); }); }); }); }
   function stepConcert(dt) { if (S.step !== "concert" || !MAX.band.length) return; var t = (S.ct = (S.ct || 0) + dt);
-    MAX.band.forEach(function (b) { var s = Math.sin(t * 8 + b.ph); b.f.children[0].position.y = Math.abs(s) * .04; var ar = b.f.userData.ar; if (!ar) return;
-      if (b.kind === "drum") { ar[0].rotation.x = 1.0 + Math.sin(t * 16) * .35; ar[1].rotation.x = 1.0 - Math.sin(t * 16) * .35; } else if (b.kind === "sing") { ar[1].rotation.x = 1.3; ar[0].rotation.x = .2 + Math.max(0, s) * .3; } else { ar[0].rotation.x = .9 + Math.sin(t * 14) * .25; ar[1].rotation.x = 1.0; } });
+    MAX.band.forEach(function (b) { var s = Math.sin(t * 8 + b.ph); b.f.children[0].position.y = Math.abs(s) * .04; var lg = b.f.userData.lg; if (lg) { lg[0].rotation.x = b.kind === "drum" ? 1.0 : 0; lg[1].rotation.x = b.kind === "drum" ? 1.0 : 0; }
+      if (b.kind === "drum") { b.f.children[0].position.y = -.33; if (!b.stool) { b.stool = new T.Mesh(new T.CylinderGeometry(.2, .22, .56, 12), mat(0x2a2a2e)); b.stool.position.set(b.f.position.x, b.f.position.y + .28, b.f.position.z - .08); scene.add(b.stool); } }
+      var ar = b.f.userData.ar; if (!ar) return;
+      if (b.kind === "drum") { ar[0].rotation.x = 1.0 + Math.sin(t * 16) * .35; ar[1].rotation.x = 1.0 - Math.sin(t * 16) * .35; } else if (b.kind === "sing") { ar[1].rotation.x = 1.3; ar[0].rotation.x = .2 + Math.max(0, s) * .3; } else if (b.kind === "bass") { ar[1].rotation.x = 1.5; ar[1].rotation.z = .4; ar[0].rotation.x = .6 + Math.sin(t * 10) * .12; ar[0].rotation.z = .55; } else { ar[0].rotation.x = .9 + Math.sin(t * 14) * .25; ar[1].rotation.x = 1.0; } });
     MAX.crowd.forEach(function (c) { var s = Math.sin(t * 8 + c.ph); c.f.children[0].position.y = Math.max(0, s) * .06; var ar = c.f.userData.ar; if (ar && c.ph > 5.2) { ar[0].rotation.x = 3.0 + Math.sin(t * 4 + c.ph) * .15; ar[1].rotation.x = c.ph > 5.6 ? 3.0 : 0; } });
     var goal = t < 13 ? 1600 * t / 13 : 1600 + 1900 * Math.min(1, (t - 13) / 12); if (goal > MAX.sum + 10) { MAX.sum = Math.round(goal / 10) * 10; $("maxSum").textContent = MAX.sum.toLocaleString("de-DE") + " €"; }
     $("maxBand").textContent = t < 13 ? "Joe Vox" : "Mister 5"; MAX.stageCol = t; }
@@ -1646,6 +1672,160 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
         MUS.next += st; MUS.step++; } }
     sched(); MUS.timer = setInterval(sched, 60); }
   function musicStop() { if (!MUS) return; clearInterval(MUS.timer); try { MUS.g.gain.setTargetAtTime(0, MUS.a.currentTime, .3); } catch (e) { } MUS = null; }
+  /* ---------- Teil 2 · Frühjahr 2016 · Inoffizielle Zeltsiedlung in Torbalı bei Izmir ----------
+     Lebensmittel verteilen und Öfen verteilen, mit dem Hinweis zu Rohr und Untergrund. Bausteine wie im Max: Stapel, Tragen zwischen den Händen, Helfer tragen mit. */
+  var TOR = { x: 6000, z: 6000, built: false, tents: [], crew: [], carry: null, food: 11, stoves: 5 };
+  function torH(x, z) { var lx = x - TOR.x, lz = z - TOR.z, r = Math.hypot(lx, lz); return .25 * Math.sin(lx * .06) * Math.cos(lz * .05) + Math.max(0, r - 70) * Math.max(0, r - 70) * .0009; }
+  function torNoise() { var W = 256, c = document.createElement("canvas"); c.width = c.height = W; var x = c.getContext("2d"), s0 = 11, r = function () { s0 = (s0 * 9301 + 49297) % 233280; return s0 / 233280; };
+    x.fillStyle = "#ececec"; x.fillRect(0, 0, W, W);
+    for (var i = 0; i < 70; i++) { var px = r() * W, py = r() * W, rd = 14 + r() * 40, col = r() < .5 ? "rgba(70,70,76,.10)" : "rgba(255,255,255,.14)"; [-W, 0, W].forEach(function (ox) { [-W, 0, W].forEach(function (oy) { var gx = px + ox, gy = py + oy; if (gx + rd < 0 || gx - rd > W || gy + rd < 0 || gy - rd > W) return; var gr = x.createRadialGradient(gx, gy, 0, gx, gy, rd); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gr; x.fillRect(gx - rd, gy - rd, rd * 2, rd * 2); }); }); }
+    for (var j = 0; j < 2200; j++) { var v = Math.floor(120 + r() * 135); x.fillStyle = "rgba(" + v + "," + v + "," + (v + 4) + "," + (.15 + r() * .35) + ")"; x.fillRect(r() * W, r() * W, 1 + r() * 2.2, 1 + r() * 2); }
+    var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(70, 70); return t; }
+  // Familien: wer friert nachts am meisten? Sechs brauchen dringend einen Ofen, es gibt nur fünf.
+  var TOR_FAM = [
+    { need: "baby", say: "Nachts ist es noch eiskalt. Unser Baby ist erst drei Monate alt.", kids: 1 },
+    { need: "none", say: "Wir sind zu zweit und haben Decken. Andere brauchen es mehr.", kids: 0 },
+    { need: "old", say: "Meine Mutter ist alt und krank. Sie kann vor Kälte nicht schlafen.", kids: 0 },
+    { need: "kids", say: "Vier Kinder in einem Zelt. Sie husten jede Nacht.", kids: 2 },
+    { need: "none", say: "Wir arbeiten auf den Feldern. Es geht schon.", kids: 0 },
+    { need: "kids", say: "Die Kleinen frieren. Wir verbrennen Plastik, das stinkt und macht krank.", kids: 2 },
+    { need: "baby", say: "Mein Sohn ist im Winter hier geboren. Er ist so klein.", kids: 1 },
+    { need: "none", say: "Wir haben einen alten Ofen. Er hält noch.", kids: 1 },
+    { need: "old", say: "Mein Vater hat ein schwaches Herz. Die Kälte macht es schlimmer.", kids: 0 },
+    { need: "none", say: "Danke, dass ihr kommt. Hier kommt sonst niemand.", kids: 1 },
+    { need: "none", say: "Lebensmittel helfen uns am meisten.", kids: 2 }];
+  function torStove(small) { var o = new T.Group(), st = mat(0x3a3c40), dk = mat(0x1e2024); var b = new T.Mesh(new T.CylinderGeometry(.24, .26, .5, 14), st); b.position.y = .4; o.add(b); box(.5, .03, .5, 0x2a2c30, 0, .66, 0, o, false);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { box(.03, .15, .03, 0x1e2024, q[0] * .17, .08, q[1] * .17, o, false); }); box(.14, .1, .02, 0x8a3a1a, 0, .38, -.255, o, false);
+    var p = new T.Mesh(new T.CylinderGeometry(.06, .06, small ? .55 : .9, 10), dk); p.position.set(0, small ? .95 : 1.12, .1); o.add(p); if (!small) { var el = new T.Mesh(new T.CylinderGeometry(.06, .06, .95, 10), dk); el.rotation.x = Math.PI / 2; el.position.set(0, 1.55, .55); o.add(el); }
+    return o; }
+  function torCarryStove() { var w = new T.Group(), st = torStove(true); st.children.forEach(function (c) { if (c.geometry && c.geometry.type === "CylinderGeometry" && c.geometry.parameters.radiusTop < .1) c.visible = false; }); st.position.set(0, -.36, 0); st.scale.setScalar(.8); w.add(st); return w; }
+  function torFood() { var o = new T.Group(); box(.5, .34, .36, 0xb08a58, 0, 0, 0, o, false); box(.51, .05, .37, 0xc8a46a, 0, .16, 0, o, false); box(.04, .345, .37, 0xd8c8a0, 0, 0, 0, o, false); return o; }
+  function torTent(i, x, z, ry, par) { var g = new T.Group(); g.position.set(x, torH(TOR.x + x, TOR.z + z), z); g.rotation.y = ry; par.add(g);
+    var tarps = [0x3a6aa8, 0x9aa0a6, 0xd8d4c8, 0x6a7a4a, 0x2f5a8a, 0xb0a890], tc = tarps[i % tarps.length], w = 3.4, d = 2.8, h = 1.9;
+    [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2], [0, -d / 2], [0, d / 2]].forEach(function (q) { var ph = q[0] === 0 ? h + .5 : h - .35; box(.08, ph, .08, 0x6a5038, q[0], ph / 2, q[1], g); });
+    var gab = new T.Shape(); gab.moveTo(-w / 2, 0); gab.lineTo(w / 2, 0); gab.lineTo(0, .85); gab.lineTo(-w / 2, 0); var gG = new T.ShapeGeometry(gab); [-1, 1].forEach(function (s) { var gm = new T.Mesh(gG, lin(new T.MeshLambertMaterial({ color: tc, side: T.DoubleSide }))); gm.position.set(0, h - .35, s * d / 2); g.add(gm); });
+    var th0 = Math.atan2(.85, w / 2), tire = new T.TorusGeometry(.3, .11, 6, 12), tM = mat(0x1c1c1e); [[-.9, -.5], [.95, .4], [-.8, .7]].forEach(function (q, k) { if (k === 2 && i % 2) return; var lx = q[0], ty = h - .35 + .85 * (1 - Math.abs(lx) / (w / 2)) + .1, tt = new T.Mesh(tire, tM); tt.position.set(lx, ty, q[1]); tt.rotation.order = "ZXY"; tt.rotation.x = Math.PI / 2; tt.rotation.z = -Math.sign(lx) * th0; g.add(tt); });
+    var sl = Math.hypot(w / 2, .85), th = Math.atan2(.85, w / 2), tm = lin(new T.MeshLambertMaterial({ color: tc, side: T.DoubleSide }));
+    [-1, 1].forEach(function (s) { var rf = new T.Mesh(new T.BoxGeometry(sl + .2, .03, d + .3), tm); rf.position.set(s * w / 4, h - .35 + .425, 0); rf.rotation.z = -s * th; rf.castShadow = true; g.add(rf);
+      var wl = new T.Mesh(new T.BoxGeometry(.03, h - .35, d), tm); wl.position.set(s * w / 2, (h - .35) / 2, 0); g.add(wl); });
+    var bw = new T.Mesh(new T.BoxGeometry(w, h - .35, .03), tm); bw.position.set(0, (h - .35) / 2, d / 2); g.add(bw);
+    [[-1, .9], [1, .9]].forEach(function (q) { var fw = new T.Mesh(new T.BoxGeometry(w / 2 - .45, h - .35, .03), tm); fw.position.set(q[0] * (w / 4 + .22), (h - .35) / 2, -d / 2); g.add(fw); });
+    var pt = new T.Mesh(new T.BoxGeometry(.9, .7, .035), mat([0xb8b0a0, 0x5a6a8a, 0x8a5a4a][i % 3])); pt.position.set((i % 2 ? -.9 : .8), 1.1, d / 2 + .02); g.add(pt); // Flicken
+    var cp = box(1.1, .02, .9, [0x8a2a2a, 0x2a4a7a, 0x7a5a2a][i % 3], 0, .02, -d / 2 - .55, g, false); cp.receiveShadow = true; // Teppich vor dem Eingang
+    box(.22, .3, .16, [0x2a6ab0, 0xe8e4d8, 0xd8a020][i % 3], w / 2 - .3, .15, -d / 2 - .3, g); var pot = new T.Mesh(new T.CylinderGeometry(.16, .14, .18, 10), mat(0x6a6e74)); pot.position.set(-w / 2 + .4, .09, -d / 2 - .35); g.add(pot);
+    for (var k = 0; k < 3; k++) box(.1, .04, .22, 0x3a2a20, -.3 + k * .3, .02, -d / 2 - .2, g, false); // Schuhe
+    return g; }
+  function torLoc(t, lx, lz) { var c = Math.cos(t.ry), sn = Math.sin(t.ry); return { x: t.x + lx * c + lz * sn, z: t.z - lx * sn + lz * c }; }
+  function buildTor() { if (TOR.built) return; TOR.built = true; var X = TOR.x, Z = TOR.z, g = new T.Group(); g.position.set(X, 0, Z); scene.add(g); TOR.g = g; 
+    // Gelände wie Nepal: Eckpunktfarben (Frühlingsgras, Felder, Schlammweg), feines Rauschen
+    var G = new T.PlaneGeometry(420, 420, 140, 140); G.rotateX(-Math.PI / 2); var gp = G.attributes.position, cols = [], c = new T.Color();
+    for (var i = 0; i < gp.count; i++) { var lx = gp.getX(i), lz = gp.getZ(i), y = torH(X + lx, Z + lz); gp.setY(i, y); var mac = .5 + .5 * Math.sin(lx * .045 + 2) * Math.cos(lz * .05 - 1);
+      c.setRGB(.36 + .06 * mac, .47 + .06 * mac, .22 + .03 * mac); // frisches Frühlingsgras
+      var field = Math.abs(lz) > 26 && Math.abs(lz) < 120 && Math.abs(lx) < 150; if (field) { var row = .5 + .5 * Math.sin(lx * 1.6); c.setRGB(.42 + .06 * row, .38 + .1 * row, .24 + .02 * row); } // Ackerreihen
+      var camp = Math.max(0, 1 - Math.max(Math.abs(lx) - 34, Math.abs(lz) - 16, 0) / 8); c.r += (.43 - c.r) * camp * .8; c.g += (.38 - c.g) * camp * .8; c.b += (.27 - c.b) * camp * .8; // zertretener Boden
+      var lane = Math.max(0, 1 - Math.abs(lz) / 3.2) * (Math.abs(lx) < 60 ? 1 : Math.max(0, 1 - (Math.abs(lx) - 60) / 6)); var road = Math.max(0, 1 - Math.abs(lz + (lx < -40 ? (lx + 40) * .0 : 0)) / 3.4) * (lx < -36 ? 1 : 0);
+      var mud = Math.max(lane, road) * .9; c.r += (.33 - c.r) * mud; c.g += (.27 - c.g) * mud; c.b += (.2 - c.b) * mud; cols.push(c.r, c.g, c.b); }
+    G.setAttribute("color", new T.Float32BufferAttribute(cols, 3)); G.computeVertexNormals(); var gr = new T.Mesh(G, new T.MeshLambertMaterial({ vertexColors: true, map: torNoise() })); gr.receiveShadow = true; g.add(gr);
+    // Zelte in zwei unregelmäßigen Reihen am Schlammweg
+    var pos = [[-26, -8, Math.PI + .08], [-19, -9, Math.PI - .1], [-12, -8.5, Math.PI + .05], [-4, -9.5, Math.PI], [4, -8, Math.PI - .08], [12, -9, Math.PI + .1], [20, -8.5, Math.PI], [-22, 8.5, -.06], [-12, 9, .08], [0, 8.5, 0], [11, 9.5, -.1]];
+    pos.forEach(function (q, i) { torTent(i, q[0], q[1], q[2], g); var fam = TOR_FAM[i];
+      var t = { i: i, x: X + q[0], z: Z + q[1], ry: q[2], need: fam.need, say: fam.say, food: false, stove: false, met: false, fam: [] }; t.door = torLoc(t, 0, -2.6);
+      OBST.push({ x: t.x, z: t.z, hw: 1.8, hd: 1.45, h: 2.2, tor: true });
+      var nF = 1 + (fam.need === "old" ? 1 : 0) + (i % 3 === 0 ? 1 : 0);
+      for (var k = 0; k < nF + fam.kids; k++) { var kid = k >= nF, f = person(30 + i * 4 + k, kid ? "k" : (k % 2 ? "w" : "m")); var lp = torLoc(t, (k % 2 ? 1 : -1) * (1.05 + Math.floor(k / 2) * .55), -1.95); f.position.set(lp.x - X, torH(lp.x, lp.z), lp.z - Z); f.rotation.y = q[2] + (k % 2 ? -.35 : .35); linAll(f); g.add(f); t.fam.push({ x: lp.x, z: lp.z }); } /* Familien stehen still: mit dem Gelände zusammenfassen, spart Draw-Calls */
+      var mk = new T.Mesh(new T.ConeGeometry(.3, .6, 4), new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: .9, depthTest: false })); mk.rotation.x = Math.PI; mk.position.set(t.x, 3.2, t.z); mk.renderOrder = 998; mk.visible = false; scene.add(mk); t.mk = mk;
+      TOR.tents.push(t); });
+    // Wäscheleinen zwischen den Zelten
+    [[-26, -19, -11], [4, 12, -11], [-22, -12, 11.2]].forEach(function (q) { var y0 = 1.6; box(.05, y0, .05, 0x6a5038, q[0], y0 / 2, q[2], g); box(.05, y0, .05, 0x6a5038, q[1], y0 / 2, q[2], g); box(Math.abs(q[1] - q[0]), .015, .015, 0xd8d8d0, (q[0] + q[1]) / 2, y0 - .05, q[2], g, false);
+      for (var k = 0; k < 6; k++) box(.4, .5, .02, [0xc83a3a, 0x3a6ab0, 0xe8e0c8, 0x6a8a3a, 0xd8a020, 0x8a4a8a][k], q[0] + (k + .7) * (q[1] - q[0]) / 7, y0 - .32, q[2], g, false); });
+    // Wasserkanister-Stelle, Feuerstelle mit Steinen
+    for (var k = 0; k < 7; k++) box(.26, .36, .18, [0x2a6ab0, 0xe8e4d8, 0xd8a020][k % 3], 26 + (k % 4) * .32, .18, -2.6 + Math.floor(k / 4) * .3, g);
+    for (var a = 0; a < 8; a++) box(.22, .16, .2, 0x7a7670, 24 + Math.cos(a * .8) * .6, .08, 4.4 + Math.sin(a * .8) * .6, g);
+    // Gewächshäuser (Folientunnel) und Pappelreihen wie rund um Torbalı
+    var foil = lin(new T.MeshLambertMaterial({ color: 0xe8ecef, transparent: true, opacity: .82, side: T.DoubleSide }));
+    var tuG = new T.CylinderGeometry(2.6, 2.6, 30, 14, 1, true, 0, Math.PI); tuG.rotateZ(Math.PI / 2); tuG.rotateY(Math.PI / 2);
+    for (var r = 0; r < 6; r++) [-1, 1].forEach(function (s) { var tu = new T.Mesh(tuG, foil); tu.position.set(-66 + r * 7, 0, s * (62 + (r % 2) * 3)); g.add(tu); });
+    var pop = new T.ConeGeometry(1.2, 11, 7), popM = mat(0x4a6a34), trk = mat(0x5a4a38);
+    for (var p = 0; p < 26; p++) { var px = -110 + p * 9, pz = p % 2 ? -30 : 34; if (Math.abs(px) < 40 && Math.abs(pz) < 20) continue; var pm = new T.Mesh(pop, popM); pm.position.set(px, 6.2 + torH(X + px, Z + pz), pz); pm.castShadow = true; g.add(pm); box(.3, 1.4, .3, trk, px, .7 + torH(X + px, Z + pz), pz, g); }
+    var olg = new T.IcosahedronGeometry(1.7, 1); olg.scale(1.25, .8, 1.2); for (var o2 = 0; o2 < 14; o2++) { var ox = (o2 % 7 - 3) * 22 + 6, oz = o2 < 7 ? -70 : 72; var om = new T.Mesh(olg, mat(0x6f7d58)); om.position.set(ox, 2.6 + torH(X + ox, Z + oz), oz); g.add(om); box(.3, 2.2, .3, trk, ox, 1.1 + torH(X + ox, Z + oz), oz, g); }
+    // Hügel am Horizont (ohne Nebel, wie in der Bucht)
+    var hms = [0x7a7766, 0x6e7262, 0x84806e].map(function (c) { return new T.MeshLambertMaterial({ color: c, flatShading: true, fog: false }); });
+    for (var hh = 0; hh < 12; hh++) { var an = hh / 12 * Math.PI * 2 + .2, dd = 300 + (hh % 3) * 40, wv = 90 + (hh % 4) * 25; var hc = new T.Mesh(new T.ConeGeometry(wv, wv * .38, 12, 3), hms[hh % 3]); hc.position.set(Math.cos(an) * dd, wv * .19 + 4, Math.sin(an) * dd); hc.rotation.y = an; g.add(hc); }
+    mergeObjs([g], g);
+    // Stapel am Van: Lebensmittel links, Öfen rechts
+    TOR.van = { x: X - 37, z: Z + .4 }; TOR.foodPile = { x: X - 30.6, z: Z - 2.4 }; TOR.stovePile = { x: X - 30.6, z: Z + 2.6 };
+    TOR.foodObjs = []; for (var f0 = 0; f0 < TOR.food; f0++) { var fo = torFood(); fo.position.set(TOR.foodPile.x + (f0 % 3) * .55 - .55, .17 + Math.floor(f0 / 3) * .35, TOR.foodPile.z); linAll(fo); scene.add(fo); TOR.foodObjs.push(fo); }
+    TOR.stoveObjs = []; for (var s0 = 0; s0 < TOR.stoves; s0++) { var so = torStove(true); so.position.set(TOR.stovePile.x + (s0 % 3) * .62 - .62, 0, TOR.stovePile.z + Math.floor(s0 / 3) * .62); linAll(so); scene.add(so); TOR.stoveObjs.push(so); }
+    OBST.push({ x: TOR.foodPile.x, z: TOR.foodPile.z, hw: .9, hd: .45, h: 1.2, tor: true }); OBST.push({ x: TOR.stovePile.x, z: TOR.stovePile.z + .3, hw: .95, hd: .7, h: .9, tor: true });
+    // Kinder, die neugierig zuschauen
+    TOR.kids = []; for (var kk = 0; kk < 5; kk++) { var kf = person(70 + kk, "k"); mergeLocal(kf); kf.position.set(X - 4 + kk * 3.1, 0, Z + (kk % 2 ? 2.4 : -2.4)); linAll(kf); scene.add(kf); TOR.kids.push({ f: kf, ph: kk * 1.7, hx: kf.position.x, hz: kf.position.z }); }
+  }
+  function torMood() { setMood("day", "dusk", .35); }
+  function startTor() { buildTor(); musicStop(); S.zone = "tor"; S.ph = PH.TOR; S.step = "torIntro"; S.tor = { food: 0, stoves: 0, hint: 0, needyGot: 0, noneGot: 0, babyMissed: 0 }; S.carry = null; carryM.visible = false;
+    if (MAX.hemi) MAX.hemi.visible = false; if (typeof maxRoomLights === "function") maxRoomLights(false); WORLD.sun.visible = true; WORLD.rain.visible = false; torMood();
+    if (MAX.crew) MAX.crew.forEach(function (c) { c.f.visible = false; }); if (MAX.band) MAX.band.forEach(function (b) { b.f.visible = false; }); if (MAX.crowd) MAX.crowd.forEach(function (c) { c.f.visible = false; }); $("maxHud").hidden = true;
+    // Van an der Einfahrt
+    CAR.x = TOR.van.x; CAR.z = TOR.van.z; CAR.h = -Math.PI / 2; CAR.v = 0; CAR.door = CAR.doorWant = 0; OBST = OBST.filter(function (o) { return !o.van; }); OBST.push({ x: CAR.x, z: CAR.z, hw: 3.1, hd: 1.15, h: 2.6, van: true }); if (VANG) { VANG.visible = true; placeVan(); }
+    var claudi = MAX.crew && MAX.crew[1] ? MAX.crew[1].f : null; TOR.crew = [{ f: betul, n: AVS.betuel.name }].concat(claudi ? [{ f: claudi, n: "Claudi" }] : []); TOR.crew.forEach(function (c, i) { c.f.visible = true; c.it = null; c.st = 0; c.home = { x: TOR.x - 28.4, z: TOR.z - 3.6 + i * 7.2 }; c.f.position.set(c.home.x, torH(c.home.x, c.home.z), c.home.z); c.f.rotation.y = -Math.PI / 2; });
+    ali.visible = true; ali.position.set(TOR.x - 26.2, torH(TOR.x - 26.2, TOR.z + 2.8), TOR.z + 2.8); player.visible = true; pl.x = TOR.x - 27.6; pl.z = TOR.z - .6; pl.yaw = -Math.PI / 2; look.yaw = -Math.PI / 2; look.pitch = .3; snapCam();
+    $("hudL").textContent = "TORBALI · 2016"; S.t = 0; fade(false); hudCine(true); if (typeof FILM !== "undefined") FILM.bars(true, "Torbalı bei Izmir", "Frühjahr 2016");
+    var X = TOR.x, Z = TOR.z; cine(10, function (t) { var e = t * t * (3 - 2 * t), a = -2.4 + e * 1.6; return [X + Math.cos(a) * 34, 14 - e * 7, Z + Math.sin(a) * 30, X - 6 + e * 4, 1.2, Z]; }, function () {
+      if (typeof FILM !== "undefined") FILM.bars(false); hudCine(false); S.step = "tor"; snapCam();
+      obj("Teil 2 · Torbalı", "Lebensmittel und Öfen an die Familien verteilen");
+      talk("Ali", "Hier leben fast nur Syrer. Viele sind nicht gemeldet, aus Angst. Offiziell gibt es sie nicht, und Hilfe kommt kaum an.", 9000);
+      later(9500, function () { learn("Inoffizielle Zeltsiedlungen", "In Torbalı bei Izmir leben fast nur Syrerinnen und Syrer in selbstgebauten Zelten. Viele sind nicht gemeldet, weil sie Repressalien fürchten. Offiziell gibt es sie damit nicht, und sie bekommen kaum Unterstützung. Genaue Zahlen gibt es nicht. Unser Team schätzt, dass landesweit 1 bis 1,2 Millionen Menschen so leben."); });
+      later(10200, function () { talk(AVS.betuel.name, "Wir haben nur fünf Öfen dabei. Sprich mit den Familien: Wer friert nachts am meisten?", 7000); }); }); }
+  function torLeft() { return { food: TOR.foodObjs.filter(function (o) { return o.visible; }).length, stoves: TOR.stoveObjs.filter(function (o) { return o.visible; }).length }; }
+  function torNearTent(r) { var best = null, bd = r || 2.6; TOR.tents.forEach(function (t) { var d = Math.hypot(pl.x - t.door.x, pl.z - t.door.z); if (d < bd) { bd = d; best = t; } }); return best; }
+  function torNeedTxt(t) { return { baby: "Familie mit Baby", old: "alter, kranker Mensch", kids: "viele kleine Kinder", none: "kommt zurecht" }[t.need]; }
+  function torPrompt() { if (S.step !== "tor") return ""; var ld = TOR.carry, t = torNearTent(2.6);
+    if (ld) { if (t) { if (ld.k === "food") return t.food ? "Diese Familie hat schon ein Paket" : t.res ? "Claudi oder Betül bringen hier gerade ein Paket hin" : "Aktion: Lebensmittelpaket übergeben"; return t.stove ? "Diese Familie hat schon einen Ofen" : "Aktion: Ofen übergeben (" + torNeedTxt(t) + ")"; }
+      if (near(pl, ld.k === "food" ? TOR.foodPile : TOR.stovePile, 2.2)) return "Aktion: zurücklegen"; return ""; }
+    var L = torLeft(); if (near(pl, TOR.foodPile, 2.2) && L.food) return "Aktion: Lebensmittelpaket nehmen (" + L.food + ")"; if (near(pl, TOR.stovePile, 2.2) && L.stoves) return "Aktion: Ofen nehmen (" + L.stoves + ")";
+    if (t && !t.met) return "Aktion: Mit der Familie sprechen"; return ""; }
+  function torTake(k) { var src = k === "food" ? TOR.foodObjs : TOR.stoveObjs, o0 = null; for (var i = src.length - 1; i >= 0; i--) if (src[i].visible) { o0 = src[i]; break; } if (!o0) return; o0.visible = false; var o = k === "food" ? torFood() : torCarryStove(); linAll(o); player.children[0].add(o); TOR.carry = { k: k, o: o, src: o0 }; S.carry = "tor"; click(); }
+  function torDrop() { var ld = TOR.carry; if (!ld) return; player.children[0].remove(ld.o); TOR.carry = null; S.carry = null; gripRelease(player); }
+  function torAct() { if (S.step !== "tor") return; var ld = TOR.carry, t = torNearTent(2.6);
+    if (ld) { if (t && ld.k === "food" && !t.food && !t.res) { torDrop(); t.food = true; S.tor.food++; thump(); torFoodAt(t); talk("Familie", ["Danke. Das reicht für viele Tage.", "Gott segne euch.", "Endlich wieder Reis und Öl."][t.i % 3], 3500); torCheck(); return; }
+      if (t && ld.k === "stove" && !t.stove) { torGiveStove(t); return; }
+      if (near(pl, ld.k === "food" ? TOR.foodPile : TOR.stovePile, 2.2)) { ld.src.visible = true; torDrop(); } return; }
+    if (near(pl, TOR.foodPile, 2.2) && torLeft().food) { torTake("food"); torHelpers(); return; }
+    if (near(pl, TOR.stovePile, 2.2) && torLeft().stoves) { torTake("stove"); return; }
+    if (t && !t.met) { t.met = true; talk("Familie · Ali übersetzt", t.say, 6000); } }
+  function torFoodAt(t) { var o = torFood(), p = torLoc(t, -.75, -1.62); o.position.set(p.x, torH(p.x, p.z) + .17, p.z); o.rotation.y = t.ry; linAll(o); scene.add(o); }
+  function torGiveStove(t) { t.met = true; var nd = torNeedTxt(t);
+    choice("Ofen übergeben?", nd.charAt(0).toUpperCase() + nd.slice(1), "„" + t.say + "“ Ali übersetzt. Ihr habt nur fünf Öfen. Was machst du?",
+      ["Ofen übergeben und dazusagen: „Ihr wisst selbst am besten, wo er hinkommt. Nur zwei Dinge: Stellt ihn auf Steine oder ein Blech, nicht auf den Teppich. Und führt das Rohr mit Abstand durch die Zeltwand.“", "Ofen übergeben: „Hier, euer Ofen. Viel Glück!“", "Doch nicht: Den Ofen behalten und erst mit anderen Familien sprechen"], function (i) {
+        if (i === 2) { talk("Ali", "Gut. Hör dich ruhig um, dann entscheiden wir.", 3500); return; }
+        torDrop(); t.stove = true; S.tor.stoves++; if (t.need === "none") S.tor.noneGot++; else S.tor.needyGot++; thump(); torStoveAt(t);
+        if (i === 0) { S.tor.hint++; talk("Familie · Ali übersetzt", "Danke. Darauf achten wir.", 3500); }
+        else talk(AVS.betuel.name, "Sag ihnen noch kurz das mit dem Rohr und dem Untergrund. Ali übersetzt es. Sie wissen es meist selbst, aber erinnern schadet nicht.", 7000);
+        if (t.need === "none") later(i === 0 ? 3800 : 7400, function () { talk(AVS.betuel.name, "Die Familie kommt eigentlich zurecht. Hoffentlich reichen die anderen Öfen für die, die nachts am meisten frieren.", 6500); });
+        if (!S.tor.card) { S.tor.card = true; later(t.need === "none" ? 10600 : (i === 0 ? 3800 : 7400), function () { learn("Ofen im Zelt", "Die Familien wissen meist selbst, wie ein Ofen sicher steht. Kohlenmonoxid-Melder kann sich hier niemand leisten. Deshalb geben wir bei jeder Verteilung zwei Hinweise: das Rohr mit Sicherheitsabstand durch die Zeltwand führen und den Ofen auf einen nicht brennbaren Untergrund stellen."); }); }
+        torCheck(); }); }
+  function torStoveAt(t) { var o = new T.Group(), st = mat(0x3a3c40), dk = mat(0x1e2024), p = torLoc(t, 1.0, .3); o.position.set(p.x, torH(p.x, p.z), p.z); o.rotation.y = t.ry;
+    box(.8, .06, .8, 0x8a8680, 0, .03, 0, o, false); var b = new T.Mesh(new T.CylinderGeometry(.24, .26, .5, 14), st); b.position.y = .36; o.add(b); box(.5, .03, .5, 0x2a2c30, 0, .62, 0, o, false); box(.14, .1, .02, 0x8a3a1a, 0, .36, -.255, o, false);
+    var cy = function (r, l, x, y, z, rx, m) { var c = new T.Mesh(new T.CylinderGeometry(r, r, l, 10), m || dk); c.position.set(x, y, z); c.rotation.x = rx || 0; o.add(c); return c; };
+    cy(.07, .62, 0, .94, .1); cy(.07, 1.5, 0, 1.22, .8, Math.PI / 2); cy(.2, .16, 0, 1.22, 1.1, Math.PI / 2, mat(0x9a9ea4)); cy(.07, 1.45, 0, 1.9, 1.52); cy(.12, .06, 0, 2.64, 1.52, 0, mat(0x9a9ea4));
+    linAll(o); scene.add(o); t.stoveObj = o; }
+  function torHelpers() { TOR.crew.forEach(function (c) { if (c.it) return; var o0 = null; for (var i = TOR.foodObjs.length - 1; i >= 0; i--) if (TOR.foodObjs[i].visible) { o0 = TOR.foodObjs[i]; break; } if (!o0) return; var tg = TOR.tents.filter(function (t) { return !t.food && !t.res; }).sort(function (a, b) { return c === TOR.crew[0] ? a.x - b.x : b.x - a.x; })[0]; if (!tg) return; tg.res = true; o0.visible = false; c.it = { src: o0, t: tg }; c.st = 0; });
+    if (!S.tor.helpHint) { S.tor.helpHint = true; later(1200, function () { talk("Claudi", "Ich bring die Pakete auf der anderen Seite rum.", 4000); }); } }
+  function stepTor(dt) { var rx = pl.x - TOR.x, rz = pl.z - TOR.z, rr = Math.hypot(rx, rz); TOR.edgeT = (TOR.edgeT || 0) - dt; if (rr > 61.5 && S.step === "tor" && TOR.edgeT < 0) { TOR.edgeT = 12; talk("Ali", "Weiter draußen sind nur Felder. Die Familien sind hier im Lager.", 3500); }
+    if (S.step === "tor") follow(ali, pl, dt, mateOff(MATES[1]));
+    TOR.crew.forEach(function (c) { var f = c.f; if (!c.it) { follow(f, c.home, dt, { x: 0, z: 0 }, 3); return; }
+      if (c.st === 0) { follow(f, TOR.foodPile, dt, { x: 1.2, z: 0 }, 3.4); if (Math.hypot(f.position.x - TOR.foodPile.x - 1.2, f.position.z - TOR.foodPile.z) < 2.4) { var o = torFood(); linAll(o); f.children[0].add(o); c.o = o; c.st = 1; } }
+      else { follow(f, c.it.t.door, dt, { x: 0, z: 0 }, 3.2); if (Math.hypot(f.position.x - c.it.t.door.x, f.position.z - c.it.t.door.z) < 2.4) { f.children[0].remove(c.o); c.o = null; gripRelease(f); var t = c.it.t; c.it = null; t.res = false; if (!t.food) { t.food = true; S.tor.food++; thump(); torFoodAt(t); } torCheck(); } } });
+    TOR.kids.forEach(function (k) { var tt = (S.t || 0) + k.ph, tx = k.hx + Math.sin(tt * .5) * 1.2, tz = k.hz + Math.cos(tt * .37) * .8, p = k.f.position, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz); if (d > .05) { p.x += dx * Math.min(1, dt * 1.5); p.z += dz * Math.min(1, dt * 1.5); k.f.rotation.y = Math.atan2(-dx, -dz); walkAnimP(k.f, Math.min(2, d * 2), dt); } p.y = torH(p.x, p.z); });
+    var ld = TOR.carry; TOR.tents.forEach(function (t) { t.mk.visible = S.step === "tor" && !!ld && (ld.k === "food" ? !t.food && !t.res : !t.stove); t.mk.position.y = 3.2 + Math.sin(S.t * 3 + t.i) * .12; }); }
+  function torGrip() { if (TOR.carry) carryGrip(player, TOR.carry.o, 1.0, .14, -.05); TOR.crew.forEach(function (c) { if (c.o) carryGrip(c.f, c.o, 1.0, .14, -.05); }); }
+  function torNav() { if (S.step !== "tor") return null; var ld = TOR.carry; if (ld) { var best = null, bd = 1e9; TOR.tents.forEach(function (t) { if (ld.k === "food" ? t.food || t.res : t.stove) return; var d = Math.hypot(pl.x - t.door.x, pl.z - t.door.z); if (d < bd) { bd = d; best = t.door; } }); return best; }
+    var L = torLeft(); if (L.food) return TOR.foodPile; if (L.stoves) return TOR.stovePile; return null; }
+  function torCheck() { var L = torLeft(), carried = TOR.crew.some(function (c) { return !!c.it; }) || !!TOR.carry;
+    obj("Teil 2 · Torbalı", "Noch " + L.food + " Lebensmittelpakete und " + L.stoves + " Öfen");
+    if (L.food || L.stoves || carried || S.step !== "tor") return; S.step = "torEnd";
+    S.tor.babyMissed = TOR.tents.filter(function (t) { return t.need !== "none" && !t.stove; }).length;
+    later(1500, function () { talk("Ali", "Danke. Für viele hier ist das die erste Hilfe seit Monaten. Und im nächsten Winter wird es wieder kalt.", 8000);
+      later(8500, function () { fade(true, "Reutlingen", "Ein paar Wochen später."); later(3200, function () { var end = function () { fade(false); finish(); }; if (typeof story === "function" && COMX.st.epilog) story("epilog", end); else end(); }); }); }); }
 
   /* ---------- Eingabe ---------- */
   addEventListener("keydown", function (e) { keys[e.code] = true; if (e.code === "KeyE" || e.code === "Space") { e.preventDefault(); if (!e.repeat) act(); } });
@@ -1673,14 +1853,14 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   function stepRain(dt) { var c = cam.position; WORLD.rain.position.set(Math.round(c.x / 4) * 4 - 0, 0, Math.round(c.z / 4) * 4 - 40); for (var i = 0; i < rainPos.count; i += 2) { var y = rainPos.getY(i) - dt * 14; if (y < -2) y += 42; rainPos.setY(i, y); rainPos.setY(i + 1, y - .9); } rainPos.needsUpdate = true; }
   function camRay(fx, fz, dist, hy) { // Kamera nicht hinter Wände: Strahl vom Kopf zur Kamera gegen die Hindernisse
     var gy = hgt(pl.x, pl.z); camRay.up = 0; for (var i = 1; i <= 20; i++) { var t = i / 20 * dist, px = pl.x + fx * t, pz = pl.z + fz * t, py = gy + 1.4 + (hy - 1.4) * t / dist;
-      for (var k = 0; k < OBST.length; k++) { var o = OBST[k]; if (o.off) continue; if (py < hgt(o.x, o.z) + (o.h || 3) && Math.abs(px - o.x) < o.hw + .6 && Math.abs(pz - o.z) < o.hd + .6) { if (t - .5 < 1.1) { camRay.up = Math.max(gy + 4.2, Math.min(gy + 6, hgt(o.x, o.z) + (o.h || 3) + 1.2)); return .9; } return t - .5; } }
-      if (((S.zone === "hall" && (Math.abs(px - HALL.x) > 17.4 || Math.abs(pz - HALL.z) > 11.4)) || (S.zone === "max" && (Math.abs(px - MAX.x) > MAX.w / 2 - .4 || Math.abs(pz - MAX.z) > MAX.d / 2 - .4)))) return Math.max(1.3, t - .5); } return dist; }
+      for (var k = 0; k < OBST.length; k++) { var o = OBST[k]; if (o.off) continue; if (py < hgt(o.x, o.z) + (o.h || 3) && Math.abs(px - o.x) < o.hw + .6 && Math.abs(pz - o.z) < o.hd + .6) { if (t - .5 < 1.1) { camRay.up = Math.max(gy + 4.0, Math.min(gy + 5, hgt(o.x, o.z) + (o.h || 3) + 1.3)); return Math.min(dist, Math.max(.25, t - .6)); /* über die Figur, nicht über das Hindernis */ } /* über das Hindernis, aber nicht senkrecht von oben */ return t - .5; } }
+      if (((S.zone === "hall" && (Math.abs(px - HALL.x) > 17.4 || Math.abs(pz - HALL.z) > 11.4)) || (S.zone === "max" && (Math.abs(px - MAX.x) > MAX.w / 2 - .4 || Math.abs(pz - MAX.z) > MAX.d / 2 - .4)))) { if (t - .5 < 1.6) camRay.up = gy + (S.zone === "max" ? 3.05 : 4.2); return Math.max(.3, t - .5); } } return dist; }
   function step(dt) {
     if (!S || S.pause) return;
     if (S.ph !== PH.BAY && S.ph !== PH.EMPTY) beacon.visible = false;
     if (S.ph === PH.NIGHT) { stepNight(dt); return; }
     if (S.ph === PH.MAX && S.step === "concert") { stepConcert(dt); return; }
-    if (S.ph !== PH.BAY && S.ph !== PH.EMPTY && S.ph !== PH.HALL && S.ph !== PH.COAST && S.ph !== PH.MAX) return;
+    if (S.ph !== PH.BAY && S.ph !== PH.EMPTY && S.ph !== PH.HALL && S.ph !== PH.COAST && S.ph !== PH.MAX && S.ph !== PH.TOR) return;
     var sig = JSON.stringify(S.stock); if (sig !== S.sig) { S.sig = sig; cargoUpdate(); }
     CAR.doorWant = S.step === "dist" && !S.drive && near(pl, vanRear(), 5) ? 1 : 0; stepVanDoors(dt);
     if (S.drive) { S.t += dt; stepDrive(dt); if (S.ph === PH.COAST) { stepCoast(dt); return; } if (S.step === "dist") MATES.forEach(function (m) { m.f.position.set(CAR.x, -50, CAR.z); }); return; }
@@ -1688,9 +1868,9 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     arrowTurn(dt); var mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y, L = Math.hypot(mx, mz); if (L > 1) { mx /= L; mz /= L; L = 1; }
     var sp = plMove(mx, mz, L, (runHold || keys.ShiftLeft) ? 9 : 5.4, dt, false, function () { collide(pl, .4); }, 16);
     player.position.set(pl.x, hgt(pl.x, pl.z), pl.z); player.rotation.y = pl.yaw; walkAnimP(player, sp, dt); if (S.carry) holdArms(player, true); if (sp > .4) footsteps(player, "stP", 1, true);
-    if (S.ph === PH.MAX) stepMax(dt); else if (S.ph === PH.HALL) { stepCart(dt); follow(betul, pl, dt, mateOff(MATES[0])); } else if (S.step === "dist") stepMates(dt); else { follow(betul, pl, dt, mateOff(MATES[0])); if (S.step === "empty") follow(ali, ali.position, dt, { x: 0, z: 0 }); }
+    if (S.ph === PH.TOR) stepTor(dt); else if (S.ph === PH.MAX) stepMax(dt); else if (S.ph === PH.HALL) { stepCart(dt); follow(betul, pl, dt, mateOff(MATES[0])); } else if (S.step === "dist") stepMates(dt); else { follow(betul, pl, dt, mateOff(MATES[0])); if (S.step === "empty") follow(ali, ali.position, dt, { x: 0, z: 0 }); }
     var pr = prompt(); $("prompt").hidden = !pr; $("prompt").textContent = pr; $("bAct").classList.toggle("go", !!pr);
-    var tg = null; if (S.ph === PH.MAX) tg = maxNav(); else if (S.ph === PH.HALL && 500 - spentNow() < 10) tg = HALL.kasse; else if (S.step === "ali" || S.step === "empty") tg = ali.position; else if (S.step === "dist") { if (!S.carry) tg = vanRear(); else if (S.carry === "med" && S.sickHint) tg = GROUPS.filter(function (g) { return g.sick; })[0].door; }
+    var tg = null; if (S.ph === PH.TOR) tg = torNav(); else if (S.ph === PH.MAX) tg = maxNav(); else if (S.ph === PH.HALL && 500 - spentNow() < 10) tg = HALL.kasse; else if (S.step === "ali" || S.step === "empty") tg = ali.position; else if (S.step === "dist") { if (!S.carry) tg = vanRear(); else if (S.carry === "med" && S.sickHint) tg = GROUPS.filter(function (g) { return g.sick; })[0].door; }
     if (!tg && S.step === "dist" && S.carry) { var bg = null, bd = 1e9; GROUPS.forEach(function (g) { if (openNeeds(g).indexOf(S.carry) >= 0 || (S.carry === "med" && g.sick && !S.sickDone)) { var d = Math.hypot(g.door.x - pl.x, g.door.z - pl.z); if (d < bd) { bd = d; bg = g; } } }); if (!bg && (S.carry !== "med" || S.sickDone)) GROUPS.forEach(function (g) { var d = Math.hypot(g.door.x - pl.x, g.door.z - pl.z); if (d < bd) { bd = d; bg = g; } }); if (bg) tg = bg.door; }
     NAV = tg ? { x: tg.x, z: tg.z, px: pl.x, pz: pl.z } : null;
     if (tg && (pr || near(pl, tg, 2.4))) tg = null; beacon.visible = !!tg; if (tg) beacon.position.set(tg.x, hgt(tg.x, tg.z) + 3.4 + Math.sin(S.t * 3) * .2, tg.z);
@@ -1698,10 +1878,10 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   var SHF = 0, FT = 0, PRT = 0, PRA = 16, PRN = 0;
   function frame(now) {
     requestAnimationFrame(frame); var dt = Math.min(.05, (now - last) / 1000) * (window.__TS || 1); last = now;
-    if (S && $("ovStart").hidden) { step(dt); separate(); gripPass(); if (S.ph === PH.MAX && S.step !== "concert") maxGrip(); }
+    if (S && $("ovStart").hidden) { step(dt); separate(); gripPass(); if (S.ph === PH.MAX && S.step !== "concert") maxGrip(); if (S.ph === PH.TOR) torGrip(); }
     stepRain(dt);
     WORLD.SKYG.position.set(cam.position.x, 0, cam.position.z); WORLD.SKYG.visible = !(S && (S.zone === "hall" || S.zone === "max")) && !(typeof FLY !== "undefined" && !!FLY.g && FLY.g.visible);
-    FX.step(dt, S && S.drive ? CAR.x : pl.x, S && S.drive ? CAR.z : pl.z, !S || S.ph === PH.EMPTY || S.zone === "hall" || S.zone === "max" || (typeof FLY !== "undefined" && !!FLY.g && FLY.g.visible));
+    FX.step(dt, S && S.drive ? CAR.x : pl.x, S && S.drive ? CAR.z : pl.z, !S || S.ph === PH.EMPTY || S.zone === "hall" || S.zone === "max" || S.zone === "tor" || (typeof FLY !== "undefined" && !!FLY.g && FLY.g.visible));
     if (TOUCH) { R.shadowMap.autoUpdate = false; SHF = (SHF + 1) % 2; if (!SHF) R.shadowMap.needsUpdate = true; }
     FT = (FT || 0) + dt; if (FT > .12) { FT = 0; var fx0 = S && S.drive ? CAR.x : pl.x, fz0 = S && S.drive ? CAR.z : pl.z; updateFires(fx0, fz0, !S || S.ph === PH.EMPTY, S && S.zone === "max" ? MAX.lights : S && S.zone === "hall" ? HALL.lights : null); }
     if (!window.__TS) { var rd = (now - (PRT || now)); PRT = now; if (rd > 0 && rd < 200) { PRA = (PRA || 16) * .97 + rd * .03; PRN = (PRN || 0) + 1; if (PRN > 150 && PRA > 26 && R.getPixelRatio() > 1) { PRN = 0; R.setPixelRatio(Math.max(1, R.getPixelRatio() - .25)); resize(); } } }
@@ -1711,10 +1891,13 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
     if (CINE) { CINE.t += dt; var cq = CINE.f(Math.min(1, CINE.t / CINE.dur)); cam.position.set(cq[0], cq[1], cq[2]); cam.lookAt(cq[3], cq[4], cq[5]); if (CINE.t >= CINE.dur) { var ce = CINE.end; CINE = null; if (ce) ce(); } }
     else if (S && S.drive && COCK.on) { /* Kamera sitzt im Cockpit, gesetzt in stepCockpit */ }
     else if (S && S.drive) { var hx = -Math.sin(CAR.h), hz = -Math.cos(CAR.h), cx = CAR.x + hx * 10, cz = CAR.z + hz * 10, cy = hgt(CAR.x, CAR.z) + 4.2; camP.x += (cx - camP.x) * Math.min(1, dt * 4); camP.z += (cz - camP.z) * Math.min(1, dt * 4); camP.y += (Math.max(cy, hgt(camP.x, camP.z) + 1.5) - camP.y) * Math.min(1, dt * 4); cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(CAR.x, hgt(CAR.x, CAR.z) + 1.6, CAR.z); }
-    else if (S && (S.ph === PH.BAY || S.ph === PH.EMPTY || S.ph === PH.HALL || S.ph === PH.MAX)) { var fx = Math.sin(look.yaw), fz = Math.cos(look.yaw), gy = hgt(pl.x, pl.z), h = gy + Math.max(1.2, 2.7 + Math.sin(look.pitch) * camD * .7), kp = 1 - Math.exp(-dt * 30);
+    else if (S && (S.ph === PH.BAY || S.ph === PH.EMPTY || S.ph === PH.HALL || S.ph === PH.MAX || S.ph === PH.TOR)) { var fx = Math.sin(look.yaw), fz = Math.cos(look.yaw), gy = hgt(pl.x, pl.z), h = gy + Math.max(1.2, 2.7 + Math.sin(look.pitch) * camD * .7), kp = 1 - Math.exp(-dt * 30);
       var dd = camRay(fx, fz, camD, h - gy), cdU = camRay.d = (camRay.d || camD) + (dd - (camRay.d || camD)) * (1 - Math.exp(-dt * (dd < (camRay.d || camD) ? 14 : 2.5)));
       camP.x += (pl.x + fx * cdU - camP.x) * kp; camP.y += (gy + 1.4 + (h - gy - 1.4) * cdU / camD - camP.y) * kp; camP.z += (pl.z + fz * cdU - camP.z) * kp; camL.x += (pl.x - camL.x) * kp; camL.z += (pl.z - camL.z) * kp;
-      if (camRay.up) camP.y += (camRay.up - camP.y) * Math.min(1, dt * 10); camP.y = Math.max(camP.y, hgt(camP.x, camP.z) + .6); if (S.zone === "max") camP.y = Math.min(camP.y, 3.25); else if (S.zone === "hall") camP.y = Math.min(camP.y, 6.6); cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, gy + 1.5, camL.z); }
+      /* Höhe über Hindernissen mit Nachlauf halten, sonst springt die Kamera jedes Bild zwischen oben und hinten (Flackern) */
+      if (camRay.up) { camRay.upY = Math.max(camRay.upY && camRay.hold > 0 ? camRay.upY : 0, camRay.up); camRay.hold = .8; } else camRay.hold = (camRay.hold || 0) - dt;
+      if (camRay.hold > 0 && camRay.upY) { camRay.cy = (camRay.cy || camP.y) + (camRay.upY - (camRay.cy || camP.y)) * Math.min(1, dt * 6); camP.y = Math.max(camP.y, camRay.cy); } else { camRay.upY = 0; camRay.cy = camP.y; } camP.y = Math.max(camP.y, hgt(camP.x, camP.z) + .6); if (S.zone === "max") camP.y = Math.min(camP.y, 3.25); else if (S.zone === "hall") camP.y = Math.min(camP.y, 6.6); var RMc = S.zone === "max" ? { x: MAX.x, z: MAX.z, w: MAX.w, d: MAX.d } : S.zone === "hall" ? { x: HALL.x, z: HALL.z, w: 35.6, d: 23.6 } : null; if (RMc) { camP.x = Math.max(RMc.x - RMc.w / 2 + .35, Math.min(RMc.x + RMc.w / 2 - .35, camP.x)); camP.z = Math.max(RMc.z - RMc.d / 2 + .35, Math.min(RMc.z + RMc.d / 2 - .35, camP.z)); } cam.position.set(camP.x, camP.y, camP.z); cam.lookAt(camL.x, gy + 1.5, camL.z);
+      /* Begleiter direkt vor der Kamera ausblenden, damit sie nicht das Bild füllen */ MATES.forEach(function (m) { var dc = Math.hypot(m.f.position.x - camP.x, m.f.position.z - camP.z), near0 = dc < .95 && Math.abs(camP.y - (m.f.position.y + 1.2)) < 1.3; if (near0 && m.f.visible) { m.f.visible = false; m.camHid = true; } else if (!near0 && m.camHid) { m.f.visible = true; m.camHid = false; } }); }
     navDraw(); R.render(scene, cam);
   }
   var _nv = new T.Vector3();
@@ -1727,7 +1910,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   $("bGo").onclick = function () { ac(); wind(); sndInit(); $("ovStart").hidden = true; CINE = null; reset(); };
   $("bAgain").onclick = function () { $("ovEnd").hidden = true; setDark(false); clearPeople(); reset(); };
   cine(1e9, function (t) { var a = .4 + t * 1e9 * .015; return [-12 + Math.sin(a) * 40, 14, 45 + Math.cos(a) * 40, -20, 2, 40]; });
-  window.__m0 = { snd: function () { return SND.ok ? [SND.a.state, SND.rain.g.gain.value, SND.roof.g.gain.value, SND.wave.g.gain.value, SND.fire.g.gain.value, SND.cab.g.gain.value].map(function (v) { return typeof v === 'number' ? +v.toFixed(3) : v; }) : null; }, S: function () { return S; }, pl: pl, look: look, act: act, prompt: prompt, cam: cam, R: R, scene: scene, GROUPS: function () { return GROUPS; }, vanRear: vanRear, startNight: function () { startNight(); }, startCoast: function () { TOK++; startCoast(); }, startEmpty: function () { TOK++; startEmpty(); }, finish: function () { finish(); }, car: function () { return [+CAR.x.toFixed(1), +CAR.z.toFixed(1), +CAR.h.toFixed(2), +CAR.v.toFixed(1), S.drive]; }, carDoor: function () { return carDoor(); }, dbgProj: function () { var v = new T.Vector3(); return PEOPLE.filter(function (q) { return Math.abs(q.f.position.x + 31) < 3; }).map(function (q) { v.copy(q.f.position); v.y += 1.5; var w = v.clone().project(cam); return [+q.f.position.x.toFixed(1), +q.f.position.z.toFixed(1), +w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(3), q.f.visible]; }).concat([cam.position.toArray().map(function (a) { return +a.toFixed(1); })]); }, dbgWalk: function () { return nightWalk.slice(0, 5).map(function (w) { return [+w.f.position.x.toFixed(1), +w.f.position.z.toFixed(1), +w.d.toFixed(1), w.f.visible, !!w.f.parent]; }).concat([S.ph, S.pause, PEOPLE.length]); }, arriveNow: function () { S.arrived = true; S.drive = false; arrive(); }, MATES: function () { return MATES; }, NW: function () { return nightWalk; }, startMorning: function () { TOK++; startMorning(); }, startMax: function () { TOK++; startMax(); }, story: function (k, cb) { story(k, cb || function () {}); }, startConcert: function () { startConcert(); }, MAX: MAX, steer: steer, rearSlot: rearSlot, OBST: function () { return OBST; }, coastJump: function (back) { var P = COAST.pts, i = Math.max(0, P.length - 1 - back), q = P[Math.max(0, i - 1)]; CAR.x = P[i].x; CAR.z = P[i].z; CAR.h = Math.atan2(P[i].x - q.x, P[i].z - q.z); CAR.v = 0; S.coastI = i; placeVan(); return P.length; }, skipCine: function () { if (CINE && CINE.dur < 1e8) CINE.t = CINE.dur; } };
+  window.__m0 = { FLY: function () { return FLY; }, story: function (k) { story(k); }, TOR: TOR, startTor: function () { TOK++; startTor(); }, snd: function () { return SND.ok ? [SND.a.state, SND.rain.g.gain.value, SND.roof.g.gain.value, SND.wave.g.gain.value, SND.fire.g.gain.value, SND.cab.g.gain.value].map(function (v) { return typeof v === 'number' ? +v.toFixed(3) : v; }) : null; }, S: function () { return S; }, pl: pl, look: look, act: act, prompt: prompt, cam: cam, R: R, scene: scene, GROUPS: function () { return GROUPS; }, vanRear: vanRear, startNight: function () { startNight(); }, startCoast: function () { TOK++; startCoast(); }, startEmpty: function () { TOK++; startEmpty(); }, finish: function () { finish(); }, car: function () { return [+CAR.x.toFixed(1), +CAR.z.toFixed(1), +CAR.h.toFixed(2), +CAR.v.toFixed(1), S.drive]; }, carDoor: function () { return carDoor(); }, dbgProj: function () { var v = new T.Vector3(); return PEOPLE.filter(function (q) { return Math.abs(q.f.position.x + 31) < 3; }).map(function (q) { v.copy(q.f.position); v.y += 1.5; var w = v.clone().project(cam); return [+q.f.position.x.toFixed(1), +q.f.position.z.toFixed(1), +w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(3), q.f.visible]; }).concat([cam.position.toArray().map(function (a) { return +a.toFixed(1); })]); }, dbgWalk: function () { return nightWalk.slice(0, 5).map(function (w) { return [+w.f.position.x.toFixed(1), +w.f.position.z.toFixed(1), +w.d.toFixed(1), w.f.visible, !!w.f.parent]; }).concat([S.ph, S.pause, PEOPLE.length]); }, arriveNow: function () { S.arrived = true; S.drive = false; arrive(); }, MATES: function () { return MATES; }, NW: function () { return nightWalk; }, startMorning: function () { TOK++; startMorning(); }, startMax: function () { TOK++; startMax(); }, story: function (k, cb) { story(k, cb || function () {}); }, startConcert: function () { startConcert(); }, MAX: MAX, steer: steer, rearSlot: rearSlot, OBST: function () { return OBST; }, coastJump: function (back) { var P = COAST.pts, i = Math.max(0, P.length - 1 - back), q = P[Math.max(0, i - 1)]; CAR.x = P[i].x; CAR.z = P[i].z; CAR.h = Math.atan2(P[i].x - q.x, P[i].z - q.z); CAR.v = 0; S.coastI = i; placeVan(); return P.length; }, skipCine: function () { if (CINE && CINE.dur < 1e8) CINE.t = CINE.dur; } };
   requestAnimationFrame(frame);
 })();
 

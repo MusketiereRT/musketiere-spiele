@@ -16,7 +16,7 @@ Das gesamte Spiel hat einen einheitlichen Look. Keine Mission darf herausstechen
 - **Geräusche:** `shared/ambience_kit.js` (`makeAmbience`) ergänzt die Töne jeder Mission um Umgebung passend zum Ort.
 - **Filmszenen:** Modul `FILM` (Letterbox, Titel, HUD aus).
 - **Team folgt:** Abstand dreht mit der Blickrichtung des Spielers mit, Kollision auch im Stand, um Hindernisse herumgehen statt dagegen zu laufen.
-- **Kamera:** nie in Wände, Fahrzeuge oder Regale. Bei engen Stellen über die Figur gehen statt hinein.
+- **Kamera:** nie in Wände, Fahrzeuge oder Regale. Bei engen Stellen über die Figur gehen statt hinein. Steht direkt hinter der Figur eine Wand oder ein Fahrzeug, geht die Kamera mit kurzem Abstand nach oben über die Figur, nicht über das Hindernis (sonst steckt sie im Dach oder Laderaum). In Räumen die Kamera innerhalb der Wände halten.
 
 ## Prüfliste vor jeder Übergabe
 1. **Flüssig auf dem Handy:** höchstens etwa 700 Draw-Calls in der vollsten Szene, höchstens 4 Punktlichter, statische Geometrie zusammengefasst, Schatten und Regen auf Touch-Geräten sparsamer.

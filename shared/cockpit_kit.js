@@ -37,6 +37,8 @@ function makeCockpit(T, scene, o) {
   // Frontscheibenrahmen, Türen, Dach, Spiegel, Sonnenblenden
   var dz = .8, dy = .96, GL = Math.hypot(dz, dy), pa = Math.atan2(dz, dy);
   [-1, 1].forEach(function (s) { var p = bx(.07, GL + .1, .08, pillar, s * .955, 1.96, 1.65); p.rotation.x = -pa; bx(.06, .9, 1.3, trim, s * .97, 1.0, 1.55); bx(.05, .06, 1.3, dash, s * .965, 1.47, 1.55); bx(.06, .7, .06, pillar, s * .96, 1.82, .92); });
+  var sgM = new T.MeshBasicMaterial({ color: 0x9fb8c8, transparent: true, opacity: .13, depthWrite: false, side: T.DoubleSide, fog: false }); /* Seitenscheiben leicht getönt, damit sie als Fenster lesbar sind */
+  [-1, 1].forEach(function (s) { var sgS = new T.Shape(); sgS.moveTo(.875, 1.48); sgS.lineTo(2.0, 1.48); sgS.lineTo(1.3, 2.4); sgS.lineTo(.875, 2.4); sgS.lineTo(.875, 1.48); var sg = new T.Mesh(new T.ShapeGeometry(sgS), sgM); sg.rotation.y = -Math.PI / 2; sg.position.set(s * .975, 0, 0); /* Trapez: vorn entlang der A-Säule, keine Tönungskante in der Frontscheibe */ sg.renderOrder = 4; inner.add(sg); bx(.05, .05, 1.2, pillar, s * .965, 2.4, 1.45); });
   bx(1.96, .1, .4, pillar, 0, 2.47, 1.05); bx(1.96, .04, .42, L(0x9fa3a8), 0, 2.41, 1.02);
   [-1, 1].forEach(function (s) { var vs = bx(.5, .02, .2, L(0x8a8e94), s * .45, 2.38, 1.3); vs.rotation.x = .25; });
   bx(.03, .08, .03, blk, 0, 2.33, 1.4); bx(.22, .07, .03, blk, 0, 2.28, 1.42);
