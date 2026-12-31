@@ -1,8 +1,8 @@
 /* Musketiere Missionen: Offline-Speicher.
    Seiten, Comic-Bilder und alle eigenen Dateien: erst Netz (damit Updates sofort ankommen), bei Funkloch aus dem Speicher.
    three.js und Schriften: aus dem Speicher, weil sich diese Adressen nie ändern. */
-var V = "mm-v3"; /* neue Version: alter Speicher mit veralteten Comic-Bildern wird gelöscht */
-var PAGES = ["/", "/nepal.html", "/ukraine.html", "/hatay.html", "/afrin.html", "/backoffice.html", "/kherson.html", "/izmir.html", "/tecc.html", "/subotica.html"];
+var V = "mm-v4"; /* neue Version: alter Speicher mit veralteten Comic-Bildern wird gelöscht */
+var PAGES = ["/", "/anfang.html", "/nepal.html", "/ukraine.html", "/hatay.html", "/afrin.html", "/backoffice.html", "/kherson.html", "/izmir.html", "/tecc.html", "/subotica.html"];
 var FILES = ["/manifest.webmanifest", "/fonts/fonts.css", "/app/icon-192.png", "/app/icon-512.png", "/app/icon-180.png", "/app/favicon-32.png", "/vorschau.jpg"];
 var CDN = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
 var KEEP = /^https:\/\/(cdnjs\.cloudflare\.com)\//;

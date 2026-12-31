@@ -3,13 +3,13 @@
 Diese Datei liest jeder neue Chat zuerst. Sie hält fest, was in früheren Missionen schon gelöst wurde, damit es in neuen Missionen nicht wieder falsch gemacht wird.
 
 ## Grundsatz
-Eine neue Mission baut auf den bewährten Bausteinen der vorhandenen Missionen auf (zuletzt `subotica.html`). Nichts neu erfinden, was es schon gibt. Vor dem Bauen nachsehen, wie es in Subotica, Izmir oder Nepal gelöst ist.
+Eine neue Mission baut auf den bewährten Bausteinen der vorhandenen Missionen auf (zuletzt `subotica.html`). Mission 0 „Wie alles begann“ liegt in `anfang.html` (die alte Testadresse `mission0-test.html` leitet dorthin weiter). Nichts neu erfinden, was es schon gibt. Vor dem Bauen nachsehen, wie es in Subotica, Izmir oder Nepal gelöst ist.
 
 ## Einheitlicher Look (Wunsch von Markus, gilt immer)
 Das gesamte Spiel hat einen einheitlichen Look. Keine Mission darf herausstechen. Wird in einer Mission etwas an Look, Licht, Geräuschen oder Bedienung verbessert, wird es in alle Missionen übertragen, zu denen es passt, und dort geprüft. Gemeinsame Bausteine liegen in `shared/` und werden von dort in jede Mission übernommen.
 
 ## Bewährte Bausteine
-- **Comics:** Modul `COMIC` zwischen `/*COMX-BEGIN*/` und `/*COMX-END*/` (Quelle: `comic_core.js`), Daten in `COMX = { dir, st }`. Seiten 1280×896, gerendert mit den Spielfiguren in 1400×980 und dann mit dem Comic-Filter (Tusche-Linien, Rasterpunkte, Tonstufen). Erzähltext als Kästchen (Schreibmaschine), Sprechblasen klein mit Spitze zum Kopf der sprechenden Figur. Figuren im unteren Bilddrittel, oben Platz für Text. Text darf nie Gesichter verdecken. Kennzeichnung „Szenario · so nicht passiert“ nur bei erfundenen Szenen.
+- **Comics:** Modul `COMIC` zwischen `/*COMX-BEGIN*/` und `/*COMX-END*/` (Quelle: `comic_core.js`), Daten in `COMX = { dir, st }`. Seiten 1280×896, gerendert mit den Spielfiguren in 1400×980 und dann mit dem Comic-Filter (Tusche-Linien, Rasterpunkte, Tonstufen). Erzähltext als Kästchen (Schreibmaschine), Sprechblasen klein mit Spitze zum Kopf der sprechenden Figur, als abgerundete Blase (`border-radius:2.4em/2em`), damit keine Textzeile an den Rand stößt. Figuren im unteren Bilddrittel, oben Platz für Text. Text darf nie Gesichter verdecken. Kennzeichnung „Szenario · so nicht passiert“ nur bei erfundenen Szenen.
 - **Tragen:** Getragenes sitzt zwischen den Händen (`carryGrip`/`gripReg` aus Subotica): Arme vor, leicht nach innen, Gegenstand an der Mitte der Hände. Nie einen Kasten einfach vor den Bauch hängen.
 - **Look (wie Nepal und Donbas):** keine sRGB-Ausgabe, ACES mit Belichtung 1,25, leichte Vignette. Flächenrauschen-Shader (`NOISE`/`onBeforeCompile` aus Nepal) auf allen Lambert-Materialien. Schlichte Farben statt körniger Canvas-Texturen. Himmel als Farbverlauf-Kugel mit Sonnenschein und Wolken-Sprites. Gelände mit Eckpunktfarben und `noiseTex`, Wege dunkler eingefärbt. Berge oder Hügel am Horizont, Bäume und Grasbüschel instanziert.
 - **Cockpit-Fahrt:** `shared/cockpit_kit.js` (`makeCockpit`), in jeder Mission mit Fahrzeug über „Ansicht“ (V). Kamera-Nahgrenze im Cockpit 0,1. Fahrzeugmodell im Cockpit ausblenden.
