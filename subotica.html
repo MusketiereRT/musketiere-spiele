@@ -2590,7 +2590,7 @@ html.touch #joy{display:block}
     }
     function show(id) {
       var p = P[id]; ov.innerHTML = ""; svg.innerHTML = ""; svg.classList.remove("on"); choiceCb = null; ctl.hidden = true;
-      img.src = cdir() + id + ".jpg"; pg.querySelector(".ctag").textContent = L("Szenario · so nicht passiert", "Scenario · did not happen like this");
+      img.style.opacity = 0; img.onload = function () { img.style.opacity = 1; }; img.src = cdir() + id + ".jpg"; /* erst zeigen, wenn die neue Seite geladen ist: nie kurz die alte Seite */ pg.querySelector(".ctag").textContent = L("Szenario · so nicht passiert", "Scenario · did not happen like this");
       var items = [];
       p.caps.forEach(function (c) { var d = document.createElement("div"); d.className = "ccap"; d.style.left = c[0] + "%"; d.style.top = c[1] + "%"; d.style.maxWidth = c[2] + "%"; d.textContent = dyn(en() ? c[4] : c[3]).replace("{c}", buddy()); ov.appendChild(d); items.push(d); });
       var tails = "";
@@ -2620,7 +2620,7 @@ html.touch #joy{display:block}
     }
     function choose(k) { if (!choiceCb) return; choiceCb = null; pick = k; D.m = D.del[k]; seq = st.out[k].concat(st.end ? [st.end] : []); ix = -1; next(); }
     function next() { ix++; if (ix >= seq.length) { close(); return; } pg.style.opacity = 0; setTimeout(function () { show(seq[ix]); pg.style.opacity = 1; }, 180); }
-    function close() { el.hidden = true; window.__asking = false; var cb = onDone; onDone = null; if (cb) cb(pick, D.m); }
+    function close() { el.hidden = true; img.removeAttribute("src"); img.style.opacity = 0; window.__asking = false; var cb = onDone; onDone = null; if (cb) cb(pick, D.m); }
     function preload(s) { Object.keys(ST[s || "cp"].pages).forEach(function (k) { var i = new Image(); i.src = cdir() + k + ".jpg"; }); }
     function start(s, delays, done) { if (window.__comicAuto != null) { var ak = ST[s].ch.length ? window.__comicAuto : 0; setTimeout(function () { done(ak, 0); }, 0); return; } if (ST[s].multi || !ST[s].ch.length) { delays = delays || [0]; } if (!el) build(); st = ST[s]; P = st.pages; D = { del: delays, m: 0 }; pick = 0; onDone = done; seq = st.intro.slice(); ix = -1; el.hidden = false; window.__asking = true; next(); }
     return { start: start, preload: preload, open: function () { return el && !el.hidden; }, choose: function (k) { choose(k); }, next: function () { if (el && !el.hidden && !ctl.hidden) next(); } };
