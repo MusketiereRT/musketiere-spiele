@@ -948,7 +948,9 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   function segHit(ax, az, bx, bz, o, m) { var dx = bx - ax, dz = bz - az, t0 = 0, t1 = 1, lo = [o.x - o.hw - m, o.z - o.hd - m], hi = [o.x + o.hw + m, o.z + o.hd + m], p = [ax, az], d = [dx, dz];
     for (var i = 0; i < 2; i++) { if (Math.abs(d[i]) < 1e-6) { if (p[i] < lo[i] || p[i] > hi[i]) return -1; } else { var u0 = (lo[i] - p[i]) / d[i], u1 = (hi[i] - p[i]) / d[i]; if (u0 > u1) { var tt = u0; u0 = u1; u1 = tt; } t0 = Math.max(t0, u0); t1 = Math.min(t1, u1); if (t0 > t1) return -1; } } return t0; }
   function steer(px, pz, tx, tz) { // um Hindernisse (Bungalows, Van, Regale) herumgehen statt dagegen zu laufen
-    var best = null, bt = 2; OBST.forEach(function (o) { if (o.off) return; if (Math.abs(px - o.x) < o.hw + .3 && Math.abs(pz - o.z) < o.hd + .3) return; if (Math.abs(tx - o.x) < o.hw + .6 && Math.abs(tz - o.z) < o.hd + .6) return; var t = segHit(px, pz, tx, tz, o, .45); if (t >= 0 && t < bt) { bt = t; best = o; } });
+    var best = null, bt = 2; OBST.forEach(function (o) { if (o.off) return; if (Math.abs(px - o.x) < o.hw + .3 && Math.abs(pz - o.z) < o.hd + .3) return; var qx = tx, qz = tz, ex = o.hw + .6 - Math.abs(tx - o.x), ez = o.hd + .6 - Math.abs(tz - o.z);
+      if (ex > 0 && ez > 0) { if (ex < ez) qx = o.x + Math.sign(tx - o.x || 1) * (o.hw + .6); else qz = o.z + Math.sign(tz - o.z || 1) * (o.hd + .6); } /* Ziel liegt an/in einem Hindernis (Tür an der Wand, Heck am Van, Feuer vor der Tür): auf die Außenseite legen, auf der man ankommt – sonst läuft man von der falschen Seite gegen die Wand */
+      var t = segHit(px, pz, qx, qz, o, .45); if (t >= 0 && t < bt) { bt = t; best = o; } });
     if (!best) return { x: tx, z: tz }; var m = .95, C = [[best.x - best.hw - m, best.z - best.hd - m], [best.x + best.hw + m, best.z - best.hd - m], [best.x + best.hw + m, best.z + best.hd + m], [best.x - best.hw - m, best.z + best.hd + m]], bc = null, bd = 1e9;
     C.forEach(function (c) { var d = Math.hypot(c[0] - px, c[1] - pz) + Math.hypot(tx - c[0], tz - c[1]); if (Math.hypot(c[0] - px, c[1] - pz) < .7) d += 50; if (segHit(px, pz, c[0], c[1], best, .3) >= 0) d += 100; var RMs = S && S.zone === "hall" ? HALL : S && S.zone === "max" ? MAX : null; if (RMs && (Math.abs(c[0] - RMs.x) > RMs.w / 2 - .6 || Math.abs(c[1] - RMs.z) > RMs.d / 2 - .6)) d += 200; if (d < bd) { bd = d; bc = c; } }); return { x: bc[0], z: bc[1] }; }
   function follow(f, tgt, dt, off, sp0) { // ruhig folgen: weiche Geschwindigkeit, weiche Drehung, Abstand mit Spielraum
@@ -993,8 +995,13 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
       if (!m.k) { var vr = vanRear(); if (S.step === "dist" && !S.drive && Math.hypot(pl.x - vr.x, pl.z - vr.z) < 4) { follow(m.f, rearSlot(m.side), dt, { x: 0, z: 0 }, 4); return; }
         follow(m.f, pl, dt, mateOff(m)); return; }
       if (m.g && !m.surplus && !needsOf(m.g, m.k)) { m.g = pickTarget(m, m.k); m.ret = !m.g; }
-      var tgt = m.ret ? vanRear() : m.g.door; follow(m.f, tgt, dt, { x: 0, z: 0 }, 6);
-      if (Math.hypot(m.f.position.x - tgt.x, m.f.position.z - tgt.z) < 1.6) {
+      var tgt = m.ret ? vanRear() : m.g.door, dT = Math.hypot(m.f.position.x - tgt.x, m.f.position.z - tgt.z);
+      /* Wächter: kommt ein Begleiter 3 s lang nicht näher, weicht er seitlich aus; ist er schon nah dran, gilt er als angekommen – niemand bleibt hängen */
+      var tKey = m.ret ? "van" : m.g; if (m.tKey !== tKey) { m.tKey = tKey; m.dBest = null; m.tStk = 0; m.det = null; }
+      if (m.dBest == null || dT < m.dBest - .25) { m.dBest = dT; m.tStk = 0; } else m.tStk = (m.tStk || 0) + dt;
+      if (m.det && m.det.t > 0) { m.det.t -= dt; follow(m.f, m.det, dt, { x: 0, z: 0 }, 4.5); } else follow(m.f, tgt, dt, { x: 0, z: 0 }, 6);
+      if (m.tStk > 3) { m.tStk = 0; m.dBest = dT; if (dT < 3.2) dT = 0; else { var ax = tgt.x - m.f.position.x, az = tgt.z - m.f.position.z, al = Math.hypot(ax, az) || 1, sd = (m.stkN = (m.stkN || 0) + 1) % 2 ? 1 : -1; m.det = { x: m.f.position.x - az / al * 2.6 * sd - ax / al * 1.2, z: m.f.position.z + ax / al * 2.6 * sd - az / al * 1.2, t: 1.4 }; } }
+      if (dT < 1.6) { m.det = null; m.dBest = null; m.tStk = 0;
         if (m.ret) { S.stock[m.k]++; mateCarry(m, null); m.ret = false; m.g = null; checkDone(false); return; }
         var g = m.g; if (m.k === "plane" && g.plane && !g.planeDone) { hangPlane(g); } else g.got.push(m.k); S.given++; thump(); needIcon(g); if (!openNeeds(g).length) g.done = true; if (Math.random() < .5) talk(m.name, ["Hier, für euch.", "Bitte schön.", "Für die Kinder.", "Teşekkür etmeyin, gern."][S.given % 4], 2500); mateCarry(m, null); m.g = null; checkDone(false); } }); }
   function hangPlane(g) { g.planeDone = true; S.planes++; var w = inB(g.b, -2, g.b.d / 2 + .125), tg = new T.Group(); tg.position.set(w.x, hgt(g.b.x, g.b.z) + 1.7, w.z); tg.rotation.y = g.b.ry;
