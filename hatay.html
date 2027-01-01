@@ -1066,9 +1066,33 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     var p = new T.Mesh(new T.PlaneGeometry(112, 112), new T.MeshLambertMaterial({ color: 0xb2a894, map: t2, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); p.rotation.x = -Math.PI / 2; p.position.set(0, .02, 10); p.receiveShadow = true; scene.add(p);
     disc(26, 0x7d5d44, BASE.x, BASE.z, .04);
   })();
+  /* Berge um Kırıkhan (Amanos-Gebirge im Westen, Hügel rundherum) – nur außerhalb des Spielbereichs, wie die Bergmassive in Nepal gebaut, ohne Schnee */
+  (function () {
+    var rs = 91357, rr = function () { rs = (rs * 16807) % 2147483647; return (rs - 1) / 2147483646; }; /* eigener Zufall: die übrige Welt bleibt genau wie vorher */
+    var VM = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false }), cR = new T.Color(), cT = new T.Color(), rock = new T.Color(0x7c7d76);
+    function mount(x, z, w, h, col, sub) {
+      var base = new T.Color(col), g = new T.ConeGeometry(w, h, 16, 7), p = g.attributes.position, ph = [rr() * 6.3, rr() * 6.3, rr() * 6.3], cols = [], sk = { x: (rr() - .5) * w * .2, z: (rr() - .5) * w * .2 };
+      for (var k = 0; k < p.count; k++) {
+        var px = p.getX(k), py = p.getY(k), pz = p.getZ(k), t = (py + h / 2) / h, an = Math.atan2(pz, px);
+        var ridge = .16 * Math.sin(an * 4 + ph[0]) + .09 * Math.sin(an * 7 + ph[1]) + .05 * Math.sin(an * 13 + ph[2]), f = 1 + ridge * Math.sin(Math.PI * Math.min(1, t * 1.15));
+        p.setX(k, px * f + sk.x * t * t); p.setZ(k, pz * f + sk.z * t * t); p.setY(k, -h / 2 + h * (1.5 * t - .5 * t * t) + (t > 0 && t < 1 ? h * .035 * (1 - t) * Math.sin(an * 5 + ph[2] + t * 9) : 0)); /* runde Rücken: unten steiler, oben flacher; kein Zacken über dem Gipfel */
+        cR.copy(base).multiplyScalar(.86 + .14 * Math.sin(an * 9 + t * 7 + ph[2])); cT.copy(cR).lerp(rock, Math.max(0, Math.min(.7, (t - .62) * 1.6)));
+        cols.push(cT.r, cT.g, cT.b);
+      }
+      g.setAttribute("color", new T.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
+      var m = new T.Mesh(g, VM); m.position.set(x, h / 2 - 8, z); m.rotation.y = rr() * 3; scene.add(m);
+      if (!sub) { var sa = rr() * 6.3; mount(x + Math.cos(sa) * w * .6, z + Math.sin(sa) * w * .6, w * (.5 + rr() * .2), h * (.55 + rr() * .15), col, true); }
+    }
+    var far = new T.Mesh(new T.PlaneGeometry(5200, 5200), new T.MeshLambertMaterial({ color: 0xa8946a })); far.rotation.x = -Math.PI / 2; far.position.y = -.4; far.receiveShadow = false; scene.add(far); /* Boden jenseits der Spielfläche bis zu den Bergen, sonst sieht man unter den Bergfuß */
+    var AM = [0x5f6a58, 0x677060, 0x635f52]; /* gedeckte Oliv- und Grautöne mit etwas Dunst, die Berge sind weit weg */
+    for (var i = 0; i < 9; i++) { var z = -560 + i * 210 + (rr() - .5) * 60, w = 220 + rr() * 60; mount(-(912 + 1.3 * w) - rr() * 50, z, w, w * (.75 + rr() * .25), AM[i % 3]); /* breite, runde Rücken statt spitzer Gipfel */ } /* Amanos im Westen */
+    var HI = [[1120, -420], [1130, -60], [1120, 300], [1130, 660], [700, 1130], [360, 1140], [40, 1130], [-300, 1130], [-640, 1140], [-420, -1130], [-60, -1140], [300, -1130], [660, -1120], [1150, 1150], [1150, -1150], [-1150, -1150], [-1100, 1300]]; /* auch in den Ecken, sonst Lücken im Bergkranz */ /* alles jenseits der Fahrgrenze von ±900 m, man kann nicht hineinfahren */
+    HI.forEach(function (q, i) { var w = 130 + rr() * 50, x = q[0], z = q[1], need = 912 + 1.3 * w; if (Math.abs(x) > Math.abs(z)) x = Math.sign(x) * Math.max(Math.abs(x), need); else z = Math.sign(z) * Math.max(Math.abs(z), need); mount(x, z, w, w * (.5 + rr() * .25), AM[(i + 1) % 3]); }); /* niedrigere Hügel rundherum */
+  })();
+
   // Hügel und Dorf im Hintergrund
   (function () {
-    for (var i = 0; i < 24; i++) { var h = new T.Mesh(new T.SphereGeometry(1, 9, 5), mat(i % 3 ? 0x8a8a62 : 0xa39368)); h.position.set(-1000 + i * 85, -6, -820 - rand() * 120); h.scale.set(120 + rand() * 90, 28 + rand() * 40, 90 + rand() * 60); scene.add(h); }
+    for (var i = 0; i < 24; i++) { rand(); rand(); rand(); rand(); } /* die alten blassen Kugelhügel sind durch die Berge ersetzt; Zufallsfolge bleibt gleich */
   })();
 
   /* ---------- Camp: Zelte, Toiletten, Tank ---------- */
