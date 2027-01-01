@@ -2472,7 +2472,7 @@ html:not(.touch) .touchonly{display:none!important}
       pl: { x: 6, z: 10, yaw: 0.6, moving: 0 }, veh: { x: 4, z: -8, yaw: Math.atan2(-(APW[1].x - 4), -(APW[1].z + 8)), speed: 0 }, inVeh: false,
       cap: 1, carry: 0, carryVis: 0, loaded: 0, slotShown: 0, delivered: 0, over: false, hits: 0,
       hint: false, crossed: false, rad1: false, rivSeen: false, radioT: 0, hortDone: false, t1: 0,
-      fuel: 100, fuelSeen: false, fuelOk: false, fRadioT: 0, nets: 0, netgun: false, fpv: null, phone: false, quiet: 8, safeT: 0, netCd: 0, neut: 0, imp: [], tArt: 25, tDr: 35 + Math.random() * 70, preW: false, tBomb: 30, alertT: 0, alertTxt: "", unl: 0, picked: 0, curKind: 0
+      fuel: 100, fuelSeen: false, fuelOk: false, fRadioT: 0, nets: 0, netgun: false, fpv: null, phone: false, quiet: 8, safeT: 0, netCd: 0, neut: 0, imp: [], tArt: 25, tDr: 10 + Math.random() * 6, fpvSeen: false, preW: false, tBomb: 30, alertT: 0, alertTxt: "", unl: 0, picked: 0, curKind: 0
     };
     look.yaw = 0.6; look.pitch = .25; lookOff = 0; focusOn = false; ts = 1; shake = 0; hbAcc = 0; debris.forEach(function (u) { u.life = 0; u.m.visible = false; });
     crates.forEach(function (c) { c.got = false; c.g.visible = false; c.beam.visible = false; });
@@ -3006,7 +3006,7 @@ html:not(.touch) .touchonly{display:none!important}
     var h = (S.inVeh ? S.veh.yaw : look.yaw) + (Math.random() - .5) * (type === "fpv" ? 1.1 : 2.2), f = dirOf(h);
     d.on = true; d.type = type; d.net = false; d.fv = 0; d.life = 0; d.drop = 2; d.mode = "approach"; d.ang = 0; d.wait = 0; d.x = A.x + f.x * (type === "fpv" ? 230 : 115); d.z = A.z + f.z * (type === "fpv" ? 230 : 115); d.y = hAt(d.x, d.z) + (type === "fpv" ? 5 : 20); d.sig = false;
     d.g.visible = true; d.g.rotation.set(0, 0, 0);
-    if (type === "fpv") { S.fpv = d; S.netgun = false; S.alertT = 8; S.alertTxt = "FPV-Alarm! Aussteigen (E) und in den blauen Schutzraum"; talk("Funk · Basis", "FPV-Drohne im Anflug! Steigt aus, rennt in den Schutzraum (blaue Lichtsäule). Dort liegt ein Netzwerfer. Sie greift den Pick-up an. Fang sie mit dem Netz zwischen 60 und 30 m ab, bevor sie trifft.", 10000); }
+    if (type === "fpv") { S.fpv = d; S.fpvSeen = true; S.netgun = false; S.alertT = 3.5; /* kurz: die Auftragszeile oben sagt dasselbe, sonst liegt das Feld lange über der Drohnen-Anzeige */ S.alertTxt = "FPV-Alarm! Aussteigen (E) und in den blauen Schutzraum"; talk("Funk · Basis", "FPV-Drohne im Anflug! Steigt aus, rennt in den Schutzraum (blaue Lichtsäule). Dort liegt ein Netzwerfer. Sie greift den Pick-up an. Fang sie mit dem Netz zwischen 60 und 30 m ab, bevor sie trifft.", 10000); }
     else { S.alertT = 4.5; S.alertTxt = "Drohne mit Abwurf! Rote Markierungen meiden"; }
     return true;
   }
@@ -3037,9 +3037,11 @@ html:not(.touch) .touchonly{display:none!important}
     var calm = (FORK.upd(dt), CF.upd(A), !NETZ.chk(A)) && S.safeT <= 0 && S.quiet <= 0 && !x2On() && !(S.fpv && S.fpv.on) && !inMF(A.x, A.z, 40) && !S.imp.length;
     if (S.stage >= 1 && !nearBase && !(S.stage === 5 && xCampSide(A))) {
       if (calm) { if (!S.tow) { S.tArt -= dt; S.tDr -= dt; } if (S.stage >= 3 && !S.tow) S.tBomb -= dt; }
+      else if (!S.fpvSeen && !S.tow && !x2On() && !(S.fpv && S.fpv.on) && !S.imp.length && !NETZ.inside(A.x, A.z) && !inMF(A.x, A.z, 40) && !FILM.on() && S.quiet < 12) S.tDr -= dt; /* die erste FPV-Drohne kommt sicher: ihre Uhr läuft auch nach Beschuss weiter */
+      if (!S.fpvSeen && S.tDr > 30) S.tDr = 30;
       if (S.tArt <= 0 && !S.tow) { S.tArt = S.stage >= 3 ? 16 + Math.random() * 8 : 24 + Math.random() * 12; barrage(A); S.quiet = 12; }
-      if (S.tDr <= 7 && !S.preW && !S.tow && !S.flat && S.inVeh && S.stage !== 2 && S.stage !== 4 && !x2On()) { S.preW = true; S.alertT = 5; S.alertTxt = "Funkwarnung: FPV-Drohnen in der Nähe. Schutzräume sind blau markiert."; }
-      if (S.tDr <= 0) { S.preW = false; S.tDr = spawnDrone("fpv") ? 45 + Math.random() * 70 : 4 + Math.random() * 10; if (S.fpv && S.fpv.on) S.quiet = 20; }
+      if (S.tDr <= 7 && !S.preW && !S.tow && !S.flat && S.inVeh && S.stage !== 2 && S.stage !== 4 && !x2On() && !NETZ.inside(A.x, A.z) && !inMF(A.x, A.z, 40)) { /* keine Warnung unter den Netzen oder am Minenfeld: dort kommt keine Drohne */ S.preW = true; S.alertT = 5; S.alertTxt = "Funkwarnung: FPV-Drohnen in der Nähe. Schutzräume sind blau markiert."; }
+      if (S.tDr <= 0) { var fOk = spawnDrone("fpv"); if (fOk) S.preW = false; /* Warnung nur einmal, auch wenn die Drohne erst beim nächsten Versuch kommt */ S.tDr = fOk ? 45 + Math.random() * 70 : (S.fpvSeen ? 4 + Math.random() * 10 : 1.5); /* die erste Drohne: bald wieder versuchen, sobald ein Schutzraum nah ist */ if (S.fpv && S.fpv.on) S.quiet = 20; }
       if (S.tBomb <= 0 && !S.tow) { S.tBomb = 60 + Math.random() * 25; if (spawnDrone("bomb")) S.quiet = 10; }
     }
     for (var i = S.imp.length - 1; i >= 0; i--) {
@@ -3114,7 +3116,7 @@ html:not(.touch) .touchonly{display:none!important}
       });
     }
     MF.forEach(function (f) { if (!f.w && (S.crossed || S.stage >= 2) && Math.hypot(A.x - f.x, A.z - f.z) < 200) { f.w = true; talk("Funk · Basis", "Minenfeld voraus! Es lässt sich nicht umfahren. Langsam fahren und zwischen den Minen hindurch. Die roten Punkte sind Minen.", 9000); } });
-    S.alertT -= dt; var show = S.alertT > 0; $("alert").hidden = !show; if (show) $("alertT").textContent = S.alertTxt;
+    S.alertT -= dt; var show = S.alertT > 0; $("alert").hidden = !show; if (show) $("alertT").textContent = KEYS(S.alertTxt); /* auf dem Handy „Aktion“ statt „E“ */
   }
 
   /* ---------- Spielschleife ---------- */
