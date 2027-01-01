@@ -3964,7 +3964,7 @@ function makeAmbience() {
   function updateVisuals(now, A, dt, on) {
     var v = S.veh;
     var hF = hAt(v.x - Math.sin(v.yaw) * 1.8, v.z - Math.cos(v.yaw) * 1.8), hB = hAt(v.x + Math.sin(v.yaw) * 1.8, v.z + Math.cos(v.yaw) * 1.8);
-    vehModel.position.set(v.x, (hF + hB) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0), v.z); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6); vehModel.rotation.z = S.fall ? S.fall.t * 1.1 * (S.fall.spin > 0 ? 1 : -1) : 0;
+    vehModel.position.set(v.x, (hF + hB) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0), v.z); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6); var rgx = Math.cos(v.yaw) * .95, rgz = -Math.sin(v.yaw) * .95, hRr = hAt(v.x + rgx, v.z + rgz), hLl = hAt(v.x - rgx, v.z - rgz); vehModel.position.y = Math.max(vehModel.position.y, (hRr + hLl) / 2 - (terrainAt(v.x, v.z) === "mud" ? .3 : 0)); vehModel.rotation.z = clamp(Math.atan2(hRr - hLl, 1.9), -.45, .45) + (S.fall ? S.fall.t * 1.1 * (S.fall.spin > 0 ? 1 : -1) : 0); /* seitlich dem Gelände folgen wie in Donbas */
     vehModel.updateMatrixWorld(true);
     wheelPivots.forEach(function (w) { w.rotation.x -= v.speed * dt * 1.8; });
     // Staub hinter den Rädern

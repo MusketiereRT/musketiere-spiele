@@ -1177,7 +1177,7 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   }
   function cargoUpdate() { if (!CARGO) return; while (CARGO.children.length) CARGO.remove(CARGO.children[0]); var n = 0;
     SHOPN.forEach(function (k) { for (var i = 0; i < (S.stock[k] || 0); i++, n++) { var col = n % 3, row = Math.floor(n / 3) % 6, lay = Math.floor(n / 18); var b = new T.Mesh(new T.BoxGeometry(.52, .32, .5), mat(ITEMS[k].c)); b.position.set((col - 1) * .58, .78 + lay * .34, -2.55 + row * .56); b.rotation.y = (n % 5) * .05; CARGO.add(b); } }); }
-  function placeVan() { VANG.position.set(CAR.x, hgt(CAR.x, CAR.z) + .02, CAR.z); VANG.rotation.y = CAR.h; var fx = Math.sin(CAR.h), fz = Math.cos(CAR.h), yf = hgt(CAR.x + fx * 2, CAR.z + fz * 2), yb = hgt(CAR.x - fx * 2, CAR.z - fz * 2); VANG.rotation.x = -Math.atan2(yf - yb, 4) * .9; VAN.x = CAR.x; VAN.z = CAR.z; VAN.h = CAR.h;
+  function placeVan() { VANG.position.set(CAR.x, hgt(CAR.x, CAR.z) + .02, CAR.z); VANG.rotation.y = CAR.h; var fx = Math.sin(CAR.h), fz = Math.cos(CAR.h), yf = hgt(CAR.x + fx * 2, CAR.z + fz * 2), yb = hgt(CAR.x - fx * 2, CAR.z - fz * 2); VANG.rotation.order = "YXZ"; VANG.rotation.x = -Math.atan2(yf - yb, 4) * .9; var yr = hgt(CAR.x + fz * 1.0, CAR.z - fx * 1.0), yl = hgt(CAR.x - fz * 1.0, CAR.z + fx * 1.0); VANG.rotation.z = Math.max(-.4, Math.min(.4, Math.atan2(yr - yl, 2.0))) * .9; VANG.position.y = Math.max(VANG.position.y, (yr + yl) / 2 + .02); /* seitlich dem Gelände folgen wie in Donbas */ VAN.x = CAR.x; VAN.z = CAR.z; VAN.h = CAR.h;
     OBST.forEach(function (o) { if (o.van) { var sv = Math.abs(Math.sin(CAR.h)) > .7; o.x = CAR.x; o.z = CAR.z; o.hw = sv ? 3.1 : 1.15; o.hd = sv ? 1.15 : 3.1; } }); }
   function carDoor() { var fx = Math.sin(CAR.h), fz = Math.cos(CAR.h); return { x: CAR.x + fz * 1.7 + fx * 1.1, z: CAR.z - fx * 1.7 + fz * 1.1 }; } // Fahrertür links
   function stepVanDoors(dt) { CAR.door += (CAR.doorWant - CAR.door) * Math.min(1, dt * 3); DOORS.forEach(function (d) { var sd = d.userData.s; d.rotation.y = -sd * CAR.door * 4.62; d.position.x = sd * (.99 + .11 * Math.min(1, CAR.door * 1.4)); }); } /* Hecktüren ganz auf: liegen an den Seitenwänden an, niemand läuft hindurch */
@@ -1365,8 +1365,8 @@ for (let i = 0; i < 40; i++) { const x = -70 + rnd() * 130, z = 44 + rnd() * 10;
   function cockpitOn(k) { buildCockpit(); COCK.on = k; COCK.g.visible = k; if (VANG) VANG.visible = !k; cam.fov = k ? 62 : 68; cam.updateProjectionMatrix(); }
   var CV3 = new T.Vector3(), CV4 = new T.Vector3();
   function stepCockpit(dt) {
-    if (!COCK.on) return; var g = COCK.g; g.position.copy(VANG.position); g.rotation.y = CAR.h; g.updateMatrixWorld(true);
-    if (!COCK.on) return; var g = COCK.g; g.position.copy(VANG.position); g.rotation.y = CAR.h; g.updateMatrixWorld(true);
+    if (!COCK.on) return; var g = COCK.g; g.position.copy(VANG.position); g.quaternion.copy(VANG.quaternion); /* Innenraum neigt sich mit dem Van wie in Donbas */ g.updateMatrixWorld(true);
+    if (!COCK.on) return; var g = COCK.g; g.position.copy(VANG.position); g.quaternion.copy(VANG.quaternion); /* Innenraum neigt sich mit dem Van wie in Donbas */ g.updateMatrixWorld(true);
     var sp = Math.abs(CAR.v), bob = Math.sin(performance.now() * .021) * .006 * Math.min(1, sp / 6) + (Math.random() - .5) * .004 * Math.min(1, sp / 8);
     CV3.set(.45, 1.97 + bob, 1.08); g.localToWorld(CV3); cam.position.copy(CV3);
     CV4.set(.45 + CAR.steer * 9, -1.0, 30); g.localToWorld(CV4); cam.lookAt(CV4);

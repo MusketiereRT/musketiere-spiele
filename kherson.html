@@ -1493,7 +1493,7 @@ html:not(.touch) .touchonly{display:none!important}
   }
   function drawTrailer(dt) {
     var tr = trailer, H = hitchPt(), ya = hAt(tr.x, tr.z), yh = hAt(H.x, H.z) + .1;
-    tr.g.position.set(tr.x, ya, tr.z); tr.g.rotation.y = tr.yaw; tr.g.rotation.x = Math.atan2(yh - ya, TRL);
+    tr.g.position.set(tr.x, ya, tr.z); tr.g.rotation.y = tr.yaw; tr.g.rotation.x = Math.atan2(yh - ya, TRL); tr.g.rotation.order = "YXZ"; var trx = Math.cos(tr.yaw) * .8, trz = -Math.sin(tr.yaw) * .8; tr.g.rotation.z = clamp(Math.atan2(hAt(tr.x + trx, tr.z + trz) - hAt(tr.x - trx, tr.z - trz), 1.6), -.4, .4); /* Anhänger kippt seitlich mit dem Gelände wie das Auto */
     tr.wheels.forEach(function (w) { w.rotation.x -= S.veh.speed * dt * 2.6; });
   }
   // Personen mit Gliedmaßen (Spielfigur, Kinder, Bauarbeiter)
@@ -4639,7 +4639,7 @@ function makeAmbience() {
   function updateVisuals(now, A, dt, on) {
     var v = S.veh;
     var hF = hAt(v.x - Math.sin(v.yaw) * 1.8, v.z - Math.cos(v.yaw) * 1.8), hB = hAt(v.x + Math.sin(v.yaw) * 1.8, v.z + Math.cos(v.yaw) * 1.8);
-    vehModel.position.set(v.x, (hF + hB) / 2, v.z); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6); vehModel.updateMatrixWorld(true);
+    vehModel.position.set(v.x, (hF + hB) / 2, v.z); vehModel.rotation.y = v.yaw; vehModel.rotation.x = Math.atan2(hF - hB, 3.6); var rgx = Math.cos(v.yaw) * .95, rgz = -Math.sin(v.yaw) * .95, hRr = hAt(v.x + rgx, v.z + rgz), hLl = hAt(v.x - rgx, v.z - rgz); vehModel.position.y = Math.max(vehModel.position.y, (hRr + hLl) / 2); vehModel.rotation.z = clamp(Math.atan2(hRr - hLl, 1.9), -.45, .45); /* seitlich dem Gelände folgen wie in Donbas */ vehModel.updateMatrixWorld(true);
     wheelPivots.forEach(function (w) { w.rotation.x -= v.speed * dt * 1.8; });
     drawTrailer(dt);
     if (S.hp < 40 && Math.random() < dt * 9) puff(v.x - Math.sin(v.yaw) * 1.8, hAt(v.x, v.z) + 1.6, v.z - Math.cos(v.yaw) * 1.8, 1, 0x2a2724);
