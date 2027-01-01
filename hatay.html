@@ -1203,8 +1203,35 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     else part(new T.SphereGeometry(.215, 10, 6, 0, Math.PI * 2, 0, Math.PI * .42), L(0x2a211b), 0, 1.93, 0, body);
     function limb(x, y, w, hh, m, foot) { var piv = new T.Group(); piv.position.set(x, y, 0); g.add(piv); part(new T.SphereGeometry(w * .5, 12, 8), m, 0, 0, 0, piv); part(new T.CylinderGeometry(w * .5, w * .42, hh * .52, 12), m, 0, -hh * .26, 0, piv); var kn = new T.Group(); kn.position.y = -hh * .52; piv.add(kn); part(new T.SphereGeometry(w * .44, 12, 8), m, 0, 0, 0, kn); humanJoint(piv, kn, part(new T.CylinderGeometry(w * .44, w * .35, hh * .5, 12), m, 0, -hh * .24, 0, kn), foot); if (foot) part(new T.SphereGeometry(1, 12, 8), boot, 0, -hh * .48 + .055, -.07, kn).scale.set(w * .56, .075, w * .95); else part(new T.SphereGeometry(1, 12, 8), skinM, 0, -hh * .48 + .02, 0, kn).scale.set(w * .56, .095, w * .5); return piv; }
     var lg = [limb(-.15, .95, .22, .95, pants, true), limb(.15, .95, .22, .95, pants, true)]; /* Cargotaschen seitlich am Oberschenkel (Team) */ if (uni) lg.forEach(function (pv, i) { var sx = i ? 1 : -1; part(new T.BoxGeometry(.045, .17, .14), pants, sx * .118, -.3, .004, pv); part(new T.BoxGeometry(.058, .048, .152), pants, sx * .121, -.205, .004, pv); }); var ar = [limb(-.4, 1.68, .17, .64, jacket, false), limb(.4, 1.68, .17, .64, jacket, false)];
-    g.scale.setScalar(scale || 1); g.userData = { lg: lg, ar: ar, ph: 0 }; scene.add(g); g.userData.fig = true; return g;
+    if (!uni) mergeFig(g); /* Spielfiguren (uni) erst nach dem Kopf-Umbau in buildAvatar zusammenfassen */ g.scale.setScalar(scale || 1); g.userData = { lg: lg, ar: ar, ph: 0 }; scene.add(g); g.userData.fig = true; return g;
   }
+  function flatFig(f) { /* ferne Figur als ein einziges Netz in ihrer aktuellen Haltung (Gesichtsteile weg, die sieht man dort nicht) */
+    f.updateMatrixWorld(true); var inv = new T.Matrix4().copy(f.matrixWorld).invert(), parts = [], hid = [], nv = 0, M4 = new T.Matrix4();
+    f.traverse(function (o) { if (!o.isMesh || o === f) return; var vis = true, q = o; while (q && q !== f) { if (!q.visible) vis = false; q = q.parent; } if (!vis) return; var m = o.material;
+      if (!m || Array.isArray(m) || m.map || m.transparent) return; if (m.isMeshBasicMaterial) { hid.push(o); return; } if (!m.isMeshLambertMaterial || !o.geometry.attributes.normal) return;
+      var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(M4.multiplyMatrices(inv, o.matrixWorld)); parts.push({ g: g, c: m.color, ca: g.attributes.color }); nv += g.attributes.position.count; hid.push(o); });
+    if (parts.length < 2) return null; var P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), off = 0;
+    parts.forEach(function (q) { var cnt = q.g.attributes.position.count, ca = q.ca; P.set(q.g.attributes.position.array, off * 3); N.set(q.g.attributes.normal.array, off * 3);
+      for (var i = 0; i < cnt; i++) { C[(off + i) * 3] = (ca ? ca.getX(i) : 1) * q.c.r; C[(off + i) * 3 + 1] = (ca ? ca.getY(i) : 1) * q.c.g; C[(off + i) * 3 + 2] = (ca ? ca.getZ(i) : 1) * q.c.b; } off += cnt; q.g.dispose(); });
+    var geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("normal", new T.BufferAttribute(N, 3)); geo.setAttribute("color", new T.BufferAttribute(C, 3)); geo.computeBoundingSphere();
+    var mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, flatShading: true })); mesh.castShadow = false; mesh.userData.flat = 1; /* ferne Figur ohne Schattenwurf: spart den zweiten Draw-Call */ mesh.visible = false; f.add(mesh); return { mesh: mesh, hid: hid }; }
+  var FLOD_T = 0; function figLOD(now, cam) { /* Figuren weiter als 30 m: ein Draw-Call statt etwa 8 */ if (now - FLOD_T < 250) return; FLOD_T = now; var c = cam.position;
+    for (var i = 0; i < scene.children.length; i++) { var f = scene.children[i], u = f.userData; if (!u || !u.fig || !f.visible || f === player) continue; var dx = f.position.x - c.x, dz = f.position.z - c.z, far = dx * dx + dz * dz > 900;
+      if (far === !!u.lodF) continue; u.lodF = far; if (far) { if (!u.flat) u.flat = flatFig(f); if (!u.flat) { u.lodF = false; continue; } u.flat.mesh.visible = true; u.flat.hid.forEach(function (o) { o.visible = false; }); } else if (u.flat) { u.flat.hid.forEach(function (o) { o.visible = true; }); f.remove(u.flat.mesh); u.flat.mesh.geometry.dispose(); u.flat.mesh.material.dispose(); u.flat = null; } } }
+  function mergeFig(root) { /* Teile am selben Gelenk zu einem Netz zusammenfassen (Farben als Eckpunktfarben): viel weniger Draw-Calls, Arme und Beine bleiben beweglich – wie in Mission 0 */
+    var OBR = T.Object3D.prototype.onBeforeRender, nodes = []; root.traverse(function (p) { if (!p.isMesh) nodes.push(p); });
+    nodes.forEach(function (p) { var groups = {};
+      p.children.forEach(function (o) { if (!o.isMesh || o.children.length || o.onBeforeRender !== OBR || !o.visible) return; var m = o.material;
+        if (!m || Array.isArray(m) || !(m.isMeshLambertMaterial || m.isMeshBasicMaterial) || m.vertexColors || m.map || m.alphaMap || m.transparent || !o.geometry.attributes.normal) return; if (Object.keys(o.userData || {}).length) return;
+        var key = [m.type, m.fog === false ? 0 : 1, m.depthWrite ? 1 : 0, m.polygonOffset ? m.polygonOffsetFactor : 'n', m.side, m.flatShading ? 1 : 0, m.emissive ? m.emissive.getHexString() : "", o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0].join("|"); (groups[key] = groups[key] || []).push(o); });
+      Object.keys(groups).forEach(function (key) { var L = groups[key]; if (L.length < 2) return; var parts = [], nv = 0;
+        L.forEach(function (o) { o.updateMatrix(); var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrix); parts.push({ g: g, c: o.material.color }); nv += g.attributes.position.count; });
+        var P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), off = 0;
+        parts.forEach(function (q) { var cnt = q.g.attributes.position.count; P.set(q.g.attributes.position.array, off * 3); N.set(q.g.attributes.normal.array, off * 3); for (var i = 0; i < cnt; i++) { C[(off + i) * 3] = q.c.r; C[(off + i) * 3 + 1] = q.c.g; C[(off + i) * 3 + 2] = q.c.b; } off += cnt; q.g.dispose(); });
+        var geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("normal", new T.BufferAttribute(N, 3)); geo.setAttribute("color", new T.BufferAttribute(C, 3)); geo.computeBoundingSphere();
+        var nm = L[0].material.clone(); nm.color.setRGB(1, 1, 1); nm.vertexColors = true;
+        var mesh = new T.Mesh(geo, nm); mesh.castShadow = L[0].castShadow; mesh.receiveShadow = L[0].receiveShadow; p.add(mesh); L.forEach(function (o) { p.remove(o); }); }); });
+    return root; }
   var player = figure(0x1d3f7a, 0xd6a47c, 1, null, 0xf4f4ee), pl = { x: -60, z: 62, yaw: 2.3, mv: 0 };
   var NPCS = [];
   [[-12, 8, 0xb23a48, 0xc08a62, 1, 0x7a1d2a], [-16, 9.5, 0x3a6a8a, 0xb9855c, .75, null], [12, 6, 0x7b6a9a, 0xc79a76, 1, 0x30303a], [14, 8, 0xe0c24a, 0xbf8e66, .7, null], [-14, 20, 0x4f7a5a, 0xc08a62, 1, 0x2e2e38], [16, -20, 0x8a8a96, 0xb9855c, .8, null], [-3, 52, 0x5a6a9a, 0xc08a62, .75, null], [8, 56, 0x9a4a3a, 0xc79a76, 1, 0x4a2a36]].forEach(function (n, i) {
@@ -1542,6 +1569,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
     });
     if (burnt) { var so = new T.Mesh(new T.CircleGeometry(2.8, 20), WKM.soot); so.rotation.x = -Math.PI / 2; so.position.y = .035; so.scale.set(.8, 1.15, 1); g.add(so); }
     if (kind === "crash") g.rotation.z = .03;
+    mergeFig(g); /* Wrack ist starr: Teile zusammenfassen, spart Draw-Calls */
     return g;
   }
   function wrecked(x, z, rot) { var g = new T.Group(), burn = [[-68, 332], [-66, 262], [-67, 186]].some(function (q) { return q[0] === x && q[1] === z; }); wreckCar(g, burn ? "burnt" : "crash", [0xcfd4d6, 0x8a2f2f, 0x2e3e5a][Math.floor(Math.random() * 3)]); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); OBST.push({ x: x, z: z, r: 2.6 }); }
@@ -2112,7 +2140,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   }
   // Rauch, Feuer, Staub
   var smokeP = [], smokeGeo = new T.SphereGeometry(1, 7, 5), FIRES = [], DUSTP = [], FLAMET = null;
-  var SMOKET = [31, 32, 33].map(smokeTex); function addSmoke(x, z, h, sc) { var src = { x: x, z: z, y: h, sc: sc }; for (var k = 0; k < 14; k++) { var m = new T.Sprite(new T.SpriteMaterial({ map: SMOKET[k % 3], color: 0x4a4540, transparent: true, opacity: 0, depthWrite: false, fog: false, rotation: k * 1.7 })); m.visible = false; scene.add(m); smokeP.push({ m: m, s: src, ph: k / 14, sp: .8 + (k % 3) * .12 }); } return src; }
+  var SMOKET = [31, 32, 33].map(smokeTex); function addSmoke(x, z, h, sc) { var src = { x: x, z: z, y: h, sc: sc }; for (var k = 0; k < 11; k++) { var m = new T.Sprite(new T.SpriteMaterial({ map: SMOKET[k % 3], color: 0x4a4540, transparent: true, opacity: 0, depthWrite: false, fog: false, rotation: k * 1.7 })); m.visible = false; scene.add(m); smokeP.push({ m: m, s: src, k: k, ph: k / 11, sp: .8 + (k % 3) * .12 }); } return src; } /* 11 statt 14 Rauchballen je Säule, dafür etwas größer: spart Draw-Calls, Säule bleibt geschlossen */
   function addFire(x, z, sc) {
     /* Flammen als weiche, aufsteigende Leuchtpartikel statt Kegel: heller Kern, orange Zungen, rote Spitzen */
     if (!FLAMET) { var fc = document.createElement("canvas"); fc.width = 64; fc.height = 128; var fx = fc.getContext("2d"), gr = fx.createRadialGradient(32, 86, 2, 32, 76, 44); gr.addColorStop(0, "rgba(255,240,190,1)"); gr.addColorStop(.18, "rgba(255,200,90,.9)"); gr.addColorStop(.5, "rgba(255,110,25,.55)"); gr.addColorStop(1, "rgba(220,40,0,0)"); fx.fillStyle = gr; fx.beginPath(); fx.moveTo(32, 4); fx.bezierCurveTo(50, 40, 62, 70, 56, 96); fx.bezierCurveTo(50, 122, 14, 122, 8, 96); fx.bezierCurveTo(2, 70, 14, 40, 32, 4); fx.fill(); FLAMET = new T.CanvasTexture(fc); }
@@ -2139,7 +2167,10 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
   function animFx(now, dt) {
     vanPuffs(dt);
     var t2 = now * .001;
-    smokeP.forEach(function (p) { var u = (now * .00004 * p.sp + p.ph) % 1, sc = p.s.sc, m = p.m; m.visible = true; m.position.set(p.s.x + u * u * 20 + Math.sin(now * .001 + p.ph * 6) * u * 2, p.s.y + u * 42 * sc, p.s.z + u * 5); var ss = (1.8 + u * 8) * sc * 2.4; m.scale.set(ss, ss, 1); m.material.rotation += .0015; m.material.opacity = .8 * (1 - u) * Math.min(1, u * 5); });
+    var cpx = camera.position.x, cpz = camera.position.z; /* ferne Rauchsäulen (ab 150 m): unten alle Ballen, oben (wo sie groß sind und sich überlappen) nur jeder zweite, der dort etwas wächst – spart Draw-Calls, Säule bleibt geschlossen */
+    smokeP.forEach(function (p) { var sdx = p.s.x - cpx, sdz = p.s.z - cpz, sd = Math.sqrt(sdx * sdx + sdz * sdz), w1 = Math.min(1, Math.max(0, (sd - 135) / 30)), u = (now * .00004 * p.sp + p.ph) % 1, fo = 1, gr = 1, m = p.m;
+      if (w1 > 0) { var w2 = Math.min(1, Math.max(0, (sd - 270) / 60)), tu = w1 * Math.min(1, Math.max(0, (u - (.4 - .28 * w2)) / (.2 - .04 * w2))); /* weich überblendet: ab etwa 150 m oben ausdünnen, ab etwa 300 m schon weiter unten */ if (p.k % 2) { fo = 1 - tu; if (fo <= 0) { m.visible = false; return; } } else gr = 1 + .3 * tu; }
+      var sc = p.s.sc; m.visible = true; m.position.set(p.s.x + u * u * 20 + Math.sin(now * .001 + p.ph * 6) * u * 2, p.s.y + u * 42 * sc, p.s.z + u * 5); var ss = (2.6 + u * 8) * sc * 2.4 * 1.15 * gr; m.scale.set(ss, ss, 1); m.material.rotation += .0015; m.material.opacity = .8 * (1 - u) * Math.min(1, u * 5) * fo; });
     FIRES.forEach(function (f) { var fd = Math.hypot(camera.position.x - f.x, camera.position.z - f.z) < 220; f.pp.forEach(function (q) { q.m.visible = fd; if (!fd) return; q.a += dt * 1.25 * q.sp; if (q.a >= 1) { q.a -= 1; q.ox = (Math.random() - .5) * 1.2 * f.sc; q.oz = (Math.random() - .5) * 1.2 * f.sc; } var a = q.a, sw = Math.sin(t2 * 6 + q.ox * 9) * .22 * a * f.sc, h = (.55 + (1 - a) * .75) * f.sc; q.m.position.set(f.x + q.ox * (1 - a * .7) + sw, .75 + a * 1.9 * f.sc + h * .35, f.z + q.oz * (1 - a * .7)); q.m.scale.set(h * .46, h * 1.15, 1); q.m.material.opacity = Math.sin(Math.PI * Math.min(1, a * 1.25)) * .6; q.m.material.color.setRGB(1, .82 - a * .5, .45 - a * .42); }); f.gl.material.opacity = (.4 + .15 * Math.sin(t2 * 17 + f.ph) + .4 * LIGHT.u) * clamp((Math.hypot(camera.position.x - f.gl.position.x, camera.position.z - f.gl.position.z) - 12) / 22, 0, 1); });
     for (var i = DUSTP.length - 1; i >= 0; i--) { var d = DUSTP[i]; d.t += dt; if (d.t < 0) { d.m.visible = false; continue; } d.m.visible = true; var u2 = d.t / 4; if (u2 >= 1) { scene.remove(d.m); DUSTP.splice(i, 1); continue; } d.m.scale.setScalar(2 + u2 * 6); d.m.position.y += dt * 1.6; d.m.material.opacity = .5 * (1 - u2); }
   }
@@ -3099,7 +3130,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
      weggeschnitten (ändern sich ihre Exemplare später, bleiben sie wie bisher immer sichtbar); winzige Teile werfen keinen Schatten,
      und Kleinteile entfernter Figuren (Augen, Knöpfe) werden ab 30 m nicht mehr gezeichnet. */
   var PERFX = (function () {
-    var MODE = "far", INST = [], LODM = [], tC = -1e9, tL = 0, m = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), sc = new T.Vector3(), ws = new T.Vector3();
+    var MODE = "far", INST = [], LODM = [], MEDM = [], tC = -1e9, tL = 0, m = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), sc = new T.Vector3(), ws = new T.Vector3();
     function plain(o) { var mt = o.material; if (Array.isArray(mt)) mt = mt[0]; if (!mt) return false; return !(mt.isMeshBasicMaterial || mt.transparent || (mt.emissive && mt.emissive.getHex && mt.emissive.getHex() !== 0)); }
     function scan() {
       if (MODE === "mirror") scene.traverse(function (l) { if (l.isLight && l.shadow && l.shadow.camera) l.shadow.camera.layers.enable(4); });
@@ -3118,6 +3149,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
         var gg = o.geometry; if (!gg) return; if (!gg.boundingSphere) gg.computeBoundingSphere(); if (!gg.boundingSphere) return;
         o.getWorldScale(ws); var r = gg.boundingSphere.radius * Math.max(Math.abs(ws.x), Math.abs(ws.y), Math.abs(ws.z));
         if (o.castShadow && r < .1) o.castShadow = false;
+        var mt0 = Array.isArray(o.material) ? o.material[0] : o.material; if (r >= .1 && r < 3 && !o.isSkinnedMesh && !o.userData.noCam && !o.userData.gimx && mt0 && !(mt0.isMeshBasicMaterial && mt0.fog === false) && !o.isSprite) { o.userData.pxM = o.layers.mask; o.userData.pxR = r < .35 ? 8100 : r < 1.1 ? 36100 : 115600; MEDM.push(o); } /* Hatay: kleine und mittlere Teile weit weg ausblenden (ab 90 / 190 / 340 m), dort sind sie nur noch wenige Pixel groß; Wegmarken bleiben */
         if (o.isSkinnedMesh || !plain(o)) return;
         if (r < .1) { o.userData.pxM = o.layers.mask; LODM.push(o); if (MODE === "mirror") o.layers.set(4); }
         else if (MODE === "mirror" && r < .26) o.layers.set(4);
@@ -3127,6 +3159,7 @@ html.touch #wash .card.pm #wBtns .btn.sm,html.touch #wash #wBtns .btn.sm{min-hei
       for (var i = 0; i < INST.length; i++) { var o = INST[i]; if (!o.userData.pxD && o.instanceMatrix.version !== o.userData.pxV) { o.userData.pxD = 1; o.frustumCulled = false; } }
       if (now - tC > 4000) { tC = now; scan(); }
       if (now - tL < 200) return; tL = now; var c = cam.position;
+      for (var jm = 0; jm < MEDM.length; jm++) { var om = MEDM[jm], em = om.matrixWorld.elements, mx = em[12] - c.x, my = em[13] - c.y, mz = em[14] - c.z, farM = mx * mx + my * my + mz * mz > om.userData.pxR; if (farM !== !!om.userData.pxF) { om.userData.pxF = farM; if (farM) om.layers.set(5); else om.layers.mask = om.userData.pxM; } }
       for (var j = 0; j < LODM.length; j++) {
         var o2 = LODM[j], e = o2.matrixWorld.elements, dx = e[12] - c.x, dy = e[13] - c.y, dz = e[14] - c.z, far = dx * dx + dy * dy + dz * dz > 900;
         if (far !== !!o2.userData.pxF) { o2.userData.pxF = far; if (far) o2.layers.set(5); else if (MODE === "mirror") o2.layers.set(4); else o2.layers.mask = o2.userData.pxM; }
@@ -3284,7 +3317,7 @@ function makeAmbience() {
 
   var AMBK = null, AMBT = 0;
   function frame(now) {
-    requestAnimationFrame(frame); PERFX.tick(now, camera);
+    requestAnimationFrame(frame); PERFX.tick(now, camera); figLOD(now, camera);
     if (window.__asking) { last = now; keys = {}; joy.x = 0; joy.y = 0; return; }
     if (PAUSED) { last = now; return; }
     var dt = Math.min(.05, (now - last) / 1000); last = now; FRN++;
@@ -3469,7 +3502,7 @@ function makeAmbience() {
     if (id === "betuel") { xp(new T.BoxGeometry(.05, .37, .02), 0x1d3f7a, -.07, 1.475, -.207).rotation.z = .17; xp(new T.BoxGeometry(.05, .37, .02), 0x1d3f7a, .07, 1.475, -.207).rotation.z = -.17; xp(new T.BoxGeometry(.17, .23, .03), 0xf6f6f2, 0, 1.2, -.217); xp(new T.BoxGeometry(.17, .06, .035), 0x2f62b8, 0, 1.28, -.219); xp(new T.BoxGeometry(.07, .07, .035), 0xc99a73, 0, 1.19, -.219); }
     var blg = logoPlane(.42); blg.position.set(0, 1.46, a.helm != null ? .455 : .205); body.add(blg);
     H.position.y = .14; var HSC = 1.16; H.scale.setScalar(HSC); H.position.y = .14 + 1.7 * (1 - HSC); /* größerer Kopf: aus der Ferne besser erkennbar */
-    return g;
+    mergeFig(g); return g;
   }
   function setAvatar(id) {
     AV = AVS[id]; AVSEL = true; scene.remove(player); player = buildAvatar(id); player.visible = false;
