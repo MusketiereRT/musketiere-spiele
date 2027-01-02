@@ -16,25 +16,31 @@
     var a = document.createElement("a"); a.href = "/patch/"; a.target = "_blank"; a.rel = "noopener"; a.textContent = t[1];
     s.appendChild(a); s.appendChild(document.createTextNode(t[2])); el.appendChild(s);
   }
+  function tone(el) { /* helle Fenster: dunkle Schrift, Link in Musketier-Blau; dunkle Fenster: wie bisher */
+    var n = el.parentElement, c = null;
+    while (n && n !== document.documentElement) { var b = getComputedStyle(n).backgroundColor, m = b && b.match(/rgba?\(([^)]+)\)/); if (m) { var v = m[1].split(",").map(parseFloat); if (v.length < 4 || v[3] > .5) { c = v; break; } } n = n.parentElement; }
+    var light = c ? (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) > 150 : false;
+    el.classList.toggle("pwh-lt", light);
+  }
   function scan() {
     var links = document.querySelectorAll('a[href*="donate.raisenow.io"]');
     for (var k = 0; k < links.length; k++) {
       var a = links[k]; if (a.getAttribute("data-pw")) continue; a.setAttribute("data-pw", "1");
       var row = a.parentElement; if (!row || !row.parentNode) continue;
       var h = document.createElement("div"); h.className = "pwh"; h.setAttribute("translate", "no"); fill(h);
-      row.parentNode.insertBefore(h, row.nextSibling);
+      row.parentNode.insertBefore(h, row.nextSibling); tone(h);
     }
   }
   var css = document.createElement("style");
   css.textContent = ".pwh{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font:600 14px/1.35 Barlow,Arial,sans-serif;color:#ffd479;text-align:left}" +
-    ".pwh a{color:#fff;text-decoration:underline;text-underline-offset:2px}.pwh-i{flex:none;width:22px;height:24px;display:inline-block}.pwh-i svg{width:100%;height:100%;display:block}";
+    ".pwh a{color:#fff;text-decoration:underline;text-underline-offset:2px}.pwh.pwh-lt{color:#6b4a00}.pwh.pwh-lt a{color:#09147C}.pwh-i{flex:none;width:22px;height:24px;display:inline-block}.pwh-i svg{width:100%;height:100%;display:block}";
   document.head.appendChild(css);
   var queued = false;
   function soon() { if (queued) return; queued = true; setTimeout(function () { queued = false; scan(); }, 200); }
   function start() {
     scan();
     new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
-    new MutationObserver(function () { var all = document.querySelectorAll(".pwh"); for (var i = 0; i < all.length; i++) fill(all[i]); })
+    new MutationObserver(function () { var all = document.querySelectorAll(".pwh"); for (var i = 0; i < all.length; i++) { fill(all[i]); tone(all[i]); } })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
